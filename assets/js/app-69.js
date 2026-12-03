@@ -130,11 +130,12 @@
     await putDraft(draftKey(active.kind, active.id), draft);
   }
 
-  function restoreFields(form, fields) {
+  function restoreFields(form, fields, ignoredIds = []) {
     if (!form || !fields) return;
+    const ignored = new Set(ignoredIds);
     const seen = new Map();
     Array.from(form.elements || []).forEach((control, index) => {
-      if (!control || control.disabled || control.type === 'file' || /^item(Image|Description|Quantity|Unit)$/.test(control.name || '')) return;
+      if (!control || control.disabled || ignored.has(control.id) || control.type === 'file' || /^item(Image|Description|Quantity|Unit)$/.test(control.name || '')) return;
       const key = controlKey(control, index);
       const entry = fields[key];
       if (!entry) return;
@@ -161,7 +162,9 @@
     try {
       if (kind === 'task') {
         if (draft.meta?.taskClientMode) app.setTaskClientMode?.(draft.meta.taskClientMode);
-        restoreFields(active.form, draft.fields);
+        // The selected order defines these identifiers. A stale local draft must never change
+        // which order the administrator is editing or its displayed consecutive number.
+        restoreFields(active.form, draft.fields, ['task-id', 'task-order-number']);
         app.activeChecklistDraft = Array.isArray(draft.meta?.checklist) ? draft.meta.checklist : [];
         app.checklistDraftDirty = !!draft.meta?.checklistDirty;
         app.renderChecklistAdminEditor?.();

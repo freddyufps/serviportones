@@ -62,6 +62,37 @@
     return 'Pendiente';
   };
 
+  const orderKey = value => String(value ?? '').trim().toLocaleUpperCase('es');
+
+  function openSelectedOrderForEdit(app, matches, selectedId) {
+    const key = orderKey(selectedId);
+    const selected = matches.find(order => orderKey(order?.id) === key);
+    const current = (Array.isArray(app.tasks) ? app.tasks : []).find(order => orderKey(order?.id) === key);
+    if (!selected || !current) {
+      app.showToast?.('No se encontró la orden seleccionada. Vuelve a elegirla e inténtalo otra vez.', 'error');
+      return false;
+    }
+
+    // Pass the canonical task ID, never an array position or a warning-list position.
+    app.openEditTaskModal?.(current.id);
+
+    const formId = orderKey(document.getElementById('task-id')?.value);
+    const expectedNumber = String(app.getOrderNumberFromId?.(current.id) ?? '');
+    const actualNumber = String(document.getElementById('task-order-number')?.value ?? '').trim();
+    if (formId !== key || (expectedNumber && actualNumber !== expectedNumber)) {
+      app.closeTaskModal?.();
+      app.showToast?.(`No se abrió ${current.id} correctamente. No se aplicaron cambios; vuelve a seleccionar la orden.`, 'error');
+      console.error('[ACTIVE ORDER WARNING] Selected/edit identity mismatch', {
+        selectedId: current.id,
+        formId: document.getElementById('task-id')?.value,
+        expectedNumber,
+        actualNumber
+      });
+      return false;
+    }
+    return true;
+  }
+
   function showWarning(app, clientName, matches) {
     const overlay = document.createElement('div');
     overlay.className = 'active-order-warning-backdrop';
@@ -97,8 +128,9 @@
     list.className = 'active-order-warning-list';
     list.hidden = true;
 
+    let selectedOrderId = String(matches[0]?.id || '').trim();
     for (const order of matches) {
-      const id = String(order.id || '');
+      const id = String(order.id || '').trim();
       const state = orderStateLabel(app, order);
       const option = document.createElement('option');
       option.value = id;
@@ -132,6 +164,8 @@
       row.append(actions);
       list.append(row);
     }
+    select.value = selectedOrderId;
+    select.addEventListener('change', () => { selectedOrderId = String(select.value || '').trim(); });
 
     const actions = document.createElement('div');
     actions.className = 'active-order-warning-actions';
@@ -173,14 +207,14 @@
       };
       const onKeydown = event => {
         if (event.key === 'Escape') { event.preventDefault(); finish({ action: 'cancel' }); }
-        else if (event.key === 'Enter' && event.target === select) { event.preventDefault(); finish({ action: 'edit', id: select.value }); }
+        else if (event.key === 'Enter' && event.target === select) { event.preventDefault(); finish({ action: 'edit', id: selectedOrderId }); }
       };
       overlay.addEventListener('click', event => {
         const actionButton = event.target.closest('[data-action]');
         if (actionButton) {
           const action = actionButton.dataset.action;
           if (action === 'view') list.hidden = !list.hidden;
-          else if (action === 'edit') finish({ action, id: select.value });
+          else if (action === 'edit') finish({ action, id: selectedOrderId });
           else if (action === 'create') finish({ action });
           else finish({ action: 'cancel' });
           return;
@@ -224,7 +258,7 @@
         return;
       }
       if (choice.action === 'edit') {
-        this.openEditTaskModal?.(choice.id);
+        openSelectedOrderForEdit(this, matches, choice.id);
         return;
       }
       if (choice.action === 'create') return saveTask.call(this, event);
