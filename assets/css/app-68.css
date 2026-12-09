@@ -136,14 +136,10 @@
   animation: adminHiddenWorkerPulse 2.2s ease-in-out infinite;
 }
 
-#tasks-container .admin-order-hidden-worker-label .admin-order-hidden-worker-avatar {
-  width: 20px;
-  height: 20px;
-  flex: 0 0 20px;
-  border: 1.5px solid #ef4444;
-  border-radius: 50%;
-  background: #fff;
-  object-fit: cover;
+#tasks-container .admin-order-hidden-worker-label svg {
+  width: 14px;
+  height: 14px;
+  stroke-width: 2.3;
 }
 
 @keyframes adminHiddenWorkerPulse {

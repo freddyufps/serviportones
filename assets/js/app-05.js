@@ -5220,7 +5220,7 @@ updateMessengerWindowTyping(workerName) {
             ? String(techObj?.fullName || techObj?.name || techObj?.username || t.assignedTo || '').trim()
             : '';
           const adminHiddenWorkerInline = isAdmin && taskIsHiddenFromWorkers
-            ? '<span class="admin-order-hidden-worker-label" title="Orden no visible para trabajadores" aria-label="Orden no visible para trabajadores"><img class="admin-order-hidden-worker-avatar" src="assets/media/no-visible-technician.png" alt=""><span>No visible</span></span>'
+            ? '<span class="admin-order-hidden-worker-label" title="Orden no visible para trabajadores" aria-label="Orden no visible para trabajadores"><i data-lucide="eye-off" aria-hidden="true"></i><span>No visible</span></span>'
             : '';
           const adminTechnicianInline = adminTechnicianName
             ? `<span class="admin-order-technician-inline" title="Técnico asignado"><span class="admin-order-technician-avatar">${techPhoto ? `<img src="${this.escapeHtml(techPhoto)}" alt="">` : this.escapeHtml(String(adminTechnicianName).charAt(0).toUpperCase())}</span><span class="admin-order-technician-copy"><strong>${this.escapeHtml(adminTechnicianName)}</strong><span class="presence-label is-${this.getPresenceStatus(techObj)}">${this.escapeHtml(this.getPresenceLabel(this.getPresenceStatus(techObj)))}</span></span></span>`
