@@ -1,5 +1,10 @@
 /* Mobile-only layout refinements: keep the desktop dashboard unchanged. */
 @media (max-width: 760px) {
+  /* Leave the phone order view focused on the order lanes. */
+  #orders-toolbar {
+    display: none !important;
+  }
+
   /* Start the mobile dashboard directly at navigation and orders. */
   .ng-workspace.ng-orders-home .ng-content > .ng-heading {
     display: none !important;
