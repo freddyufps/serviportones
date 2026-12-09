@@ -362,10 +362,38 @@
     });
   };
 
+  let activeTechnicalReportPreview = null;
+  let reportPreviewResizeBound = false;
+  const layoutTechnicalReportPreview = modal => {
+    const page = modal?.querySelector('.technical-report-preview-page');
+    const documentNode = page?.querySelector('.technical-report-document');
+    const root = page?.parentElement;
+    if (!page || !documentNode || !root) return;
+    documentNode.style.transform = 'none';
+    page.style.width = '';
+    page.style.height = '';
+    if (!window.matchMedia?.('(max-width: 700px)').matches) return;
+    const rootStyle = getComputedStyle(root);
+    const availableWidth = Math.max(1, root.clientWidth - parseFloat(rootStyle.paddingLeft || 0) - parseFloat(rootStyle.paddingRight || 0));
+    const pageWidth = documentNode.offsetWidth || 794;
+    const pageHeight = Math.max(documentNode.offsetHeight, documentNode.scrollHeight);
+    const scale = Math.min(1, availableWidth / pageWidth);
+    page.style.width = (pageWidth * scale) + 'px';
+    page.style.height = (pageHeight * scale) + 'px';
+    documentNode.style.transformOrigin = 'top left';
+    documentNode.style.transform = 'scale(' + scale + ')';
+  };
+
   const install = () => {
     const app = window.app;
     const proto = app?.constructor?.prototype;
     if (!app || !proto || app.__technicalReports70) return false;
+    if (!reportPreviewResizeBound) {
+      reportPreviewResizeBound = true;
+      window.addEventListener('resize', () => {
+        if (activeTechnicalReportPreview) requestAnimationFrame(() => layoutTechnicalReportPreview(activeTechnicalReportPreview));
+      }, { passive: true });
+    }
     app.__technicalReports70 = true;
     // The client module owns one authoritative Firestore onSnapshot stream.
     // Avoid creating a second full collection read from this module: it used
@@ -837,7 +865,27 @@
         if (typeof window.spemCreatePreviewPdfBlob !== 'function') throw new Error('No está disponible la generación del PDF.');
         // El informe ya está maquetado a 210 mm. Capturarlo a ancho A4 completo
         // conserva su escala; el generador añade páginas solo si supera una hoja.
-        const blob = await window.spemCreatePreviewPdfBlob(documentNode, { format: 'a4', marginMm: 0, repeatChrome: { headerEndSelector: '.technical-report-document-body', footerStartSelectors: ['.technical-report-document-footer'], keepTogetherSelectors: ['.technical-report-signature-block'], keepTogetherBottomPaddingMm: 10, normalizeSinglePage: true, headerDivider: true, singlePageOverflowTolerancePx: 28 } });
+        const previewTransform = documentNode.style.transform;
+        const previewPage = documentNode.closest('.technical-report-preview-page');
+        const previewRoot = previewPage?.parentElement;
+        const previewPageWidth = previewPage?.style.width || '';
+        const previewPageHeight = previewPage?.style.height || '';
+        const previewRootOverflow = previewRoot?.style.overflow || '';
+        documentNode.style.transform = 'none';
+        if (previewPage) {
+          previewPage.style.width = (documentNode.offsetWidth || 794) + 'px';
+          previewPage.style.height = Math.max(documentNode.offsetHeight, documentNode.scrollHeight) + 'px';
+        }
+        if (previewRoot) previewRoot.style.overflow = 'visible';
+        let blob;
+        try {
+          blob = await window.spemCreatePreviewPdfBlob(documentNode, { format: 'a4', marginMm: 0, repeatChrome: { headerEndSelector: '.technical-report-document-body', footerStartSelectors: ['.technical-report-document-footer'], keepTogetherSelectors: ['.technical-report-signature-block'], keepTogetherBottomPaddingMm: 10, normalizeSinglePage: true, headerDivider: true, singlePageOverflowTolerancePx: 28 } });
+        } finally {
+          documentNode.style.transform = previewTransform;
+          if (previewPage) { previewPage.style.width = previewPageWidth; previewPage.style.height = previewPageHeight; }
+          if (previewRoot) previewRoot.style.overflow = previewRootOverflow;
+          if (activeTechnicalReportPreview) requestAnimationFrame(() => layoutTechnicalReportPreview(activeTechnicalReportPreview));
+        }
         if (!blob?.size) throw new Error('El PDF generado está vacío.');
         if (fileHandle) {
           const writable = await fileHandle.createWritable();
@@ -865,10 +913,12 @@
       let modal = document.getElementById('technical-report-preview-modal');
       if (!modal) { modal = document.createElement('div'); modal.id = 'technical-report-preview-modal'; modal.className = 'technical-report-preview-modal hidden'; document.body.appendChild(modal); }
       const contactFooter = `<footer class="technical-report-document-footer"><svg class="technical-report-footer-accent" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true"><polygon points="0,0 920,0 1000,100 0,100" fill="#8cc63e"></polygon></svg><span>${escapeHtml(FOOTER.email)}</span><span>${escapeHtml(FOOTER.address)}</span><span>${escapeHtml(FOOTER.phones)}</span></footer>`;
-      modal.innerHTML = `<section class="technical-report-preview-shell" role="dialog" aria-modal="true" aria-label="Vista previa del informe"><header class="technical-report-preview-controls"><b>${escapeHtml(report.number)} · Vista previa</b><div><button type="button" data-report-download><i data-lucide="download"></i><span>Descargar PDF</span></button><button type="button" data-report-preview-close aria-label="Cerrar">×</button></div></header><div class="technical-report-print-root"><article class="technical-report-document"><header class="technical-report-document-header"><div class="technical-report-green-bar"></div><div class="technical-report-black-banner"><canvas class="technical-report-black-banner-shape" aria-hidden="true"></canvas><b>INFORME TÉCNICO</b><span>${escapeHtml(report.number)}</span><small>${escapeHtml(reportDate(report.inspectionDate))}</small></div><img src="assets/media/invoice-pdf-company-logo.png" alt="ServiPortones Eléctricos Martínez"></header><main class="technical-report-document-body"><section class="technical-report-general"><h2>Datos Generales</h2><p>Cliente: <b>${escapeHtml(report.client)}</b></p><p>Fecha de inspección: ${escapeHtml(reportDate(report.inspectionDate))}</p><p>Técnico responsable: ${escapeHtml(report.technician || 'Polo Martínez')}</p></section><div class="technical-report-document-text">${escapeHtml(formatReportBody(report.body)).replace(/\r?\n/g, '<br>')}</div><section class="technical-report-signature-block"><img src="${escapeHtml(report.signature || signatureSource())}" alt="Firma digital"><b>POLO MARTÍNEZ VALENCIA</b><b>13390420</b><b>Representante legal</b></section></main>${contactFooter}</article></div></section>`;
+      modal.innerHTML = `<section class="technical-report-preview-shell" role="dialog" aria-modal="true" aria-label="Vista previa del informe"><header class="technical-report-preview-controls"><b>${escapeHtml(report.number)} · Vista previa</b><div><button type="button" data-report-download><i data-lucide="download"></i><span>Descargar PDF</span></button><button type="button" data-report-preview-close aria-label="Cerrar">×</button></div></header><div class="technical-report-print-root"><div class="technical-report-preview-page"><article class="technical-report-document"><header class="technical-report-document-header"><div class="technical-report-green-bar"></div><div class="technical-report-black-banner"><canvas class="technical-report-black-banner-shape" aria-hidden="true"></canvas><b>INFORME TÉCNICO</b><span>${escapeHtml(report.number)}</span><small>${escapeHtml(reportDate(report.inspectionDate))}</small></div><img src="assets/media/invoice-pdf-company-logo.png" alt="ServiPortones Eléctricos Martínez"></header><main class="technical-report-document-body"><section class="technical-report-general"><h2>Datos Generales</h2><p>Cliente: <b>${escapeHtml(report.client)}</b></p><p>Fecha de inspección: ${escapeHtml(reportDate(report.inspectionDate))}</p><p>Técnico responsable: ${escapeHtml(report.technician || 'Polo Martínez')}</p></section><div class="technical-report-document-text">${escapeHtml(formatReportBody(report.body)).replace(/\r?\n/g, '<br>')}</div><section class="technical-report-signature-block"><img src="${escapeHtml(report.signature || signatureSource())}" alt="Firma digital"><b>POLO MARTÍNEZ VALENCIA</b><b>13390420</b><b>Representante legal</b></section></main>${contactFooter}</article></div></div></section>`;
       modal.classList.remove('hidden');
+      activeTechnicalReportPreview = modal;
+      requestAnimationFrame(() => layoutTechnicalReportPreview(modal));
       drawReportBanner(modal);
-      modal.querySelector('[data-report-preview-close]').addEventListener('click', () => modal.classList.add('hidden'));
+      modal.querySelector('[data-report-preview-close]').addEventListener('click', () => { modal.classList.add('hidden'); if (activeTechnicalReportPreview === modal) activeTechnicalReportPreview = null; });
       modal.querySelector('[data-report-download]').addEventListener('click', event => this.downloadTechnicalReportPdf(report, modal.querySelector('.technical-report-document'), event.currentTarget));
       if (window.lucide) lucide.createIcons({ root: modal });
     };
