@@ -209,6 +209,15 @@ body.theme-dark .payment-order-preview-section.is-service .payment-order-preview
 .payment-order-preview-section.is-service,.payment-order-preview-section.is-work-done{border-top:1px solid #e2e9ef!important;border-left:3px solid #78ad3e!important}
 body.theme-dark .payment-order-preview-section.is-service,body.theme-halloween .payment-order-preview-section.is-service,body.theme-dark .payment-order-preview-section.is-work-done,body.theme-halloween .payment-order-preview-section.is-work-done{border-top-color:#405362!important;border-left-color:#78ad3e!important}
 .payment-order-preview-tech-profile,.payment-order-preview-section.is-work-done{border-left:3px solid #78ad3e!important}
+.payment-order-preview-tech-profile.is-technician-hidden .payment-order-preview-tech-avatar{border-color:#cbd5de!important;background:#edf2f6!important;color:#6b7c8c!important}
+.payment-order-preview-tech-profile.is-technician-hidden .payment-order-preview-tech-avatar svg{width:20px!important;height:20px!important;stroke-width:2!important}
+body.theme-dark .payment-order-preview-tech-profile.is-technician-hidden .payment-order-preview-tech-avatar,body.theme-halloween .payment-order-preview-tech-profile.is-technician-hidden .payment-order-preview-tech-avatar{border-color:#526372!important;background:#293844!important;color:#b2c0cc!important}
+.payment-order-preview-additional-card{box-sizing:border-box!important;width:100%!important;min-width:0!important;padding:11px 14px!important;border:1px solid #e0e8ed!important;border-left:3px solid #78ad3e!important;border-radius:13px!important;background:linear-gradient(145deg,#f7fafc,#edf3f6)!important}
+.payment-order-preview-additional-card small{display:block!important;margin:0 0 4px!important;color:#71839a!important;font-size:8px!important;font-weight:800!important;letter-spacing:.12em!important}
+.payment-order-preview-additional-card p{margin:0!important;color:#2e4358!important;font-size:13px!important;line-height:1.5!important;white-space:pre-line!important;overflow-wrap:anywhere!important}
+body.theme-dark .payment-order-preview-additional-card,body.theme-halloween .payment-order-preview-additional-card{border-color:#405362!important;border-left-color:#78ad3e!important;background:rgba(31,47,60,.78)!important}
+body.theme-dark .payment-order-preview-additional-card small,body.theme-halloween .payment-order-preview-additional-card small{color:#a8b9c7!important}
+body.theme-dark .payment-order-preview-additional-card p,body.theme-halloween .payment-order-preview-additional-card p{color:#dce6ed!important}
 body.theme-dark .payment-order-preview-tech-profile,body.theme-halloween .payment-order-preview-tech-profile{border-left-color:#78ad3e!important}
 .payment-order-preview-section.is-work-done{border-color:#e2e9f0!important;background:transparent!important}
 .payment-order-preview-section.is-work-done{border-left:3px solid #78ad3e!important}
