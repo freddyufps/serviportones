@@ -27,7 +27,7 @@
         const dialog = document.getElementById('payment-order-preview');
         dialog?.querySelectorAll('.payment-order-preview-field').forEach(field => {
           const label = norm(field.querySelector('span')?.textContent);
-          if (label.includes('prioridad') || label.includes('equipo') || label.includes('motor')) field.remove();
+          if (label.includes('prioridad')) field.remove();
         });
         if (role === 'worker') {
           dialog?.querySelector('.payment-order-preview-payment')?.remove();

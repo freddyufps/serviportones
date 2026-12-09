@@ -449,29 +449,66 @@
     dialog.classList.remove('hidden');
     requestAnimationFrame(() => {
     if (!dialog.isConnected || dialog.classList.contains('hidden') || dialog.dataset.taskId !== String(task.id)) return;
-    const line = (label, value) => '<div class="payment-order-preview-field"><span>' + safe(label) + '</span><b>' + safe(value || '—') + '</b></div>';
+    const hasInfo = value => {
+      if (value === null || value === undefined) return false;
+      const text = String(value).trim();
+      return !!text && !['—', '-', 'n/a', 'no especificado', 'no especificada', 'sin fe registrada', 'sin informe registrado'].includes(text.toLocaleLowerCase('es'));
+    };
+    const line = (label, value) => '<div class="payment-order-preview-field"><span>' + safe(label) + '</span><b>' + safe(value) + '</b></div>';
+    const optionalLine = (label, value) => hasInfo(value) ? line(label, value) : '';
     const statusNames = {PENDIENTE:'⏳ Pendiente',EN_PROCESO:'En proceso',REALIZADA:'Realizada',NO_REALIZADA:'⏳ Pendiente'};
     const payStatus = statusOf(task), invoice = String(task.invoiceNumber || '').replace(/^FE-/i, '');
     const adminContact = task.administrator || task.adminContact || task.contact || task.contactName || '';
     const report = task.report || {}, performed = task.completedWork || task.workDone || report.description || report.details || task.reportText || '';
-    const instructions = task.instructions || task.workToDo || task.todo || '', observations = task.observations || task.workObservations || report.observations || '';
-    const sources = [task.evidence, report.evidence, task.workEvidence, task.evidences, task.attachments, report.attachments];
-    const evidence = sources.flatMap(value => Array.isArray(value) ? value : value && typeof value === 'object' ? [value.items, value.photos, value.videos].filter(Array.isArray).flat() : []).filter(Boolean);
-    const amount = task.workValue == null || task.workValue === '' ? '—' : currencyLabel(task.workValue), address = String(task.address || '');
+    const observations = task.observations || task.workObservations || report.observations || '';
+    const address = String(task.address || '');
+    const isMapUrl = /^https?:\/\//i.test(address.trim()) || /^(?:www\.)?maps?\.app\.goo\.gl\//i.test(address.trim());
+    const addressDisplay = isMapUrl ? '<span class="payment-order-preview-location-link">📍 Ubicación compartida</span>' : safe(address);
     const mapHref = address ? 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(address) : '';
     const wazeHref = address ? 'https://waze.com/ul?q=' + encodeURIComponent(address) + '&navigate=yes' : '';
     const techUser = this.getTaskTechnician?.(task) || (this.users || []).find(user => (user.fullName || user.username) === task.assignedTo);
     const technicianPhoto = techUser?.photo || '';
+    const technicianField = hasInfo(task.assignedTo)
+      ? '<section class="payment-order-preview-tech-profile"><div class="payment-order-preview-tech-avatar">' + (technicianPhoto ? '<img src="' + safe(technicianPhoto) + '" alt="">' : '<span>' + safe(String(task.assignedTo).trim().charAt(0).toLocaleUpperCase('es')) + '</span>') + '</div><div><small>TÉCNICO RESPONSABLE</small><h3>' + safe(task.assignedTo) + '</h3>' + (hasInfo(adminContact) ? '<p><b>ADMIN. / CONTACTO</b> ' + safe(adminContact) + '</p>' : '') + '</div></section>'
+      : '';
+    const depositAmount = depositOf(task);
+    const depositHistory = depositHistoryOf(task).filter(entry => {
+      const date = entry && typeof entry === 'object' ? entry.date || entry.depositDate || entry.paymentDate || entry.fecha || '' : '';
+      return depositRecordValue(entry) > 0 || hasInfo(date);
+    });
+    const findings = Array.isArray(task.fieldFindings) ? task.fieldFindings.filter(item => hasInfo(item?.text || item)) : [];
+    const dateFields = [optionalLine('Programada', task.date), optionalLine('Realizada', task.completedAt || dateLabel(task))].filter(Boolean).join('');
+    const serviceFields = [hasInfo(task.serviceType) ? '<div class="payment-order-preview-service-primary"><b>' + safe(task.serviceType) + '</b></div>' : '', optionalLine('Equipo / motor', task.equipment)].filter(Boolean).join('');
+    const trackingFields = [dateFields, optionalLine('Prioridad', task.priority), !hasInfo(task.assignedTo) ? optionalLine('Administrador / contacto', adminContact) : ''].filter(Boolean).join('');
+    const financeFields = [optionalLine('Valor del trabajo', task.workValue), optionalLine('Factura', invoice ? 'FE-' + invoice : ''), optionalLine('Abono', depositAmount > 0 ? currencyLabel(depositAmount) : ''), optionalLine('Fecha del abono', depositAmount > 0 ? depositDateLabel(task) : '')].filter(Boolean).join('');
+    const hasFinancialInfo = !!financeFields;
+    const overviewClass = 'payment-order-preview-overview' + (!technicianField ? ' is-no-technician' : '') + (!trackingFields ? ' is-no-tracking' : '');
+    const phoneField = hasInfo(task.phone)
+      ? '<div><small>TELÉFONO CONTACTO</small><h3>' + safe(task.phone) + '</h3></div>'
+      : '';
+    const routeLinks = wazeHref
+      ? '<div class="payment-order-preview-routes"><a class="payment-route-waze" href="' + safe(wazeHref) + '" target="_blank" rel="noopener noreferrer"><img src="assets/media/media-1.png" alt="" aria-hidden="true"> Waze</a><a class="payment-route-maps" href="' + safe(mapHref) + '" target="_blank" rel="noopener noreferrer"><img src="assets/media/media-2.png" alt="" aria-hidden="true"> Maps</a></div>'
+      : '';
+    const addressDisplayBlock = isMapUrl
+      ? '<div class="payment-order-preview-shared-location"><p>' + addressDisplay + '</p>' + routeLinks + '</div>'
+      : '<p>' + addressDisplay + '</p>' + routeLinks;
+    const addressSection = hasInfo(address)
+      ? '<section class="payment-order-preview-section payment-order-preview-address"><h3>DIRECCIÓN</h3>' + addressDisplayBlock + '</section>'
+      : '';
+    const workText = hasInfo(performed) ? performed : observations;
+    const workSection = hasInfo(workText)
+      ? '<section class="payment-order-preview-section is-work-done"><h3>Trabajo realizado</h3><p>' + safe(workText) + '</p>' + (hasInfo(observations) && hasInfo(performed) ? '<div class="payment-order-preview-observations"><b>Observaciones</b><p>' + safe(observations) + '</p></div>' : '') + '</section>'
+      : '';
     dialog.innerHTML = '<article class="payment-order-preview-card" role="dialog" aria-modal="true" aria-labelledby="payment-order-preview-title">' +
       '<header class="payment-order-preview-header"><div class="payment-order-preview-brand"><img src="assets/media/media-3.jpg" alt="ServiPortones Eléctricos Martínez"><div><span>ORDEN DE SERVICIO</span><h2 id="payment-order-preview-title">' + safe(task.id) + '</h2></div></div><div class="payment-order-preview-header-actions"><span class="payment-order-preview-status">' + safe(statusNames[task.status] || task.status || 'Pendiente') + '</span><button type="button" data-order-preview-close aria-label="Cerrar">×</button></div></header>' +
-      '<div class="payment-order-preview-body"><section class="payment-order-preview-client"><div><small>CLIENTE / PREDIO</small><h3>' + safe(task.client || 'Cliente') + '</h3></div><div><small>TELÉFONO CONTACTO</small><h3>' + safe(task.phone || '—') + '</h3></div><span class="payment-order-preview-payment ' + (payStatus === 'PAGADA' ? 'is-paid' : 'is-pending') + '">' + (payStatus === 'PAGADA' ? 'Pagada' : 'Pendiente de pago') + '</span></section>' +
-      '<div class="payment-order-preview-grid">' + line('Fecha programada', task.date) + line('Fecha de realización', task.completedAt || dateLabel(task)) + line('Prioridad', task.priority) + line('Administrador / contacto', adminContact) + (technicianPhoto ? '<div class="payment-order-preview-field payment-order-preview-tech"><span>TÉCNICO RESPONSABLE</span><div><img src="' + safe(technicianPhoto) + '" alt=""><b>' + safe(task.assignedTo) + '</b></div></div>' : line('Técnico responsable', task.assignedTo)) + line('Tipo de servicio', task.serviceType) + line('Equipo / motor', task.equipment) + line('Factura', invoice ? 'FE-' + invoice : 'Sin FE registrada') + line('Valor del trabajo', amount) + line('Abono', depositOf(task) > 0 ? currencyLabel(depositOf(task)) : '—') + line('Fecha del abono', depositOf(task) > 0 ? depositDateLabel(task) : '—') + '</div>' +
-      (depositHistoryOf(task).length ? '<section class="payment-order-preview-section payment-order-preview-deposit-history"><h3>Historial de abonos</h3><ul>' + depositHistoryOf(task).map((entry,index) => { const amountValue=depositRecordValue(entry); const dateValue=entry&&typeof entry==='object'?(entry.date||entry.depositDate||entry.paymentDate||entry.fecha||''):''; return '<li>Abono '+(index+1)+': '+safe(currencyLabel(amountValue))+(dateValue?' · '+safe(dateValue):'')+'</li>'; }).join('') + '</ul></section>' : '') +
-      '<section class="payment-order-preview-section payment-order-preview-address"><h3>DIRECCIÓN</h3><p>' + safe(address || '—') + '</p>' + (wazeHref ? '<div class="payment-order-preview-routes"><a class="payment-route-waze" href="' + safe(wazeHref) + '" target="_blank" rel="noopener noreferrer"><img src="assets/media/media-1.png" alt="" aria-hidden="true"> Waze</a><a class="payment-route-maps" href="' + safe(mapHref) + '" target="_blank" rel="noopener noreferrer"><img src="assets/media/media-2.png" alt="" aria-hidden="true"> Maps</a></div>' : '') + '</section>' +
-      '<section class="payment-order-preview-section"><h3>Por hacer</h3><p>' + safe(instructions || 'Sin indicaciones registradas.') + '</p></section>' +
-      '<section class="payment-order-preview-section is-work-done"><h3>Trabajo realizado</h3><p>' + safe(performed || observations || 'Sin informe registrado.') + '</p>' + (observations && performed ? '<div class="payment-order-preview-observations"><b>Observaciones</b><p>' + safe(observations) + '</p></div>' : '') + '</section>' +
-      (Array.isArray(task.fieldFindings) && task.fieldFindings.length ? '<section class="payment-order-preview-section"><h3>Novedades encontradas</h3><ul>' + task.fieldFindings.map(item => '<li>' + safe(item.text || item) + '</li>').join('') + '</ul></section>' : '') +
-      '<section class="payment-order-preview-evidence"><div><h3>Evidencias</h3><span>' + evidence.length + ' archivo(s)</span></div>' + (evidence.length ? '<ul>' + evidence.map((item,index) => { const name=safe(typeof item === 'string' ? 'Archivo ' + (index+1) : item?.name || item?.fileName || 'Archivo ' + (index+1)); const src=typeof item === 'string' ? item : item?.url || item?.src || item?.downloadURL || item?.dataUrl || item?.fileUrl || ''; const valid=/^(https?:\/\/|data:(image|video)\/)/i.test(String(src)); return '<li>' + (valid ? '<a href="' + safe(src) + '" target="_blank" rel="noopener noreferrer">' + name + ' ↗</a>' : name) + '</li>'; }).join('') + '</ul>' : '<p>No se adjuntaron evidencias.</p>') + '</section></div>' +
+      '<div class="payment-order-preview-body"><section class="payment-order-preview-client' + (phoneField ? '' : ' is-no-phone') + '"><div class="payment-order-preview-client-main"><small>CLIENTE / PREDIO</small><h3>' + safe(task.client || 'Cliente') + '</h3></div>' + phoneField + '<span class="payment-order-preview-payment ' + (payStatus === 'PAGADA' ? 'is-paid' : 'is-pending') + '">' + (payStatus === 'PAGADA' ? 'Pagada' : 'Pendiente de pago') + '</span></section>' +
+      '<div class="' + overviewClass + '">' + technicianField + (trackingFields ? '<section class="payment-order-preview-date-group"><div class="payment-order-preview-group-heading"><span>SEGUIMIENTO DE LA ORDEN</span></div><div class="payment-order-preview-date-values">' + trackingFields + '</div></section>' : '') + '</div>' +
+      (serviceFields ? '<section class="payment-order-preview-section is-service"><h3>Servicio</h3><div class="payment-order-preview-service-values">' + serviceFields + '</div></section>' : '') +
+      (hasFinancialInfo ? '<section class="payment-order-preview-finance"><div class="payment-order-preview-group-heading"><span>RESUMEN FINANCIERO</span></div><div class="payment-order-preview-finance-values">' + financeFields + '</div></section>' : '') +
+      (depositHistory.length ? '<section class="payment-order-preview-section payment-order-preview-deposit-history"><h3>Historial de abonos</h3><ul>' + depositHistory.map((entry,index) => { const amountValue=depositRecordValue(entry); const dateValue=entry&&typeof entry==='object'?(entry.date||entry.depositDate||entry.paymentDate||entry.fecha||''):''; return '<li>Abono '+(index+1)+': '+(amountValue > 0 ? safe(currencyLabel(amountValue)) : '')+(dateValue ? (amountValue > 0 ? ' · ' : '')+safe(dateValue) : '')+'</li>'; }).join('') + '</ul></section>' : '') +
+      workSection + addressSection +
+      (findings.length ? '<section class="payment-order-preview-section"><h3>Novedades encontradas</h3><ul>' + findings.map(item => '<li>' + safe(item.text || item) + '</li>').join('') + '</ul></section>' : '') +
+      '</div>' +
       '<footer class="payment-order-preview-footer"><span>ServiPortones Eléctricos Martínez · Control de servicio</span><button type="button" data-order-preview-close>Cerrar</button></footer></article>';
     dialog.querySelector('.payment-order-preview-card')?.style.setProperty('animation', 'none', 'important');
     });
