@@ -1,4 +1,10 @@
 @media (max-width: 760px) {
+  .ng-sidebar .ng-nav-host {
+    overflow-x: auto !important;
+    touch-action: pan-x !important;
+    overscroll-behavior-x: contain !important;
+    -webkit-overflow-scrolling: touch;
+  }
   html.admin-mobile-modal-scroll-locked,
   body.admin-mobile-modal-scroll-locked {
     overscroll-behavior: none !important;

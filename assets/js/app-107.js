@@ -106,6 +106,14 @@
     return false;
   }
 
+  function gestureCanScrollPageHorizontally(target, delta) {
+    for (let node = target; node instanceof Element; node = node.parentElement) {
+      if (canScroll(node, 'x', delta)) return true;
+      if (node === document.documentElement) break;
+    }
+    return false;
+  }
+
   function refresh() {
     refreshQueued = false;
     if (!isAdminMobile()) {
@@ -134,6 +142,17 @@
 
   document.addEventListener('touchmove', event => {
     if (!isAdminMobile() || !lockState || !touchStart || event.touches.length !== 1) return;
+    const touch = event.touches[0];
+    const dx = touch.clientX - touchStart.x;
+    const dy = touch.clientY - touchStart.y;
+    if (Math.max(Math.abs(dx), Math.abs(dy)) < 2) return;
+    const axis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
+    const delta = axis === 'x' ? dx : dy;
+
+    // Keep horizontal navigation strips usable while a modal locks the page.
+    // This scrolls only the strip itself; the page behind the modal stays fixed.
+    if (axis === 'x' && gestureCanScrollPageHorizontally(touchStart.target, delta)) return;
+
     const currentRoot = topmostRoot();
     if (!currentRoot || currentRoot !== touchStart.root || !touchStart.target?.closest) {
       event.preventDefault();
@@ -144,12 +163,6 @@
       event.preventDefault();
       return;
     }
-    const touch = event.touches[0];
-    const dx = touch.clientX - touchStart.x;
-    const dy = touch.clientY - touchStart.y;
-    if (Math.max(Math.abs(dx), Math.abs(dy)) < 2) return;
-    const axis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
-    const delta = axis === 'x' ? dx : dy;
     if (!gestureCanScroll(touchStart.target, currentRoot, axis, delta)) event.preventDefault();
   }, { capture: true, passive: false });
 
