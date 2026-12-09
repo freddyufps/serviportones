@@ -1,5 +1,5 @@
 .active-order-warning-backdrop{position:fixed;inset:0;z-index:2147483002;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(12,24,38,.58);backdrop-filter:blur(3px);opacity:0;animation:activeOrderWarningIn .16s ease forwards}
-.active-order-warning-backdrop.is-closing{opacity:0;transition:opacity .14s ease}
+.active-order-warning-backdrop.is-closing{opacity:0;transition:opacity .14s ease;pointer-events:none!important}
 .active-order-warning{box-sizing:border-box;width:min(100%,560px);max-height:min(88dvh,760px);overflow:auto;padding:24px;background:#fff;border:1px solid #dbe4ee;border-radius:20px;box-shadow:0 24px 70px rgba(8,24,42,.3);color:#18304b;font-family:inherit}
 .active-order-warning-heading{display:flex;align-items:flex-start;gap:13px;margin-bottom:15px}
 .active-order-warning-icon{width:44px;height:44px;flex:0 0 44px;display:grid;place-items:center;border-radius:14px;background:#fff4df;color:#b8790a;font-size:23px}

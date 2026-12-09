@@ -1,0 +1,350 @@
+/* Unified premium surface language for the application UI.
+   Intentionally limited to presentation: no controls, actions, or document previews. */
+:root {
+  --ui-glass-light: rgba(255, 255, 255, .88);
+  --ui-glass-edge: rgba(255, 255, 255, .82);
+  --ui-line-light: #dbe5ed;
+  --ui-ink-light: #1d3349;
+  --ui-muted-light: #647a90;
+  --ui-shadow-light: 0 18px 48px rgba(20, 43, 64, .10), 0 2px 8px rgba(20, 43, 64, .04);
+  --ui-glass-dark: rgba(25, 38, 49, .94);
+  --ui-line-dark: rgba(119, 145, 160, .30);
+  --ui-ink-dark: #e8eff3;
+  --ui-muted-dark: #a7b8c2;
+  --ui-shadow-dark: 0 22px 60px rgba(0, 0, 0, .28), inset 0 1px rgba(255, 255, 255, .035);
+}
+
+/* Shared modal shells; preserve each modal's existing sizing and scroll model. */
+#modal-report > div:first-child,
+#modal-settings > div:first-child,
+#modal-service-manager > div:first-child,
+#modal-managed-item > div:first-child,
+#modal-task-form > .task-modal-dialog,
+#chat-window-modal,
+.credits-module-window,
+.technical-report-form-card,
+.technical-signature-card,
+.credits-child-card {
+  border: 1px solid var(--ui-glass-edge) !important;
+  border-radius: 22px !important;
+  background: linear-gradient(145deg, rgba(255,255,255,.96), rgba(246,249,251,.92)) !important;
+  box-shadow: var(--ui-shadow-light) !important;
+  color: var(--ui-ink-light);
+}
+
+#modal-report > div:first-child,
+#modal-settings > div:first-child,
+#modal-service-manager > div:first-child,
+#modal-managed-item > div:first-child,
+#modal-task-form > .task-modal-dialog,
+#chat-window-modal,
+.credits-module-window,
+.technical-report-form-card,
+.technical-signature-card,
+.credits-child-card {
+  backdrop-filter: blur(18px) saturate(1.08);
+  -webkit-backdrop-filter: blur(18px) saturate(1.08);
+}
+
+/* Carry the same restrained glass finish through the application frame. */
+#view-dashboard {
+  background: radial-gradient(ellipse at 76% 4%, rgba(220,232,239,.46), transparent 42%), #f3f6f8;
+}
+
+#view-dashboard > header {
+  background: linear-gradient(112deg, #112a40, #1d3a52) !important;
+  box-shadow: 0 8px 24px rgba(16,39,58,.16) !important;
+}
+
+.ng-sidebar,
+.ng-rail {
+  background: rgba(255,255,255,.91) !important;
+  border-color: rgba(208,221,230,.9) !important;
+  box-shadow: 8px 0 28px rgba(20,43,64,.055) !important;
+  backdrop-filter: blur(18px) saturate(1.08) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(1.08) !important;
+}
+
+/* Body scroll locks hide the classic scrollbar; compensate the fixed worker rail. */
+body.settings-modal-open .ng-rail,
+body:has(#credits-module-root:not([hidden])) .ng-rail {
+  right: var(--ui-modal-scrollbar-gutter, 0px) !important;
+}
+
+/* Keep the dashboard's layout width unchanged while those same dialogs lock body scroll. */
+body.settings-modal-open,
+body:has(#credits-module-root:not([hidden])) {
+  padding-right: var(--ui-modal-scrollbar-gutter, 0px) !important;
+}
+
+.ng-team-rail,
+#section-technicians-monitor > div,
+#orders-view-navigation,
+#orders-toolbar,
+.orders-toolbar,
+#dashboard-banner {
+  border-color: var(--ui-line-light) !important;
+  background: linear-gradient(145deg, rgba(255,255,255,.94), rgba(247,250,252,.88)) !important;
+  box-shadow: 0 12px 30px rgba(20,43,64,.065) !important;
+  backdrop-filter: blur(14px) saturate(1.04);
+  -webkit-backdrop-filter: blur(14px) saturate(1.04);
+}
+
+#modal-report > div:first-child > div.overflow-y-auto,
+#modal-task-form .task-form-content,
+#technical-report-form-modal .technical-report-scroll-content,
+.credits-module-body {
+  background: linear-gradient(150deg, rgba(255,255,255,.94), rgba(246,249,251,.91));
+}
+
+#modal-report > div:first-child > div.overflow-y-auto > div:first-child,
+#report-materials-section,
+#technical-report-form-modal .technical-report-signature-editor,
+.credits-module-body .credits-table-wrap,
+.credits-module-body .credits-tabs,
+.credits-module-body .credits-summary article {
+  border-color: var(--ui-line-light);
+  border-radius: 16px;
+  box-shadow: 0 8px 24px rgba(20,43,64,.05);
+}
+
+#modal-report > div:first-child > div:last-child,
+#modal-task-form .task-form-actions,
+#technical-report-form-modal .technical-report-form-actions,
+.credits-child-card > form > footer {
+  background: rgba(248,250,252,.92);
+  border-top-color: var(--ui-line-light);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+/* Deep blue glass headers shared by operational dialogs. */
+#modal-report #report-modal-header,
+#modal-settings > div:first-child > div:first-child,
+#modal-service-manager > div:first-child > div:first-child,
+#modal-managed-item > div:first-child > div:first-child,
+#modal-task-form .task-modal-header,
+.credits-module-header,
+.technical-report-form-header,
+.technical-signature-card > header {
+  background: linear-gradient(118deg, rgba(17, 39, 59, .98), rgba(35, 66, 89, .96)) !important;
+  border-bottom-color: rgba(128, 177, 78, .92) !important;
+  color: #f7fafc !important;
+}
+
+/* Harmonize non-document archive and directory panels without changing status colors. */
+.quotes-archive,
+.technical-reports-archive,
+#clients-directory,
+.credits-module-body {
+  border-color: var(--ui-line-light) !important;
+  background: linear-gradient(150deg, rgba(255,255,255,.94), rgba(246,249,251,.90)) !important;
+  box-shadow: 0 14px 38px rgba(20,43,64,.07) !important;
+  color: var(--ui-ink-light);
+}
+
+.quote-archive-row,
+.technical-report-row,
+#clients-directory .client-card,
+.credits-summary article,
+.credits-empty,
+.credits-data-note {
+  border-color: var(--ui-line-light) !important;
+  border-radius: 16px !important;
+  box-shadow: 0 8px 24px rgba(20,43,64,.055) !important;
+}
+
+/* Light, consistent form surfaces across application dialogs. */
+#modal-report input:not([type="checkbox"]):not([type="radio"]),
+#modal-report textarea,
+#modal-settings input:not([type="checkbox"]):not([type="radio"]),
+#modal-settings textarea,
+#modal-settings select,
+#modal-service-manager input,
+#modal-managed-item textarea,
+#technical-report-form-modal input:not([type="checkbox"]),
+#technical-report-form-modal textarea,
+.credits-child-card input,
+.credits-child-card textarea,
+#client-editor .client-editor-form input {
+  border-color: #cfdae4;
+  border-radius: 11px;
+  background-color: rgba(255,255,255,.88);
+  color: var(--ui-ink-light);
+  box-shadow: inset 0 1px 2px rgba(20,43,64,.025);
+}
+
+#modal-report input:focus,
+#modal-report textarea:focus,
+#modal-settings input:focus,
+#modal-settings textarea:focus,
+#modal-settings select:focus,
+#modal-service-manager input:focus,
+#modal-managed-item textarea:focus,
+#technical-report-form-modal input:focus,
+#technical-report-form-modal textarea:focus,
+.credits-child-card input:focus,
+.credits-child-card textarea:focus,
+#client-editor .client-editor-form input:focus {
+  outline: 0;
+  border-color: #82ad58;
+  box-shadow: 0 0 0 3px rgba(130,173,88,.15);
+}
+
+/* Dark theme: muted graphite and petrol, while retaining semantic status colors. */
+body.theme-dark #modal-report > div:first-child,
+body.theme-dark #modal-settings > div:first-child,
+body.theme-dark #modal-service-manager > div:first-child,
+body.theme-dark #modal-managed-item > div:first-child,
+body.theme-dark #modal-task-form > .task-modal-dialog,
+body.theme-dark #chat-window-modal,
+body.theme-dark .credits-module-window,
+body.theme-dark .technical-report-form-card,
+body.theme-dark .technical-signature-card,
+body.theme-dark .credits-child-card {
+  border-color: var(--ui-line-dark) !important;
+  background: linear-gradient(145deg, rgba(29,43,54,.97), rgba(21,33,43,.96)) !important;
+  box-shadow: var(--ui-shadow-dark) !important;
+  color: var(--ui-ink-dark) !important;
+}
+
+body.theme-dark #view-dashboard {
+  background: radial-gradient(ellipse at 76% 4%, rgba(55,78,91,.18), transparent 44%), #111c29 !important;
+}
+
+body.theme-dark #view-dashboard > header {
+  background: linear-gradient(112deg, #102337, #19354a) !important;
+}
+
+body.theme-dark .ng-sidebar,
+body.theme-dark .ng-rail {
+  background: rgba(22,34,45,.96) !important;
+  border-color: var(--ui-line-dark) !important;
+  box-shadow: 8px 0 28px rgba(0,0,0,.18) !important;
+}
+
+body.theme-dark .ng-team-rail,
+body.theme-dark #section-technicians-monitor > div,
+body.theme-dark #orders-view-navigation,
+body.theme-dark #orders-toolbar,
+body.theme-dark .orders-toolbar,
+body.theme-dark #dashboard-banner {
+  border-color: var(--ui-line-dark) !important;
+  background: linear-gradient(145deg, rgba(27,41,52,.96), rgba(20,33,43,.94)) !important;
+  box-shadow: 0 12px 30px rgba(0,0,0,.16) !important;
+}
+
+body.theme-dark #modal-report > div:first-child > div.overflow-y-auto,
+body.theme-dark #modal-settings > div:last-child,
+body.theme-dark #modal-service-manager > div:first-child > div:not(:first-child),
+body.theme-dark #modal-managed-item > div:first-child > form,
+body.theme-dark #modal-task-form .task-form-content,
+body.theme-dark .credits-module-body,
+body.theme-dark .technical-report-scroll-content {
+  background: linear-gradient(150deg, rgba(28,42,53,.96), rgba(22,35,45,.96)) !important;
+  color: var(--ui-ink-dark) !important;
+}
+
+body.theme-dark #modal-report > div:first-child > div:last-child,
+body.theme-dark #modal-task-form .task-form-actions,
+body.theme-dark #technical-report-form-modal .technical-report-form-actions,
+body.theme-dark .credits-child-card > form > footer {
+  border-top-color: var(--ui-line-dark) !important;
+  background: rgba(23,36,46,.94) !important;
+  box-shadow: 0 -10px 24px rgba(17,29,38,.4) !important;
+}
+
+body.theme-dark #modal-report > div:first-child > div.overflow-y-auto > div:first-child,
+body.theme-dark #report-materials-section,
+body.theme-dark #technical-report-form-modal .technical-report-signature-editor,
+body.theme-dark .credits-module-body .credits-table-wrap,
+body.theme-dark .credits-module-body .credits-tabs,
+body.theme-dark .credits-module-body .credits-summary article {
+  border-color: var(--ui-line-dark) !important;
+  background-color: rgba(31,46,57,.74) !important;
+  color: var(--ui-ink-dark) !important;
+  box-shadow: 0 8px 24px rgba(0,0,0,.14) !important;
+}
+
+body.theme-dark .quotes-archive,
+body.theme-dark .technical-reports-archive,
+body.theme-dark #clients-directory,
+body.theme-dark .credits-module-body {
+  border-color: var(--ui-line-dark) !important;
+  background: linear-gradient(150deg, rgba(26,40,51,.95), rgba(20,32,42,.95)) !important;
+  box-shadow: var(--ui-shadow-dark) !important;
+  color: var(--ui-ink-dark) !important;
+}
+
+body.theme-dark .quote-archive-row,
+body.theme-dark .technical-report-row,
+body.theme-dark #clients-directory .client-card,
+body.theme-dark .credits-summary article,
+body.theme-dark .credits-empty,
+body.theme-dark .credits-data-note {
+  border-color: rgba(112,137,153,.34) !important;
+  box-shadow: 0 8px 24px rgba(0,0,0,.13) !important;
+}
+
+body.theme-dark #modal-report input:not([type="checkbox"]):not([type="radio"]),
+body.theme-dark #modal-report textarea,
+body.theme-dark #modal-settings input:not([type="checkbox"]):not([type="radio"]),
+body.theme-dark #modal-settings textarea,
+body.theme-dark #modal-settings select,
+body.theme-dark #modal-service-manager input,
+body.theme-dark #modal-managed-item textarea,
+body.theme-dark #technical-report-form-modal input:not([type="checkbox"]),
+body.theme-dark #technical-report-form-modal textarea,
+body.theme-dark .credits-child-card input,
+body.theme-dark .credits-child-card textarea,
+body.theme-dark #client-editor .client-editor-form input {
+  border-color: rgba(119,145,160,.42) !important;
+  background-color: rgba(17,29,38,.72) !important;
+  color: #edf3f6 !important;
+  color-scheme: dark;
+  box-shadow: inset 0 1px 2px rgba(0,0,0,.12) !important;
+}
+
+body.theme-dark #modal-report input::placeholder,
+body.theme-dark #modal-report textarea::placeholder,
+body.theme-dark #modal-settings input::placeholder,
+body.theme-dark #modal-settings textarea::placeholder,
+body.theme-dark #modal-service-manager input::placeholder,
+body.theme-dark #modal-managed-item textarea::placeholder,
+body.theme-dark #technical-report-form-modal input::placeholder,
+body.theme-dark #technical-report-form-modal textarea::placeholder,
+body.theme-dark .credits-child-card input::placeholder,
+body.theme-dark .credits-child-card textarea::placeholder,
+body.theme-dark #client-editor .client-editor-form input::placeholder {
+  color: #9eb0bb !important;
+}
+
+body.theme-dark #modal-report label,
+body.theme-dark #modal-settings label,
+body.theme-dark #modal-service-manager label,
+body.theme-dark #modal-managed-item label,
+body.theme-dark #technical-report-form-modal label,
+body.theme-dark .credits-child-card label {
+  color: #d2dde3 !important;
+}
+
+/* Remove only the dimmed/blurred layer around the client editor; retain its glass card. */
+#client-editor.client-editor-overlay,
+body.theme-dark #client-editor.client-editor-overlay {
+  background: transparent !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* Keep rendered invoices, PDF/document previews, login, and existing button rules untouched. */
+@media (prefers-reduced-transparency: reduce) {
+  #modal-report > div:first-child,
+  #modal-settings > div:first-child,
+  #modal-service-manager > div:first-child,
+  #modal-managed-item > div:first-child,
+  #modal-task-form > .task-modal-dialog,
+  .credits-module-window,
+  .technical-report-form-card,
+  .technical-signature-card,
+  .credits-child-card { backdrop-filter: none; -webkit-backdrop-filter: none; }
+}

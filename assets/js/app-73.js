@@ -2,6 +2,11 @@
   'use strict';
   if (typeof PortonProApp === 'undefined' || PortonProApp.prototype.__paymentInternalNotes73) return;
   const proto = PortonProApp.prototype;
+  let activePaymentNoteTrigger = null;
+  const clearPaymentNoteTrigger = () => {
+    activePaymentNoteTrigger?.classList.remove('is-open');
+    activePaymentNoteTrigger = null;
+  };
   proto.__paymentInternalNotes73 = true;
 
   const COLLECTION = 'notas_internas_consolidado';
@@ -62,8 +67,10 @@
       <footer><button type="button" class="payment-internal-note-delete" data-note-delete>Eliminar nota</button><span></span><button type="button" class="payment-internal-note-cancel" data-note-close>Cancelar</button><button type="button" class="payment-internal-note-save" data-note-save>Guardar</button></footer>
     </section>`;
     document.body.appendChild(dialog);
+    dialog.addEventListener('input', () => { dialog.dataset.draftTouched = 'true'; });
+    dialog.addEventListener('change', () => { dialog.dataset.draftTouched = 'true'; });
     dialog.addEventListener('click', async event => {
-      if (event.target === dialog || event.target.closest('[data-note-close]')) { dialog.classList.add('hidden'); return; }
+      if (event.target === dialog || event.target.closest('[data-note-close]')) { dialog.classList.add('hidden'); clearPaymentNoteTrigger(); return; }
       const save = event.target.closest('[data-note-save]');
       if (save) {
         if (save.disabled) return;
@@ -86,7 +93,7 @@
       }
     });
     dialog.addEventListener('keydown', event => {
-      if (event.key === 'Escape' && !dialog.classList.contains('hidden')) dialog.classList.add('hidden');
+      if (event.key === 'Escape' && !dialog.classList.contains('hidden')) { dialog.classList.add('hidden'); clearPaymentNoteTrigger(); }
       if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) { event.preventDefault(); dialog.querySelector('[data-note-save]')?.click(); }
     });
     return dialog;
@@ -98,32 +105,35 @@
     if (!task) return this.showToast?.('No se encontró la orden del seguimiento.', 'error');
     this.subscribePaymentInternalNotes();
     const key = String(id);
-    let note = noteFor(this, key);
-    if (!this.paymentInternalNotesLoaded && window.db?.collection) {
-      try {
-        const snapshot = await window.db.collection(COLLECTION).doc(docId(key)).get();
-        if (snapshot.exists) {
-          note = { id: snapshot.id, ...snapshot.data() };
-          this.paymentInternalNotesByTask[key] = note;
-        }
-      } catch (error) { console.warn('[CONSOLIDADO] No se pudo abrir la nota interna.', error); }
-    }
-    note = activeNote(note);
     const dialog = this.ensurePaymentInternalNoteDialog();
     dialog.dataset.taskId = key;
-    dialog.querySelector('[data-note-task-label]').textContent = `${task.id} · ${task.client || 'Cliente'}`;
-    dialog.querySelector('#payment-internal-note-heading').value = note?.title || '';
-    dialog.querySelector('#payment-internal-note-body').value = note?.body || '';
-    dialog.querySelector('#payment-internal-note-status').value = note?.status === 'completed' ? 'completed' : 'pending';
-    const remove = dialog.querySelector('[data-note-delete]');
-    remove.hidden = !note;
-    const history = (noteFor(this, key)?.history || []).slice(-12).reverse();
-    dialog.querySelector('[data-note-history]').innerHTML = history.length
-      ? history.map(item => `<article><div><b>${safe(item.action || 'Actualización')}</b><time>${safe(dateTimeLabel(item.at))}</time></div><p>${safe(item.title ? `${item.title}: ` : '')}${safe(item.body || '')}</p><small>${safe(item.by || 'Administrador')} · ${item.status === 'completed' ? 'Completado' : 'Pendiente'}</small></article>`).join('')
-      : '<p class="payment-internal-note-history-empty">Aún no hay cambios registrados.</p>';
+    dialog.dataset.draftTouched = 'false';
+    const paint = currentNote => {
+      if (!dialog.isConnected || dialog.dataset.taskId !== key || (dialog.dataset.draftTouched === 'true' && !dialog.classList.contains('hidden'))) return;
+      const active = activeNote(currentNote);
+      dialog.querySelector('[data-note-task-label]').textContent = `${task.id} · ${task.client || 'Cliente'}`;
+      dialog.querySelector('#payment-internal-note-heading').value = active?.title || '';
+      dialog.querySelector('#payment-internal-note-body').value = active?.body || '';
+      dialog.querySelector('#payment-internal-note-status').value = active?.status === 'completed' ? 'completed' : 'pending';
+      dialog.querySelector('[data-note-delete]').hidden = !active;
+      const history = (currentNote?.history || []).slice(-12).reverse();
+      dialog.querySelector('[data-note-history]').innerHTML = history.length
+        ? history.map(item => `<article><div><b>${safe(item.action || 'Actualización')}</b><time>${safe(dateTimeLabel(item.at))}</time></div><p>${safe(item.title ? `${item.title}: ` : '')}${safe(item.body || '')}</p><small>${safe(item.by || 'Administrador')} · ${item.status === 'completed' ? 'Completado' : 'Pendiente'}</small></article>`).join('')
+        : '<p class="payment-internal-note-history-empty">Aún no hay cambios registrados.</p>';
+    };
+    paint(noteFor(this, key));
     dialog.classList.remove('hidden');
     if (window.lucide) lucide.createIcons({ root: dialog });
     dialog.querySelector('#payment-internal-note-body')?.focus({ preventScroll: true });
+    if (!this.paymentInternalNotesLoaded && window.db?.collection) {
+      window.db.collection(COLLECTION).doc(docId(key)).get().then(snapshot => {
+        if (!snapshot.exists) return;
+        const fresh = { id: snapshot.id, ...snapshot.data() };
+        this.paymentInternalNotesByTask = this.paymentInternalNotesByTask || {};
+        this.paymentInternalNotesByTask[key] = fresh;
+        paint(fresh);
+      }).catch(error => console.warn('[CONSOLIDADO] No se pudo sincronizar la nota interna.', error));
+    }
   };
 
   proto.savePaymentInternalNote = async function (id, title, body, status) {
@@ -154,6 +164,7 @@
         }, { merge: true });
       });
       this.ensurePaymentInternalNoteDialog()?.classList.add('hidden');
+      clearPaymentNoteTrigger();
       this.showToast?.('Seguimiento guardado.', 'success');
     } catch (error) {
       console.error('[CONSOLIDADO] No se pudo guardar la nota interna.', error);
@@ -181,6 +192,7 @@
         transaction.set(ref, { title: '', body: '', status: 'deleted', deletedAt: now, updatedAt: now, updatedBy: user, history }, { merge: true });
       });
       this.ensurePaymentInternalNoteDialog()?.classList.add('hidden');
+      clearPaymentNoteTrigger();
       this.showToast?.('Nota eliminada; el historial se conservó.', 'success');
     } catch (error) {
       console.error('[CONSOLIDADO] No se pudo eliminar la nota interna.', error);
@@ -195,7 +207,7 @@
   };
   const noteAction = (id, note) => {
     const status = noteStatus(note);
-    return `<button type="button" class="payment-internal-note-action is-${status}" data-payment-note-edit="${safe(id)}" title="${safe(activeNote(note) ? 'Editar seguimiento interno' : 'Agregar nota interna')}" aria-label="${safe(`Nota interna para ${id}`)}"><i data-lucide="notebook-pen"></i><span>Nota</span></button>`;
+    return `<button type="button" class="payment-internal-note-action is-${status}" data-payment-note-edit="${safe(id)}" data-sp-action="payment-note" data-sp-order-id="${safe(id)}" title="${safe(activeNote(note) ? 'Editar seguimiento interno' : 'Agregar nota interna')}" aria-label="${safe(`Nota interna para ${id}`)}"><i data-lucide="notebook-pen"></i><span>Nota</span></button>`;
   };
 
   const originalRender = proto.renderDocumentControlRecords;
@@ -205,15 +217,16 @@
       if (this.currentUser?.role !== 'admin') return result;
       const area = document.getElementById('payment-table-area');
       if (!area) return result;
+      const newIconRoots = [];
       area.querySelectorAll('.payment-table tbody tr').forEach(row => {
         const view = row.querySelector('[data-payment-view]');
         const id = view?.dataset.paymentView;
         if (!id) return;
         const note = noteFor(this, id);
         const orderLabel = row.cells?.[1]?.querySelector('small');
-        if (orderLabel && !orderLabel.querySelector('[data-payment-note-open]')) orderLabel.insertAdjacentHTML('beforeend', noteIndicator(id, note));
+        if (orderLabel && !orderLabel.querySelector('[data-payment-note-open]')) { orderLabel.insertAdjacentHTML('beforeend', noteIndicator(id, note)); newIconRoots.push(orderLabel.lastElementChild); }
         const actions = row.querySelector('.payment-order-actions');
-        if (actions && !actions.querySelector('[data-payment-note-edit]')) actions.insertAdjacentHTML('beforeend', noteAction(id, note));
+        if (actions && !actions.querySelector('[data-payment-note-edit]')) { actions.insertAdjacentHTML('beforeend', noteAction(id, note)); newIconRoots.push(actions.lastElementChild); }
       });
       area.querySelectorAll('.payment-mobile-card').forEach(card => {
         const view = card.querySelector('[data-payment-view]');
@@ -221,11 +234,11 @@
         if (!id) return;
         const note = noteFor(this, id);
         const top = card.querySelector('.payment-mobile-top');
-        if (top && !top.querySelector('[data-payment-note-open]')) top.insertAdjacentHTML('beforeend', noteIndicator(id, note));
+        if (top && !top.querySelector('[data-payment-note-open]')) { top.insertAdjacentHTML('beforeend', noteIndicator(id, note)); newIconRoots.push(top.lastElementChild); }
         const actions = card.querySelector('.payment-order-actions-mobile');
-        if (actions && !actions.querySelector('[data-payment-note-edit]')) actions.insertAdjacentHTML('beforeend', noteAction(id, note));
+        if (actions && !actions.querySelector('[data-payment-note-edit]')) { actions.insertAdjacentHTML('beforeend', noteAction(id, note)); newIconRoots.push(actions.lastElementChild); }
       });
-      if (window.lucide) lucide.createIcons({ root: area });
+      if (window.lucide) newIconRoots.forEach(root => root && lucide.createIcons({ root }));
       return result;
     };
     wrappedRender.__paymentNotes73 = true;
@@ -245,19 +258,49 @@
   const originalLogout = proto.logout;
   if (typeof originalLogout === 'function' && !originalLogout.__paymentNotes73) {
     const wrappedLogout = function (...args) {
-      this.stopPaymentInternalNotes();
+      const current = this.currentUser;
+      const preserveSharedSession = args[0]?.preserveSharedSession === true;
+      try { this.stopPaymentInternalNotes(); } catch (error) { console.warn('[SESIÓN] No se pudo cerrar el seguimiento interno:', error); }
       document.getElementById('payment-internal-note-dialog')?.classList.add('hidden');
-      return originalLogout.apply(this, args);
+      clearPaymentNoteTrigger();
+      try {
+        return originalLogout.apply(this, args);
+      } catch (error) {
+        // A peripheral cleanup error must not leave the user trapped in the
+        // dashboard. Clear this tab's session and force the login screen.
+        console.error('[SESIÓN] Falló una tarea de limpieza al cerrar sesión:', error);
+        try { this.clearStoredSessionIfMatches?.(current); } catch (_) {}
+        if (!preserveSharedSession && current?.authSessionId) {
+          try {
+            const activeKey = 'portonpro_active_auth_session_v1';
+            if (localStorage.getItem(activeKey) === String(current.authSessionId)) localStorage.removeItem(activeKey);
+          } catch (_) {}
+        }
+        this.currentUser = null;
+        this.sessionRestoreToken = (Number(this.sessionRestoreToken) || 0) + 1;
+        try { this.showLoginView(); } catch (cleanupError) {
+          console.warn('[SESIÓN] Se usó la salida de emergencia para mostrar el acceso:', cleanupError);
+          document.getElementById('view-login')?.classList.remove('hidden');
+          document.getElementById('view-dashboard')?.classList.add('hidden');
+          document.body.classList.add('seasonal-login-visible');
+          document.documentElement.classList.remove('auth-session-pending');
+        }
+        return false;
+      }
     };
     wrappedLogout.__paymentNotes73 = true;
     proto.logout = wrappedLogout;
   }
 
   document.addEventListener('click', event => {
-    const trigger = event.target.closest('[data-payment-note-edit], [data-payment-note-open]');
+    const trigger = event.target instanceof Element ? event.target.closest('[data-payment-note-edit], [data-payment-note-open]') : null;
     if (!trigger) return;
     event.preventDefault();
     event.stopImmediatePropagation();
-    window.app?.openPaymentInternalNote(trigger.dataset.paymentNoteEdit || trigger.dataset.paymentNoteOpen);
+    clearPaymentNoteTrigger();
+    activePaymentNoteTrigger = trigger;
+    activePaymentNoteTrigger.classList.add('is-open');
+    window.app?.openPaymentInternalNote?.(trigger.dataset.paymentNoteEdit || trigger.dataset.paymentNoteOpen);
   }, true);
+
 })();

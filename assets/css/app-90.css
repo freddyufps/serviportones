@@ -1,0 +1,24 @@
+/* Restore the blue visual indicator for already scheduled maintenance reminders. */
+#archived-documents-panel .maintenance-reminder-action.is-scheduled,
+#archived-documents-panel .maintenance-reminder-action.is-scheduled:hover,
+#archived-documents-panel .maintenance-reminder-action.is-scheduled:focus:not(:hover),
+#archived-documents-panel .maintenance-reminder-action.is-scheduled:active:not(:hover) {
+  border-color: #1687f5 !important;
+  background: #e6f4ff !important;
+  color: #0075ed !important;
+  box-shadow: 0 0 0 1px #7dc4ff, 0 0 9px 2px rgba(0, 132, 255, .32), inset 0 0 0 1px rgba(255, 255, 255, .8) !important;
+}
+
+body.theme-dark #archived-documents-panel .maintenance-reminder-action.is-scheduled,
+body.theme-dark #archived-documents-panel .maintenance-reminder-action.is-scheduled:hover,
+body.theme-dark #archived-documents-panel .maintenance-reminder-action.is-scheduled:focus:not(:hover),
+body.theme-dark #archived-documents-panel .maintenance-reminder-action.is-scheduled:active:not(:hover),
+body.theme-halloween #archived-documents-panel .maintenance-reminder-action.is-scheduled,
+body.theme-halloween #archived-documents-panel .maintenance-reminder-action.is-scheduled:hover,
+body.theme-halloween #archived-documents-panel .maintenance-reminder-action.is-scheduled:focus:not(:hover),
+body.theme-halloween #archived-documents-panel .maintenance-reminder-action.is-scheduled:active:not(:hover) {
+  border-color: #258de8 !important;
+  background: #17334c !important;
+  color: #70bcff !important;
+  box-shadow: 0 0 0 1px rgba(76, 166, 245, .55), 0 0 9px 2px rgba(0, 132, 255, .22), inset 0 0 0 1px rgba(255, 255, 255, .06) !important;
+}

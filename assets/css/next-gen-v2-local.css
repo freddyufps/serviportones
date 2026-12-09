@@ -1,0 +1,473 @@
+:root{--ng-ink:#172b3d;--ng-muted:#718293;--ng-line:#e4ebef;--ng-green:#29844c;--ng-soft:#f4f7f6;--ng-header:var(--ng-header-height,78px)}
+body{background:#f2f5f5!important;color:var(--ng-ink)}
+#view-dashboard{--ng-header-height:78px;overflow:visible!important}
+#view-dashboard>header{position:sticky!important;top:0!important;z-index:50!important;width:100%!important;background:#102e48!important;box-shadow:0 5px 18px rgba(13,35,54,.14)!important}
+#dashboard-header-inner{max-width:none!important;width:100%!important}
+#view-dashboard>main{width:100%!important;max-width:none!important;margin:0!important;padding:0!important;overflow:visible!important;box-sizing:border-box!important}
+.ng-workspace{display:grid!important;grid-template-columns:232px minmax(0,1fr) 250px!important;gap:16px!important;align-items:start!important;width:100%!important;max-width:none!important;min-height:calc(100vh - var(--ng-header))!important;margin:0!important;padding:0 18px 24px 0!important;box-sizing:border-box!important;transform:none!important;filter:none!important;perspective:none!important;contain:none!important;animation:none!important}
+.ng-sidebar{position:fixed!important;top:max(0px,calc(var(--ng-header-height,78px) - 12px))!important;left:0!important;right:auto!important;bottom:0!important;z-index:40!important;display:flex!important;flex-direction:column!important;width:232px!important;height:auto!important;min-height:0!important;max-height:none!important;overflow:hidden!important;margin:0!important;padding:13px 12px 12px!important;border:0!important;border-right:1px solid #e1e8e4!important;border-radius:0!important;background:#fff!important;box-shadow:4px 0 18px rgba(20,43,59,.045)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-sizing:border-box!important}
+.ng-sidebar:before{display:none!important}
+.ng-sidebar-top{display:flex!important;align-items:center!important;gap:9px!important;min-height:44px!important;padding:0 7px 10px!important;margin:0 0 10px!important;border-bottom:1px solid #edf1ef!important}
+.ng-brand-mark{display:grid!important;place-items:center!important;width:31px!important;height:31px!important;flex:none!important;border:1px solid #dcebd1!important;border-radius:10px!important;background:#f0f8e9!important;color:#4b8f2e!important}
+.ng-brand-mark .ng-icon{width:17px!important;height:17px!important}
+.ng-sidebar-top b{display:block!important;color:#23384a!important;font-size:12px!important;font-weight:800!important}
+.ng-sidebar-top small{display:block!important;margin-top:2px!important;color:#93a0aa!important;font-size:8px!important;font-weight:800!important;letter-spacing:.12em!important}
+.ng-icon{display:block!important;width:18px!important;height:18px!important;flex:none!important;stroke:currentColor!important;fill:none!important;stroke-width:1.8!important;stroke-linecap:round!important;stroke-linejoin:round!important}
+.ng-nav-caption,.ng-admin-caption{display:block!important;padding:0 9px 5px!important;color:#96a3ad!important;font-size:8px!important;font-weight:850!important;letter-spacing:.13em!important}
+.ng-admin-caption{margin:9px 0 0!important;padding:9px 9px 5px!important;border-top:1px solid #edf1ef!important}
+.ng-nav-host,.ng-admin-host{display:block!important;width:100%!important;flex:none!important}
+#orders-view-navigation{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:3px!important;width:100%!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
+#orders-view-navigation.hidden{display:none!important}
+#orders-view-navigation>.orders-main-access-group,#orders-view-navigation>.orders-clients-access-group{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:3px!important;width:100%!important}
+#orders-view-navigation button,.ng-settings-link,#admin-finance-entry .credits-nav-button{position:relative!important;display:grid!important;grid-template-columns:19px minmax(0,1fr) auto!important;grid-template-rows:minmax(0,1fr)!important;align-items:center!important;justify-content:initial!important;gap:0 9px!important;width:100%!important;min-width:0!important;min-height:36px!important;padding:0 9px!important;border:1px solid transparent!important;border-radius:10px!important;background:transparent!important;color:#556879!important;box-shadow:none!important;text-align:left!important;text-decoration:none!important;font-family:inherit!important;font-size:11px!important;font-weight:650!important;line-height:1.25!important;transform:none!important;transition:background .16s ease,border-color .16s ease,color .16s ease!important}
+#orders-view-navigation button:hover,.ng-settings-link:hover,#admin-finance-entry .credits-nav-button:hover{border-color:#e4eee2!important;background:#f3f8f1!important;color:#285b37!important}
+#orders-view-navigation button.is-current{border-color:#d7ead3!important;background:#eaf5e8!important;color:#1d673a!important;font-weight:800!important}
+#orders-view-navigation button>svg,#orders-view-navigation button>i,.ng-settings-link>svg,#admin-finance-entry .credits-nav-button>svg{display:block!important;grid-column:1!important;grid-row:1!important;justify-self:center!important;width:18px!important;height:18px!important;min-width:18px!important;margin:0!important;color:#728594!important}
+#orders-view-navigation button.is-current>svg,#orders-view-navigation button.is-current>i{color:#28884e!important}
+#orders-view-navigation button>span:not(.quote-archive-count):not(#quotes-archive-count):not(#orders-nav-archive-count),#orders-view-navigation .orders-nav-label,.ng-settings-link>span,#admin-finance-entry .credits-nav-button>span{display:block!important;position:static!important;grid-column:2!important;grid-row:1!important;justify-self:start!important;clip:auto!important;width:auto!important;height:auto!important;max-width:none!important;margin:0!important;overflow:visible!important;white-space:normal!important;color:inherit!important;text-align:left!important;line-height:1.25!important;font-size:11px!important}
+#orders-view-navigation button>.quote-archive-count,#orders-view-navigation button>#quotes-archive-count,#orders-view-navigation button>#orders-nav-archive-count{grid-column:3!important;grid-row:1!important;justify-self:end!important;margin-left:0!important}
+#orders-view-navigation button img{display:none!important}
+#orders-view-navigation .orders-action-tile{box-sizing:border-box!important;display:grid!important;grid-template-columns:19px minmax(0,1fr) auto!important;align-items:center!important;flex:0 1 auto!important;width:100%!important;min-width:0!important;max-width:100%!important;height:auto!important;min-height:36px!important;max-height:none!important;margin:0!important;padding:0 9px!important;overflow:visible!important;border:1px solid transparent!important;border-radius:10px!important;background:transparent!important;box-shadow:none!important}
+#orders-view-navigation .orders-action-tile{box-sizing:border-box!important;flex:0 1 auto!important;width:100%!important;min-width:0!important;max-width:100%!important;height:auto!important;min-height:36px!important;max-height:none!important;padding:0 9px!important;overflow:visible!important;border:1px solid transparent!important;border-radius:10px!important;background:transparent!important;box-shadow:none!important}
+#admin-finance-entry{display:flex!important;width:100%!important;margin:0!important;padding:0!important;border:0!important;gap:0!important}
+#admin-finance-entry[hidden]{display:none!important}
+#admin-finance-entry .credits-nav-button{background:transparent!important;color:#556879!important}
+.ng-settings-link{margin:2px 0 0!important}
+.ng-sidebar-spacer{display:block!important;flex:1 1 auto!important;min-height:10px!important}
+.ng-sidebar-foot{display:none!important}
+.ng-quick-actions{display:block!important;flex:none!important;margin:0!important;padding:10px 0 0!important;border-top:1px solid #edf1ef!important}
+.ng-quick-actions[hidden]{display:none!important}
+.ng-quick-caption{padding:0 9px 5px!important;color:#96a3ad!important;font-size:8px!important;font-weight:850!important;letter-spacing:.13em!important}
+.ng-quick-list{display:flex!important;flex-direction:column!important;gap:4px!important;width:100%!important}
+.ng-quick-list:empty{display:none!important}
+.ng-quick-action[hidden]{display:none!important}
+.ng-quick-action{display:grid!important;grid-template-columns:19px minmax(0,1fr) 12px!important;align-items:center!important;gap:8px!important;width:100%!important;min-height:34px!important;padding:0 9px!important;border:1px solid #e0eae2!important;border-radius:10px!important;background:#f7faf7!important;color:#365c40!important;text-align:left!important;font-family:inherit!important;font-size:10px!important;line-height:1.2!important;font-weight:650!important;cursor:pointer!important;transition:background .15s ease,border-color .15s ease,transform .15s ease!important}
+.ng-quick-action:hover{transform:translateY(-1px)!important;border-color:#bbd8c1!important;background:#eef7ef!important}
+.ng-quick-action .ng-icon{width:16px!important;height:16px!important;color:#528762!important}
+.ng-quick-arrow{justify-self:end!important;color:#91a39a!important;font-size:15px!important}
+.ng-action-source{display:none!important}
+.ng-content{grid-column:2!important;grid-row:1!important;min-width:0!important;width:100%!important;padding:18px 0 0!important}
+.ng-top-alerts{display:flex!important;flex-direction:column!important;gap:7px!important;width:100%!important;min-width:0!important;margin:0 0 10px!important}
+.ng-top-alerts #credits-reminder-bar,.ng-top-alerts #maintenance-reminder-bar{box-sizing:border-box!important;width:100%!important;max-width:none!important;margin:0!important}
+.ng-heading{display:flex!important;justify-content:space-between!important;align-items:flex-end!important;gap:14px!important;margin:0 2px 13px!important}
+.ng-eyebrow{color:#6b9b60!important;font-size:8px!important;font-weight:850!important;letter-spacing:.14em!important}
+.ng-heading h1{margin:4px 0 0!important;color:#172d40!important;font-size:clamp(22px,2vw,30px)!important;font-weight:850!important;letter-spacing:-.04em!important;line-height:1.1!important}
+.ng-heading p{margin:5px 0 0!important;color:#718293!important;font-size:12px!important}
+.ng-heading-actions{display:none!important}
+.ng-stage{display:flex!important;flex-direction:column!important;gap:10px!important;min-width:0!important}
+#section-admin-audit-log{order:2!important;box-sizing:border-box!important;width:100%!important;max-width:100%!important;margin:0!important}
+.ng-orders-section{order:1!important}
+#dashboard-banner:empty,.ng-content #dashboard-banner.hidden{display:none!important}
+.ng-team-host{order:0!important;display:block!important;min-width:0!important;margin:0!important;padding:0!important;border:0!important}
+#section-technicians-monitor{display:block!important;margin:0!important}
+#section-technicians-monitor.hidden{display:none!important}
+#section-technicians-monitor>div{padding:11px 12px!important;border:1px solid #e4ece7!important;border-radius:15px!important;background:#fff!important;box-shadow:0 5px 16px rgba(22,45,59,.035)!important}
+#section-technicians-monitor>div>div:first-child{margin:0 0 8px!important;padding:0 0 7px!important;border-bottom:1px solid #edf2ee!important}
+#section-technicians-monitor h2{color:#243b4b!important;font-size:11px!important;letter-spacing:0!important;text-transform:none!important}
+#technicians-status-grid{display:flex!important;flex-wrap:nowrap!important;gap:7px!important;overflow-x:auto!important;padding:1px 1px 5px!important;overscroll-behavior-x:contain!important;scrollbar-width:thin!important;scrollbar-color:#d7e2db transparent!important}
+#technicians-status-grid.hidden{display:none!important}
+#technicians-status-grid>*{flex:0 0 clamp(190px,24%,250px)!important;min-height:52px!important;padding:7px 9px!important;border:1px solid #e4ece7!important;border-radius:12px!important;background:#fbfdfb!important;box-shadow:none!important}
+#technicians-status-grid .seasonal-worker-avatar{width:34px!important;height:34px!important}
+#btn-toggle-technicians-monitor{min-width:29px!important;min-height:29px!important}
+#orders-toolbar{order:0!important;display:flex!important;align-items:center!important;gap:7px!important;margin:0!important;padding:8px!important;border:1px solid #e1e9e5!important;border-radius:13px!important;background:#fff!important;box-shadow:none!important}
+#orders-toolbar .orders-search{display:flex!important;position:relative!important;flex:1 1 280px!important;min-width:180px!important;max-width:none!important}
+#orders-toolbar .orders-action-tile{display:none!important}
+#orders-toolbar .orders-search{flex:1 1 280px!important;min-width:180px!important;max-width:none!important;height:37px!important;border:1px solid #e3eae7!important;border-radius:10px!important;background:#fbfcfc!important}
+#orders-toolbar input{font-size:11px!important}
+#orders-toolbar .orders-filter-controls{display:flex!important;align-items:center!important;gap:5px!important;flex-wrap:wrap!important}
+#orders-toolbar .order-filter-trigger{min-height:35px!important;padding-inline:9px!important;border-radius:9px!important;font-size:10px!important}
+#orders-toolbar .orders-action-tile{min-height:34px!important;width:34px!important;padding:0!important;border-radius:9px!important;background:#f7faf7!important;border:1px solid #e2eae3!important}
+#orders-toolbar .orders-action-artwork{display:none!important}
+#orders-toolbar #btn-assign-order-filter:after,#orders-toolbar #btn-create-quote:after,#orders-toolbar #btn-create-report:after{content:none!important}
+#orders-toolbar button.orders-reset{width:34px!important;height:34px!important;border-radius:9px!important}
+.technical-reports-tools label{box-sizing:border-box!important;display:flex!important;flex:1 1 auto!important;justify-content:flex-start!important;gap:9px!important;min-width:0!important;min-height:37px!important;padding:0 11px!important;border:1px solid #e3eae7!important;border-radius:10px!important;background:#fbfcfc!important;color:#536879!important;transition:border-color .16s ease,background .16s ease,box-shadow .16s ease!important}
+.technical-reports-tools label{position:relative!important;z-index:1!important;width:100%!important;overflow:hidden!important;cursor:text!important}
+.technical-reports-tools label:focus-within{border-color:#9bc47e!important;background:#fff!important;box-shadow:0 0 0 3px rgba(110,168,55,.12)!important}
+.technical-reports-tools label svg{flex:none!important;width:16px!important;height:16px!important;color:#8798a3!important}
+.technical-reports-tools input{display:block!important;flex:1 1 auto!important;min-width:0!important;height:35px!important;padding:0!important;border:0!important;outline:0!important;background:transparent!important;box-shadow:none!important;font-size:11px!important;color:#23384a!important;appearance:none!important;-webkit-appearance:none!important}
+.technical-reports-tools input::-webkit-search-decoration,.technical-reports-tools input::-webkit-search-cancel-button,.technical-reports-tools input::-webkit-search-results-button,.technical-reports-tools input::-webkit-search-results-decoration{display:none!important}
+#tasks-container{order:2!important;display:block!important;width:100%!important;max-width:100%!important;overflow:visible!important}
+#tasks-container>.ng-kanban{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;align-items:start!important;gap:8px!important;width:100%!important;min-width:0!important}
+.ng-lane{display:flex!important;flex-direction:column!important;min-width:0!important;padding:7px!important;border:1px solid #e4eae7!important;border-radius:14px!important;background:#f8faf9!important;box-shadow:none!important;animation:none!important}
+.ng-lane>header{display:flex!important;align-items:center!important;gap:6px!important;min-height:38px!important;margin:0 0 6px!important;padding:2px 2px 6px!important;border-bottom:1px solid #e8eeeb!important}
+.ng-lane-symbol{display:grid!important;place-items:center!important;width:24px!important;height:24px!important;border:1px solid #e5ebe8!important;border-radius:8px!important;background:#fff!important;color:#6c7f8d!important}
+.ng-lane-symbol .ng-icon{width:14px!important;height:14px!important}
+.ng-lane h3{margin:0!important;color:#314757!important;font-size:10px!important;font-weight:850!important}
+.ng-lane header small{display:none!important}
+.ng-lane header>[data-lane-count]{display:grid!important;place-items:center!important;min-width:20px!important;height:20px!important;margin-left:auto!important;padding:0 5px!important;border-radius:99px!important;background:#edf1ef!important;color:#637482!important;font-size:9px!important}
+.ng-lane-pending .ng-lane-symbol{color:#c45948!important;background:#fff3ef!important;border-color:#f5e0d9!important}
+.ng-lane-progress .ng-lane-symbol{color:#b57c1a!important;background:#fff8e9!important;border-color:#f1e7d2!important}
+.ng-lane-free .ng-lane-symbol{color:#258352!important;background:#eff8f1!important;border-color:#dcefe1!important}
+.ng-lane-done .ng-lane-symbol{color:#45815c!important;background:#f0f7f1!important;border-color:#dcebdd!important}
+.ng-lane-cards{display:flex!important;flex-direction:column!important;gap:6px!important;min-height:30px!important}
+.ng-lane .order-card{align-self:stretch!important;width:100%!important;min-width:0!important;min-height:0!important;height:fit-content!important;padding:8px!important;gap:5px!important;border-radius:11px!important;box-shadow:0 2px 7px rgba(20,41,58,.04)!important;transition:border-color .15s ease,box-shadow .15s ease!important}
+.ng-lane .order-card:hover{transform:none!important;box-shadow:0 4px 11px rgba(20,41,58,.07)!important}
+.ng-lane .order-card h3{font-size:11px!important;line-height:1.25!important}
+.ng-lane .order-card .order-service-line{font-size:9px!important;line-height:1.25!important}
+.ng-lane .order-card .order-date-line{font-size:8px!important;line-height:1.2!important}
+.ng-lane .order-card-actions{display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-areas:"identity" "actions"!important;align-items:start!important;gap:5px!important;width:100%!important;min-width:0!important;overflow:visible!important}
+.ng-lane .order-card-actions>.order-card-identity-actions{grid-area:identity!important;display:flex!important;flex:initial!important;flex-wrap:nowrap!important;align-items:center!important;min-width:0!important;max-width:100%!important;gap:4px!important;overflow:visible!important}
+.ng-lane .order-card-actions>div:last-child{grid-area:actions!important;display:flex!important;flex:initial!important;flex-wrap:wrap!important;justify-content:flex-start!important;align-items:center!important;gap:5px!important;width:100%!important;min-width:0!important;max-width:100%!important;overflow:visible!important}
+.ng-lane .order-card-actions>div:last-child>button{flex:0 1 auto!important;max-width:100%!important;white-space:nowrap!important}
+.ng-lane .order-card-actions button[title="Editar"],.ng-lane .order-card-actions button[title="Eliminar"]{display:inline-flex!important;align-items:center!important;justify-content:center!important;flex:0 0 26px!important;width:26px!important;height:27px!important;min-width:26px!important;padding:3px!important;border-radius:8px!important}
+.ng-lane .order-card-actions button[title="Editar"]{margin-left:0!important}
+.ng-lane .order-card-actions button[title="Editar"] svg,.ng-lane .order-card-actions button[title="Eliminar"] svg{display:block!important;width:14px!important;height:14px!important}
+.ng-lane .worker-order-action{min-height:29px!important;font-size:8px!important}
+.ng-lane .order-card-report-button{min-width:0!important;width:auto!important;max-width:100%!important;min-height:28px!important;padding:0 9px!important;font-size:8px!important;letter-spacing:-.01em!important;flex:0 0 auto!important}
+.ng-lane .worker-order-expand{min-height:28px!important;font-size:9px!important}
+.ng-lane .order-card-identity-actions button{width:28px!important;height:28px!important}
+.ng-lane .admin-order-technician-inline{max-width:126px!important}
+.ng-lane .admin-order-free-label{font-size:8px!important}
+#clients-directory{padding:20px!important;border-radius:18px!important}
+#clients-directory .clients-head{margin-bottom:14px!important}
+#clients-directory h3{font-size:21px!important;letter-spacing:-.025em!important}
+#clients-directory .clients-tools{margin:12px 0 8px!important}
+#clients-directory .clients-count{margin:0 0 9px!important;font-size:11px!important}
+#clients-directory .clients-list{grid-template-columns:repeat(3,minmax(0,1fr))!important;align-items:stretch!important;gap:11px!important}
+#clients-directory .client-card{display:flex!important;flex-direction:column!important;min-width:0!important;min-height:0!important;padding:13px!important;border-radius:13px!important;box-shadow:0 3px 12px rgba(31,52,72,.045)!important}
+#clients-directory .client-index{align-self:flex-start!important;margin-bottom:7px!important;padding:3px 7px!important;font-size:9px!important}
+#clients-directory .client-card b{font-size:12px!important;line-height:1.4!important;overflow-wrap:anywhere!important}
+#clients-directory .client-card span{margin-top:3px!important;font-size:10px!important;line-height:1.4!important}
+#clients-directory .client-card-actions{gap:6px!important;margin-top:auto!important;padding-top:8px!important}
+#clients-directory .client-card-actions button{min-height:32px!important;padding:5px 9px!important;font-size:10px!important}
+.clients-pagination{display:flex!important;align-items:center!important;justify-content:center!important;flex-wrap:wrap!important;gap:5px!important;margin:9px 0!important;padding:9px!important;border:1px solid #e3eaf0!important;border-radius:12px!important;background:#f8fafb!important}
+.clients-pagination[hidden]{display:none!important}
+.clients-pagination button{display:grid!important;place-items:center!important;width:32px!important;min-width:32px!important;height:32px!important;padding:0!important;border:1px solid #dbe4ec!important;border-radius:9px!important;background:#fff!important;color:#4b6075!important;font-size:11px!important;font-weight:750!important;cursor:pointer!important;transition:background .15s,border-color .15s,color .15s,transform .15s!important}
+.clients-pagination button:hover:not(:disabled){transform:translateY(-1px)!important;border-color:#a8ce82!important;background:#f3f9ec!important;color:#477d27!important}
+.clients-pagination button.is-current{border-color:#6da92e!important;background:#6da92e!important;color:#fff!important;box-shadow:0 3px 8px rgba(81,139,39,.2)!important}
+.clients-pagination button:disabled{opacity:.42!important;cursor:default!important}
+body.theme-dark #clients-directory .clients-pagination{border-color:#33465d!important;background:#172235!important}
+body.theme-dark #clients-directory .clients-pagination button{border-color:#40536b!important;background:#1d2b40!important;color:#d7e1ec!important}
+body.theme-dark #clients-directory .clients-pagination button:hover:not(:disabled){border-color:#6c9c48!important;background:#293c4e!important;color:#eef6e7!important}
+body.theme-dark #clients-directory .clients-pagination button.is-current{border-color:#6da92e!important;background:#6da92e!important;color:#fff!important}
+body.theme-dark #clients-directory .clients-pagination button:disabled{color:#8493a3!important}
+/* Consolidado: compacta el estado y deja solo los iconos en editar y nota. */
+.payment-table .payment-status-select{width:84px!important;min-width:84px!important;max-width:84px!important;height:26px!important;padding-inline:3px!important;border-radius:7px!important}
+.payment-table th:nth-child(5),.payment-table td:nth-child(5),.payment-table th:nth-child(6),.payment-table td:nth-child(6){width:126px!important;min-width:126px!important;max-width:126px!important}
+.payment-table th:nth-child(8),.payment-table td:nth-child(8){width:88px!important;min-width:88px!important;max-width:88px!important;padding-inline:4px!important}
+.payment-table th:nth-child(8){white-space:normal!important;line-height:1.25!important;text-align:center!important}
+.payment-table td:nth-child(8){text-align:center!important}
+.payment-table td:nth-child(8) .payment-status-editor{width:80px!important;min-width:0!important;margin-inline:auto!important}
+.payment-table td:nth-child(8) .payment-status-select{width:78px!important;min-width:78px!important;max-width:78px!important;height:24px!important}
+.payment-table .payment-invoice-display,.payment-table .payment-value-editor{display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:3px!important;width:100%!important;min-width:0!important}
+.payment-table .payment-invoice-display>span,.payment-table .payment-value-editor>.payment-value-cell{flex:0 1 auto!important;min-width:0!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important}
+.payment-table .payment-invoice-display>.payment-edit-button,.payment-table .payment-value-editor>.payment-edit-button{flex:0 0 19px!important;margin:0!important}
+.payment-table th:last-child,.payment-table td:last-child{width:210px!important;min-width:210px!important;max-width:210px!important;padding-inline:6px!important}
+.payment-table .payment-order-actions{display:flex!important;flex-wrap:nowrap!important;align-items:center!important;justify-content:center!important;gap:4px!important;width:max-content!important;min-width:0!important;margin-inline:auto!important;position:relative!important;z-index:2!important;overflow:visible!important}
+.payment-table .payment-order-actions button{box-sizing:border-box!important;position:relative!important;z-index:2!important;flex:0 0 auto!important;min-height:34px!important;touch-action:manipulation!important;pointer-events:auto!important;cursor:pointer!important}
+.payment-table .payment-view-order-button{width:34px!important;min-width:34px!important;height:34px!important;padding:0!important}
+.payment-table .payment-edit-order-button{width:34px!important;min-width:34px!important;height:34px!important;padding:0!important;gap:0!important}
+.payment-table .payment-edit-order-button span,.payment-table .payment-internal-note-action span{display:none!important}
+.payment-table .payment-internal-note-action{width:34px!important;min-width:34px!important;height:34px!important;padding:0!important;gap:0!important}
+.payment-table .payment-internal-note-action.is-none{background:#fff!important;border-color:#dbe2e9!important;color:#526b84!important}
+.payment-table .maintenance-reminder-action{width:34px!important;height:34px!important;min-width:34px!important;min-height:34px!important;flex:0 0 34px!important}
+.payment-table .spem-invoice-pdf{width:44px!important;min-width:44px!important;min-height:34px!important;margin-left:0!important;padding:0 3px!important;gap:3px!important}
+.payment-table .spem-invoice-pdf span{font-size:9px!important}
+.ng-lane .order-card-actions button[title="Editar"],.ng-lane .order-card-actions button[title="Eliminar"]{box-sizing:border-box!important;flex:0 0 34px!important;width:34px!important;height:34px!important;min-width:34px!important;padding:5px!important;position:relative!important;z-index:2!important;pointer-events:auto!important;touch-action:manipulation!important}
+.ng-lane .order-card-actions,.ng-lane .order-card-actions>div{position:relative!important;z-index:3!important;pointer-events:auto!important}
+.ng-lane .order-card-actions button{position:relative!important;z-index:4!important;pointer-events:auto!important;touch-action:manipulation!important;cursor:pointer!important}
+.ng-lane .order-card-actions button svg,.ng-lane .order-card-actions button i{pointer-events:none!important}
+@media(max-width:1320px){.ng-lane .order-card-actions button[title="Editar"]{margin-left:0!important}}
+.ng-rail{position:fixed!important;inset:var(--ng-header-height,78px) 0 0 auto!important;z-index:35!important;grid-column:3!important;grid-row:1!important;display:flex!important;flex-direction:column!important;gap:6px!important;width:250px!important;min-width:0!important;height:auto!important;min-height:0!important;max-height:none!important;box-sizing:border-box!important;overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior:contain!important;scrollbar-gutter:stable!important;padding:9px!important;border:1px solid #e3eae6!important;border-radius:0!important;background:#fff!important;box-shadow:0 5px 17px rgba(22,45,59,.04)!important}
+.ng-rail-alerts{display:flex!important;flex-direction:column!important;gap:7px!important}
+#credits-reminder-bar,#maintenance-reminder-bar{position:relative!important;inset:auto!important;width:100%!important;max-width:none!important;min-height:42px!important;margin:0!important;border-radius:11px!important;overflow:hidden!important}
+#credits-reminder-bar[hidden],#maintenance-reminder-bar[hidden]{display:none!important}
+.ng-agenda{order:1!important;margin-top:0!important;padding:1px!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;backdrop-filter:none!important}
+.ng-agenda>header{display:flex!important;align-items:center!important;gap:7px!important;padding:1px 1px 4px!important;border-bottom:1px solid #edf1ef!important}
+.ng-rail-icon{display:grid!important;place-items:center!important;width:28px!important;height:28px!important;border:1px solid #e4ebe8!important;border-radius:9px!important;background:#fff!important;color:#5b7888!important}
+.ng-rail-icon .ng-icon{width:15px!important;height:15px!important}
+.ng-agenda h2{margin:0!important;color:#263b4b!important;font-size:11px!important;font-weight:850!important}
+.ng-agenda header p{margin:2px 0 0!important;color:#95a1aa!important;font-size:8px!important;text-transform:capitalize!important}
+.ng-agenda-count{display:grid!important;place-items:center!important;min-width:20px!important;height:20px!important;margin-left:auto!important;padding:0 5px!important;border-radius:99px!important;background:#eff7eb!important;color:#4b8e46!important;font-size:9px!important;font-weight:800!important}
+.ng-agenda-list{display:flex!important;flex-direction:column!important;padding-top:3px!important}
+.ng-agenda-item{display:flex!important;align-items:center!important;gap:6px!important;width:100%!important;padding:3px 2px!important;border:0!important;border-bottom:1px solid #eff2f1!important;background:transparent!important;text-align:left!important;cursor:pointer!important}
+.ng-agenda-item:hover{background:#f5f9f4!important}
+.ng-agenda-description-tooltip{position:fixed!important;z-index:2147483647!important;box-sizing:border-box!important;max-width:calc(100vw - 24px)!important;max-height:min(40vh,260px)!important;overflow-y:auto!important;padding:9px 11px!important;border:1px solid #dce8db!important;border-radius:10px!important;background:#fff!important;color:#263b4b!important;box-shadow:0 8px 24px rgba(19,38,53,.2)!important;font-size:11px!important;font-weight:500!important;line-height:1.45!important;white-space:pre-wrap!important;overflow-wrap:anywhere!important;pointer-events:none!important}
+.ng-agenda-description-tooltip[hidden]{display:none!important}
+.ng-agenda-time{display:flex!important;flex:0 0 25px!important;flex-direction:column!important;align-items:center!important;gap:2px!important;color:#71889a!important}
+.ng-agenda-time .ng-icon{width:13px!important;height:13px!important}
+.ng-agenda-time small{font-size:7px!important;font-weight:800!important;letter-spacing:.05em!important}
+.ng-agenda-copy{flex:1!important;min-width:0!important}
+.ng-agenda-copy b,.ng-agenda-copy small{display:block!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important}
+.ng-agenda-copy b{color:#34495b!important;font-size:9px!important}
+.ng-agenda-copy small{margin-top:2px!important;color:#8795a1!important;font-size:8px!important}
+.ng-agenda-arrow{width:12px!important;height:12px!important;color:#abb5bc!important}
+.ng-agenda-empty{display:flex!important;flex-direction:column!important;align-items:center!important;padding:13px 7px!important;color:#80909d!important;text-align:center!important}
+.ng-agenda-empty>span{display:grid!important;place-items:center!important;width:28px!important;height:28px!important;margin-bottom:5px!important;border-radius:9px!important;background:#f2f6f4!important;color:#5f936c!important}
+.ng-agenda-empty .ng-icon{width:15px!important;height:15px!important}
+.ng-agenda-empty b{color:#596c7b!important;font-size:9px!important}
+.ng-agenda-empty small{max-width:180px!important;margin-top:3px!important;color:#9aa5ae!important;font-size:8px!important;line-height:1.35!important}
+.ng-team-rail{order:0!important;display:block!important;min-width:0!important;margin:0!important;padding:0!important;border:0!important}
+.ng-team-rail #section-technicians-monitor>div{padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
+.ng-team-rail #section-technicians-monitor>div>div:first-child{gap:6px!important;flex-wrap:wrap!important}
+.ng-team-rail #section-technicians-monitor h2{font-size:10px!important}
+.ng-team-rail #technicians-status-grid{flex-direction:column!important;flex-wrap:nowrap!important;overflow:visible!important;gap:6px!important;padding:0!important}
+.ng-team-rail #technicians-status-grid>*{box-sizing:border-box!important;flex:0 0 auto!important;width:100%!important;min-width:0!important;min-height:0!important;padding:7px!important}
+.ng-team-rail #technicians-status-grid>* > div:last-child > div{align-items:flex-start!important;flex-direction:column!important;gap:2px!important}
+.ng-team-rail #technicians-status-grid>* > div:last-child > div span:last-child{max-width:100%!important;overflow-wrap:anywhere!important;text-align:left!important;font-size:8px!important}
+.ng-profile-anchor{position:relative!important}
+.ng-profile-menu{position:absolute!important;z-index:99999!important;left:0!important;right:auto!important;top:calc(100% + 7px)!important;box-sizing:border-box!important;width:100%!important;min-width:100%!important;padding:10px!important;border:1px solid rgba(218,228,233,.96)!important;border-radius:15px!important;background:rgba(255,255,255,.98)!important;box-shadow:0 16px 36px rgba(10,29,46,.18)!important;color:#1b3042!important;backdrop-filter:blur(18px)!important;transform-origin:top center!important;animation:ng-admin-menu-drop .23s cubic-bezier(.2,.8,.2,1) both!important}
+.ng-profile-menu[hidden]{display:none!important}
+.ng-profile-menu-head{display:flex!important;align-items:center!important;gap:8px!important;padding:7px 6px 9px!important;border-bottom:1px solid #edf1f2!important;margin-bottom:4px!important}
+.ng-profile-menu-avatar{display:grid!important;place-items:center!important;width:32px!important;height:32px!important;overflow:hidden!important;border:1px solid #d9e9d5!important;border-radius:50%!important;background:#eff7eb!important;color:#4b8a3d!important;font-weight:800!important}
+.ng-profile-menu-avatar img{width:100%!important;height:100%!important;object-fit:cover!important}
+.ng-profile-menu-head b,.ng-profile-menu-head small{display:block!important}.ng-profile-menu-head b{font-size:10px!important}.ng-profile-menu-head small{margin-top:2px!important;color:#8e9aa3!important;font-size:8px!important}
+.ng-profile-menu>button{display:flex!important;align-items:center!important;gap:8px!important;width:100%!important;height:34px!important;padding:0 8px!important;border:0!important;border-radius:9px!important;background:transparent!important;color:#4a5d6b!important;text-align:left!important;font-size:9px!important;font-weight:650!important;cursor:pointer!important}
+.ng-profile-menu>button:hover{background:#f0f6ef!important;color:#237448!important}
+.ng-profile-menu>button .ng-icon{width:14px!important;height:14px!important;color:#788a95!important}
+.ng-profile-menu>button.is-logout{color:#bb4a4b!important}
+.ng-profile-menu-divider{height:1px!important;margin:3px 5px!important;background:#edf1f2!important}
+#toast-notification-stack>div,#toast{border-radius:12px!important;box-shadow:0 12px 30px rgba(17,36,52,.16)!important;backdrop-filter:blur(12px)!important}
+#modal-task-form,#modal-report,#modal-view-order,#modal-settings,#modal-service-manager,#modal-managed-item,#modal-photo-zoom,#modal-voice-call{backdrop-filter:blur(10px)!important;-webkit-backdrop-filter:blur(10px)!important}
+.ng-alt-view #tasks-container>.ng-kanban{display:none!important}
+@keyframes ng-v2-pop{from{opacity:0;transform:translateY(5px) scale(.99)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(max-width:1280px) and (min-width:1051px){.ng-workspace{grid-template-columns:210px minmax(0,1fr) 220px!important;gap:11px!important;padding-right:10px!important}.ng-sidebar{width:210px!important;padding-inline:10px!important}#tasks-container>.ng-kanban{grid-template-columns:repeat(2,minmax(0,1fr))!important}.ng-lane-free .ng-lane-cards,.ng-lane-done .ng-lane-cards{display:flex!important;flex-direction:column!important}}
+@media(max-width:1050px) and (min-width:761px){.ng-workspace{grid-template-columns:190px minmax(0,1fr)!important;gap:10px!important;padding-right:10px!important}.ng-sidebar{width:190px!important;padding-inline:9px!important}.ng-content{grid-column:2!important;grid-row:1!important}.ng-rail{position:relative!important;top:auto!important;right:auto!important;bottom:auto!important;grid-column:2!important;grid-row:2!important;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;width:auto!important;height:auto!important;max-height:none!important;overflow:visible!important}.ng-rail .ng-team-rail{grid-column:1/-1!important}#tasks-container>.ng-kanban{grid-template-columns:repeat(2,minmax(0,1fr))!important}.ng-lane-free .ng-lane-cards,.ng-lane-done .ng-lane-cards{display:flex!important;flex-direction:column!important}}
+@media(max-width:1280px){#clients-directory .clients-list{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+@media(max-width:760px){
+  #dashboard-header-inner{height:58px!important;padding-inline:10px!important}
+  .ng-workspace{display:flex!important;flex-direction:column!important;gap:8px!important;padding:8px!important}
+  .ng-sidebar{position:sticky!important;top:58px!important;left:auto!important;right:auto!important;bottom:auto!important;z-index:30!important;width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;padding:8px!important;border:1px solid #e2e9e6!important;border-radius:13px!important;box-shadow:0 5px 15px rgba(24,45,59,.05)!important}
+  .ng-sidebar-top,.ng-nav-caption,.ng-admin-caption{display:none!important}
+  .ng-sidebar-spacer{display:none!important}
+  .ng-nav-host{width:100%!important;overflow-x:auto!important}
+  #orders-view-navigation{display:flex!important;flex-direction:row!important;width:max-content!important;min-width:100%!important;gap:4px!important}
+  #orders-view-navigation>.orders-main-access-group,#orders-view-navigation>.orders-clients-access-group{display:flex!important;flex-direction:row!important;width:auto!important;gap:4px!important}
+  #orders-view-navigation button{display:flex!important;flex-direction:row!important;grid-template-columns:none!important;width:auto!important;min-width:max-content!important;min-height:34px!important;padding:0 8px!important;gap:6px!important;font-size:9px!important}
+  #orders-view-navigation button>svg,#orders-view-navigation button>i{width:15px!important;height:15px!important;min-width:15px!important}
+  #orders-view-navigation button>span:not(.quote-archive-count):not(#quotes-archive-count):not(#orders-nav-archive-count),#orders-view-navigation .orders-nav-label{font-size:9px!important}
+  .ng-admin-host{display:flex!important;gap:4px!important}
+  #admin-finance-entry{width:auto!important}
+  #admin-finance-entry .credits-nav-button,.ng-settings-link{display:flex!important;grid-template-columns:none!important;width:auto!important;min-height:34px!important;padding:0 8px!important;gap:6px!important;font-size:9px!important}
+  #admin-finance-entry .credits-nav-button>span,.ng-settings-link>span{font-size:9px!important}
+  .ng-quick-actions{margin-top:7px!important;padding-top:7px!important}
+  .ng-quick-caption{display:none!important}
+  .ng-quick-list{flex-direction:row!important;overflow-x:auto!important}
+  .ng-quick-action{flex:0 0 auto!important;width:auto!important;min-height:32px!important;grid-template-columns:15px auto!important;padding:0 8px!important;font-size:9px!important}
+  .ng-quick-arrow{display:none!important}
+  .ng-content{width:100%!important;padding:2px 0 0!important}
+  .ng-heading{margin:2px 2px 8px!important}
+  .ng-heading h1{font-size:22px!important}
+  .ng-heading p{font-size:10px!important}
+  #orders-toolbar{flex-wrap:wrap!important;padding:7px!important}
+  #orders-toolbar .orders-search{flex:1 1 100%!important;height:35px!important}
+  #orders-toolbar .orders-filter-controls{width:100%!important;overflow-x:auto!important;flex-wrap:nowrap!important}
+  #orders-toolbar .orders-action-tile{flex:0 0 33px!important}
+  #tasks-container>.ng-kanban{grid-template-columns:repeat(2,minmax(0,1fr))!important;min-width:610px!important;gap:6px!important}
+  .ng-lane{padding:5px!important}
+  .ng-lane .order-card{padding:7px!important}
+  .ng-rail{position:relative!important;top:auto!important;right:auto!important;bottom:auto!important;display:flex!important;width:auto!important;height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;padding:8px!important}
+  #section-technicians-monitor>div{padding:9px!important}
+  #technicians-status-grid>*{flex-basis:190px!important}
+}
+@media(max-width:540px){#clients-directory{padding:14px!important}#clients-directory .clients-list{grid-template-columns:minmax(0,1fr)!important;gap:9px!important}#clients-directory .client-card{padding:12px!important}}
+@media(max-width:520px){#orders-view-navigation .orders-action-tile{display:flex!important;width:auto!important;min-width:max-content!important;min-height:34px!important;max-height:none!important;padding:0 8px!important}#tasks-container>.ng-kanban{min-width:610px!important;grid-template-columns:repeat(2,minmax(0,1fr))!important}.ng-lane-cards{gap:5px!important}.ng-lane .order-card{padding:6px!important}.ng-lane .order-card h3{font-size:10px!important}}
+@media(max-width:1050px) and (min-width:761px){#tasks-container>.ng-kanban{grid-template-columns:repeat(2,minmax(0,1fr))!important}.ng-lane-free .ng-lane-cards,.ng-lane-done .ng-lane-cards{display:flex!important;flex-direction:column!important}}
+@media(max-width:760px){#orders-view-navigation .orders-action-tile{display:flex!important;width:auto!important;min-width:max-content!important;min-height:34px!important;max-height:none!important;padding:0 8px!important}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+.ng-admin-switch-list{padding-top:5px!important}.ng-admin-switch-option{display:flex!important;align-items:center!important;gap:9px!important;width:100%!important;min-height:48px!important;padding:6px 8px!important;border:0!important;border-radius:10px!important;background:transparent!important;color:#263b4b!important;text-align:left!important;cursor:pointer!important}.ng-admin-switch-option:hover{background:#f0f6ef!important}.ng-admin-switch-option>span:nth-child(2){display:flex!important;flex:1!important;min-width:0!important;flex-direction:column!important;gap:2px!important}.ng-admin-switch-option small{color:#89969e!important;font-size:8px!important;font-weight:650!important}.ng-admin-switch-option b{font-size:10px!important}.ng-admin-switch-option>.ng-icon{width:14px!important;height:14px!important;color:#78909b!important}.ng-admin-switch-avatar{display:grid!important;place-items:center!important;width:30px!important;height:30px!important;overflow:hidden!important;border:1px solid #dce9d9!important;border-radius:50%!important;background:#f0f7ed!important;color:#4b8a3d!important;font-size:10px!important;font-weight:800!important}.ng-admin-switch-avatar img{width:100%!important;height:100%!important;object-fit:cover!important}.ng-admin-switch-empty{display:block!important;padding:10px 7px!important;color:#89969e!important;font-size:9px!important}
+
+#header-presence-profile.ng-profile-anchor{cursor:pointer!important}
+.ng-profile-menu-head{min-height:48px!important;padding:7px 5px 10px!important;gap:9px!important}.ng-profile-menu-head small{font-size:7px!important;font-weight:750!important;letter-spacing:.07em!important}.ng-admin-switch-list{padding-top:7px!important}.ng-admin-switch-option{min-height:54px!important;padding:7px!important;border:1px solid #e9efea!important;background:linear-gradient(135deg,#f7faf7,#fff)!important}.ng-admin-switch-option:hover{border-color:#d7e8d1!important;background:#f0f7ed!important;transform:translateY(1px)!important}.ng-admin-switch-avatar{width:34px!important;height:34px!important;flex-basis:34px!important}@keyframes ng-admin-menu-drop{from{opacity:0;transform:translateY(-7px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}@media(prefers-reduced-motion:reduce){.ng-profile-menu{animation:none!important}.ng-admin-switch-option{transition:none!important}}
+.ng-profile-menu{width:176px!important;min-width:176px!important;max-width:min(210px,calc(100vw - 20px))!important}
+
+.ng-workspace:not(.ng-orders-home) .ng-heading{display:none!important}
+
+.ng-workspace:not(.ng-orders-home) #orders-toolbar{display:none!important}
+
+
+/* Shared modal treatment: match the quote dialog while keeping the page behind visible. */
+#modal-settings,#modal-task-form,#technical-report-form-modal,.technical-report-modal:not(.technical-signature-modal),#quotes-shell .quotes-scrim{background:rgba(16,37,56,.08)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+#modal-task-form,#technical-report-form-modal{pointer-events:none!important;background:transparent!important}
+#modal-task-form>.task-modal-dialog,#technical-report-form-modal>.technical-report-form-card{pointer-events:auto!important}
+#modal-settings>.bg-white,#modal-task-form>.task-modal-dialog{border-radius:22px!important;border:1px solid rgba(255,255,255,.86)!important;box-shadow:0 24px 64px rgba(5,18,34,.22)!important}
+#modal-settings>div>div:first-child,#modal-task-form .task-modal-header,.technical-report-form-header{background:linear-gradient(115deg,#14263e,#244967)!important;color:#fff!important;border-bottom:3px solid #75a83b!important}
+#modal-settings>div>div:first-child{padding:12px 20px!important}
+#modal-settings>div>div:first-child h3,#modal-task-form .task-modal-header #form-modal-title,.technical-report-form-header h2{color:#fff!important;font-size:18px!important;font-weight:850!important}
+#modal-settings>div>div:first-child p,#form-modal-title::after,.technical-report-form-header p{color:#c7d5e4!important}
+#form-modal-title{display:flex!important;flex-direction:column!important;gap:3px!important}
+#form-modal-title::after{content:'Asignación y gestión de órdenes de trabajo';font-size:11px!important;font-weight:400!important;line-height:1.3!important}
+#modal-settings>div>div:first-child button,#modal-task-form .task-modal-header>button,.technical-report-form-header>button{display:grid!important;place-items:center!important;width:40px!important;height:40px!important;padding:0!important;border:1px solid rgba(255,255,255,.25)!important;border-radius:12px!important;background:rgba(255,255,255,.1)!important;color:#fff!important}
+.technical-report-form-header{padding:12px 20px!important;gap:12px!important}
+.technical-report-form-header::before{content:'';display:block;flex:0 0 48px;width:48px;height:40px;border-radius:8px;background:#fff url('../media/spem-logo.png') center/contain no-repeat}
+.technical-report-heading-icon{display:none!important}
+.technical-report-form-header span{color:#9bc95a!important}
+.technical-report-form-header>div:nth-child(2){flex:1!important;min-width:0!important}
+#modal-task-form .task-modal-header{padding:12px 20px!important}
+#quotes-shell .quotes-scrim{background:rgba(16,37,56,.08)!important}
+/* Let the order form use the full modal height with its lower corners visible. */
+#modal-task-form.task-modal-overlay{inset:8px 10px!important;height:auto!important;align-items:center!important;justify-content:center!important;padding:0!important;overflow:hidden!important}
+#modal-task-form>.task-modal-dialog{height:100%!important;max-height:100%!important;margin:auto!important;box-sizing:border-box!important;border-radius:22px!important;overflow:hidden!important}
+#modal-task-form .task-form-content{min-height:0!important;flex:1 1 auto!important;overflow-y:auto!important}
+#modal-task-form>.task-modal-dialog,#modal-task-form .task-form-content{background:#fff!important}
+#modal-task-form .task-form-actions{position:sticky!important;bottom:0!important;flex:0 0 auto!important;background:#fff!important;box-shadow:0 -8px 14px rgba(255,255,255,.96)!important;border-radius:0 0 20px 20px!important}
+#modal-task-form .task-order-meta{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+#modal-task-form .task-date-input{height:42px!important;min-height:42px!important;padding-left:38px!important;font-size:12px!important}
+#modal-task-form .task-date-icon{left:11px!important;width:16px!important;height:16px!important}
+#modal-task-form .task-date-toggle{width:30px!important;height:30px!important}
+@media(max-width:700px){#modal-settings>div>div:first-child,#modal-task-form .task-modal-header,.technical-report-form-header{padding:11px 13px!important}#modal-settings>div>div:first-child h3,#modal-task-form .task-modal-header #form-modal-title,.technical-report-form-header h2{font-size:15px!important}#form-modal-title::after{font-size:9px!important}}
+@media(max-width:700px){#modal-task-form.task-modal-overlay{inset:4px 6px!important;padding:0!important;align-items:center!important}#modal-task-form>.task-modal-dialog{width:100%!important;max-width:none!important;height:100%!important;max-height:100%!important;border-radius:18px!important}#modal-task-form .task-order-meta{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}}
+#modal-task-form>.task-modal-dialog{position:relative!important;background:#fff!important}
+#modal-task-form .task-form-content{padding-bottom:92px!important;background:#fff!important}
+#modal-task-form .task-form-actions{position:absolute!important;left:0!important;right:0!important;bottom:0!important;z-index:20!important;display:flex!important;justify-content:flex-end!important;min-height:74px!important;padding:12px 20px max(12px,env(safe-area-inset-bottom))!important;border-top:1px solid #e5ebef!important;border-radius:0 0 20px 20px!important;background:#fff!important;box-shadow:0 -10px 20px rgba(255,255,255,.98)!important}
+/* Keep the report action bar visible while only its fields scroll. */
+#modal-report{inset:8px 10px!important;height:auto!important;min-height:0!important;align-items:center!important;justify-content:center!important;overflow:hidden!important;padding:0!important}
+#modal-report>div:first-child{height:100%!important;max-height:100%!important;min-height:0!important;display:flex!important;flex-direction:column!important;overflow:hidden!important}
+#modal-report>div:first-child>#report-modal-header{flex:0 0 auto!important}
+#modal-report>div:first-child>div.overflow-y-auto{flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important;overscroll-behavior:contain!important}
+#modal-report>div:first-child>div:last-child{position:relative!important;z-index:5!important;flex:0 0 auto!important;margin-top:0!important;background:#fff!important;box-shadow:0 -8px 18px rgba(255,255,255,.96)!important}
+@media(max-width:640px){#modal-report{inset:4px 6px!important;height:auto!important;padding:0!important;align-items:center!important}#modal-report>div:first-child{width:100%!important;max-height:100%!important}}
+/* Actual "Realizar informe" dialog is created dynamically by app-70.js. */
+#technical-report-form-modal>.technical-report-form-card{display:flex!important;flex-direction:column!important;height:min(92dvh,900px)!important;max-height:min(92dvh,900px)!important;overflow:hidden!important}
+#technical-report-form-modal .technical-report-form{display:flex!important;flex:1 1 auto!important;flex-direction:column!important;min-height:0!important;padding:0!important;overflow:hidden!important}
+#technical-report-form-modal .technical-report-scroll-content{flex:1 1 auto!important;min-height:0!important;padding:18px 22px 12px!important;overflow-y:auto!important;overscroll-behavior:contain!important}
+#technical-report-form-modal .technical-report-form-actions{position:relative!important;inset:auto!important;z-index:5!important;display:flex!important;justify-content:flex-end!important;flex:0 0 auto!important;margin:0!important;padding:12px 22px max(12px,env(safe-area-inset-bottom))!important;border-top:1px solid #e6edf1!important;background:#fff!important;box-shadow:0 -8px 18px rgba(20,38,62,.06)!important}
+@media(max-width:700px){#technical-report-form-modal>.technical-report-form-card{height:95dvh!important;max-height:95dvh!important}#technical-report-form-modal .technical-report-scroll-content{padding:14px!important}#technical-report-form-modal .technical-report-form-actions{padding:10px 14px max(10px,env(safe-area-inset-bottom))!important}}
+#technical-report-form-modal #technical-report-body{min-height:78px!important;max-height:none!important;overflow-y:hidden!important;resize:vertical!important}
+.technical-reports-archive-heading>[data-create-report]{min-height:44px!important;padding:9px 14px!important;border:1px solid #cbdcb9!important;border-radius:14px!important;background:#f1f8e9!important;color:#4c812a!important;box-shadow:none!important;font-size:12px!important;font-weight:800!important}
+.technical-reports-archive-heading>[data-create-report]:hover{border-color:#b8d39d!important;background:#eaf5df!important;color:#3f7021!important}
+.technical-reports-archive-heading>[data-create-report] svg{width:15px!important;height:15px!important;color:currentColor!important}
+/* Prevent accidental text highlighting on interactive controls and navigation. */
+body,body *{-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important}
+input,textarea,[contenteditable="true"],[contenteditable=""]{-webkit-user-select:text!important;user-select:text!important;-webkit-touch-callout:default!important}
+
+/* Premium dark palette for the operations workspace. Brand logos remain untouched. */
+body.theme-dark .ng-sidebar,body.theme-dark .ng-rail{background:#111c2b!important;border-color:#2b3b4e!important;box-shadow:4px 0 18px rgba(0,0,0,.18)!important}
+body.theme-dark .ng-sidebar{border-right:1px solid #2b3b4e!important}
+body.theme-dark .ng-sidebar-top{border-bottom-color:#2a394b!important}
+body.theme-dark .ng-sidebar-top b,body.theme-dark .ng-heading h1,body.theme-dark .ng-orders-section h2,body.theme-dark #section-technicians-monitor h2{color:#eef3f8!important}
+body.theme-dark .ng-sidebar-top small,body.theme-dark .ng-nav-caption,body.theme-dark .ng-admin-caption,body.theme-dark .ng-quick-caption{color:#9aabba!important}
+body.theme-dark .ng-admin-caption,body.theme-dark .ng-quick-actions{border-color:#2a394b!important}
+body.theme-dark .ng-brand-mark{background:#1d3028!important;border-color:#38513a!important;color:#9fc879!important}
+body.theme-dark #orders-view-navigation button,body.theme-dark .ng-settings-link,body.theme-dark #admin-finance-entry .credits-nav-button{background:transparent!important;color:#c5d0dd!important}
+body.theme-dark #orders-view-navigation button>svg,body.theme-dark #orders-view-navigation button>i,body.theme-dark .ng-settings-link>svg,body.theme-dark #admin-finance-entry .credits-nav-button>svg{color:#9aabba!important}
+body.theme-dark #orders-view-navigation button:hover,body.theme-dark .ng-settings-link:hover,body.theme-dark #admin-finance-entry .credits-nav-button:hover{border-color:#34483d!important;background:#1b2a2d!important;color:#e9f3e4!important}
+body.theme-dark #orders-view-navigation button.is-current{border-color:#526f43!important;background:#263a2b!important;color:#d8edc4!important}
+body.theme-dark #orders-view-navigation button.is-current>svg,body.theme-dark #orders-view-navigation button.is-current>i{color:#a7d17c!important}
+body.theme-dark .ng-quick-action{border-color:#34473a!important;background:#1b2a28!important;color:#cfe4c4!important}
+body.theme-dark .ng-quick-action:hover{border-color:#587449!important;background:#24372d!important}
+body.theme-dark .ng-quick-action .ng-icon,body.theme-dark .ng-quick-arrow{color:#a7c58e!important}
+body.theme-dark .ng-content{color:#e5edf5!important}
+body.theme-dark .ng-heading h1{ text-shadow:none!important }
+body.theme-dark .ng-eyebrow{color:#a9ce83!important}
+body.theme-dark .ng-heading p{color:#aebdcd!important}
+body.theme-dark #section-technicians-monitor>div{border-color:#2b3b4e!important;background:#131f2e!important;box-shadow:none!important}
+body.theme-dark #section-technicians-monitor>div>div:first-child{border-bottom-color:#2b3b4e!important}
+body.theme-dark .ng-team-rail #technicians-status-grid>*{border-color:#334459!important;background:#1a293a!important;color:#edf3f8!important;box-shadow:none!important}
+body.theme-dark .ng-team-rail #technicians-status-grid>* :is(b,strong,h3,.presence-label,.text-slate-800,.text-slate-700){color:#edf3f8!important}
+body.theme-dark .ng-team-rail #technicians-status-grid>* :is(small,.text-slate-600,.text-slate-500,.text-slate-400){color:#aebdcd!important}
+body.theme-dark .ng-team-rail #technicians-status-grid>* div:last-child>div:last-child{border-color:#334459!important;background:#152235!important}
+body.theme-dark .ng-team-rail #technicians-status-grid>* [class*="bg-amber"],body.theme-dark .ng-team-rail #technicians-status-grid>* [class*="bg-yellow"]{color:#f3dda0!important}
+body.theme-dark .ng-agenda>header{border-bottom-color:#2b3b4e!important}
+body.theme-dark .ng-agenda h2{color:#edf3f8!important}
+body.theme-dark .ng-agenda header p,body.theme-dark .ng-agenda-copy small,body.theme-dark .ng-agenda-time{color:#a5b4c5!important}
+body.theme-dark .ng-rail-icon{border-color:#34465a!important;background:#1a293a!important;color:#a9c0d1!important}
+body.theme-dark .ng-agenda-count{background:#26392b!important;color:#b9dfa0!important}
+body.theme-dark .ng-agenda-item{border-bottom-color:#29394b!important;color:#dce5ee!important}
+body.theme-dark .ng-agenda-item:hover{background:#1b2a3a!important}
+body.theme-dark .ng-agenda-description-tooltip{border-color:#40536a!important;background:#1b2a3d!important;color:#f1f5f9!important;box-shadow:0 8px 24px rgba(0,0,0,.45)!important}
+#employee-create-card #manage-user-form{margin:0!important;padding:14px!important;border:1px solid #dce5ed!important;border-radius:15px!important;background:linear-gradient(145deg,#fff,#f8fafc)!important;box-shadow:0 8px 22px rgba(24,43,63,.07)!important}
+#employee-create-card #manage-user-form input:not([type=file]){min-height:38px!important;padding:8px 10px!important;border:1px solid #d9e2eb!important;border-radius:10px!important;background:#fff!important}
+body.theme-dark #employee-create-card #manage-user-form{border-color:#40536b!important;background:linear-gradient(145deg,#1d2b40,#172235)!important}
+body.theme-dark #employee-create-card #manage-user-form input:not([type=file]){border-color:#40536b!important;background:#111b2a!important;color:#e6edf6!important}
+body.theme-dark .ng-agenda-copy b{color:#e5edf5!important}
+body.theme-dark .ng-agenda-arrow{color:#9aabba!important}
+body.theme-dark .ng-agenda-empty>span{background:#1c3029!important;color:#a7d17c!important}
+body.theme-dark .ng-agenda-empty b{color:#d6e0e9!important}
+body.theme-dark .ng-agenda-empty small{color:#9aabba!important}
+body.theme-dark #orders-toolbar{border-color:#2d3e51!important;background:#131f2e!important}
+body.theme-dark #orders-toolbar .orders-search{border-color:#34465a!important;background:#172538!important}
+body.theme-dark #orders-toolbar .orders-search input{background:transparent!important;color:#e7eef6!important}
+body.theme-dark #orders-toolbar .orders-search input::placeholder{color:#9aabba!important}
+body.theme-dark #orders-toolbar .order-filter-trigger{border-color:#3a4d62!important;background:#1b2a3d!important;color:#e2eaf2!important}
+body.theme-dark #orders-toolbar .orders-reset{color:#bcc9d7!important}
+body.theme-dark .ng-lane{border-color:#2c3d50!important;background:#131f2e!important}
+body.theme-dark .ng-lane>header{border-bottom-color:#2b3b4e!important}
+body.theme-dark .ng-lane h3{color:#e5edf5!important}
+body.theme-dark .ng-lane header>[data-lane-count]{background:#26364a!important;color:#c4d0dd!important}
+body.theme-dark .ng-lane-symbol{border-color:#384a5f!important;background:#1b2b3d!important}
+body.theme-dark .ng-lane-done .ng-lane-symbol{background:#20362c!important;border-color:#3d6046!important;color:#a7d6a8!important}
+body.theme-dark .ng-lane-pending .ng-lane-symbol{background:#39282c!important;border-color:#674047!important;color:#f0a6a4!important}
+body.theme-dark .ng-lane-progress .ng-lane-symbol{background:#3b3322!important;border-color:#665837!important;color:#eacb82!important}
+body.theme-dark .ng-lane-free .ng-lane-symbol{background:#1d352c!important;border-color:#3b5a49!important;color:#9bd4ad!important}
+body.theme-dark .ng-lane .order-card{border-color:#3a4a5d!important;background:#1a293a!important;color:#e9eff5!important;box-shadow:0 3px 10px rgba(0,0,0,.16)!important}
+body.theme-dark .ng-lane .order-card h3,body.theme-dark .ng-lane .order-card .order-client-name{color:#f1f5f9!important}
+body.theme-dark .ng-lane .order-card .order-service-line{color:#d0dae5!important}
+body.theme-dark .ng-lane .order-card .order-date-line,body.theme-dark .ng-lane .order-card .text-slate-500{color:#aebdcd!important}
+body.theme-dark .ng-lane .order-card.order-status-completed{border-color:#426b50!important;background:#1b332a!important}
+body.theme-dark .ng-lane .order-card.order-status-in-progress{border-color:#75623a!important;background:#342e20!important}
+body.theme-dark .ng-lane .order-card.order-status-urgent{border-color:#87434a!important;background:#38262d!important}
+body.theme-dark .ng-lane .order-card.order-status-pending{border-color:#87434a!important;background:#33252c!important}
+body.theme-dark #tasks-container .order-card.order-status-completed{border-color:#426b50!important;background:#1b332a!important}
+body.theme-dark #tasks-container .order-card.order-status-in-progress{border-color:#75623a!important;background:#342e20!important}
+body.theme-dark #tasks-container .order-card.order-status-urgent{border-color:#87434a!important;background:#38262d!important}
+body.theme-dark #tasks-container .order-card.order-status-pending{border-color:#87434a!important;background:#33252c!important}
+body.theme-dark .ng-lane .order-card .order-card-identity-actions button{border-color:#42546a!important;background:#1b2b3d!important;color:#d9e3ed!important}
+body.theme-dark .ng-lane .order-card .order-tech-section{border-top-color:#3a4a5d!important}
+body.theme-dark .ng-lane .order-card .order-client-panel,body.theme-dark .ng-lane .order-card .order-observations{border-color:#3a4a5d!important;background:#202f43!important;color:#dce5ee!important}
+/* Keep official white logo assets and the institutional blue header unchanged. */
+/* Dark mode: order form surfaces and labels, without changing its brand mark. */
+body.theme-dark #modal-task-form>.task-modal-dialog{border-color:#34465a!important;background:#131f2e!important;color:#e8eef5!important}
+body.theme-dark #modal-task-form .task-form-content{background:#131f2e!important;color:#e8eef5!important}
+body.theme-dark #modal-task-form .task-form-content label{color:#dce5ee!important}
+body.theme-dark #modal-task-form .task-form-content input:not([type=hidden]),body.theme-dark #modal-task-form .task-form-content textarea,body.theme-dark #modal-task-form .task-form-content select{border-color:#40536a!important;background:#1b2a3d!important;color:#f1f5f9!important;color-scheme:dark}
+body.theme-dark #modal-task-form .task-form-content input::placeholder,body.theme-dark #modal-task-form .task-form-content textarea::placeholder{color:#9eafc2!important}
+body.theme-dark #modal-task-form .task-form-content #task-order-number-field{border-color:#34485d!important;background:#1a293b!important}
+body.theme-dark #modal-task-form .task-form-content #task-order-number-field p{color:#aebdcd!important}
+body.theme-dark #modal-task-form .task-form-actions{border-top-color:#34465a!important;background:#131f2e!important;box-shadow:0 -10px 20px rgba(19,31,46,.98)!important}
+body.theme-dark #modal-task-form .task-form-actions button:first-child{border-color:#46596e!important;background:#1b2a3d!important;color:#e5edf5!important}
+body.theme-dark #modal-task-form .task-date-toggle{border-color:#3d6272!important;background:#183342!important;color:#8dd5e4!important}
+
+/* Dark mode: technical report form. Keep its white logo asset unchanged. */
+body.theme-dark #technical-report-form-modal>.technical-report-form-card{border-color:#34465a!important;background:#131f2e!important;color:#e8eef5!important}
+body.theme-dark #technical-report-form-modal .technical-report-scroll-content{background:#131f2e!important}
+body.theme-dark #technical-report-form-modal .technical-report-fields>label{color:#dce5ee!important}
+body.theme-dark #technical-report-form-modal .technical-report-fields input,body.theme-dark #technical-report-form-modal .technical-report-fields textarea{border-color:#40536a!important;background:#1b2a3d!important;color:#f1f5f9!important;color-scheme:dark}
+body.theme-dark #technical-report-form-modal .technical-report-fields input::placeholder,body.theme-dark #technical-report-form-modal .technical-report-fields textarea::placeholder{color:#9eafc2!important}
+body.theme-dark #technical-report-form-modal .technical-report-fields input[readonly]{background:#202f43!important;color:#dce5ee!important}
+body.theme-dark #technical-report-form-modal .technical-report-signature-editor{border-color:#34465a!important;background:#1a293b!important;color:#e8eef5!important}
+body.theme-dark #technical-report-form-modal .technical-report-signature-editor small{color:#aebdcd!important}
+body.theme-dark #technical-report-form-modal .technical-report-signature-controls button{border-color:#46596e!important;background:#202f43!important;color:#e5edf5!important}
+body.theme-dark #technical-report-form-modal .technical-report-form-actions{border-top-color:#34465a!important;background:#131f2e!important;box-shadow:0 -8px 18px rgba(19,31,46,.98)!important}
+body.theme-dark #technical-report-form-modal .technical-report-secondary{border-color:#46596e!important;background:#1b2a3d!important;color:#e5edf5!important}
+
+/* Dark mode: quote and report archives use dark outer panels too. */
+body.theme-dark .quotes-archive,body.theme-dark .technical-reports-archive{border-color:#34465a!important;background:#131f2e!important;color:#e5edf5!important;box-shadow:0 12px 28px rgba(0,0,0,.18)!important}
+body.theme-dark .quotes-archive-heading h3,body.theme-dark .technical-reports-archive-heading h3{color:#f0f4f8!important}
+body.theme-dark .quotes-archive-heading p,body.theme-dark .technical-reports-archive-heading p{color:#aebdcd!important}
+body.theme-dark .quotes-filters{border-color:#34465a!important;background:#1a293b!important}
+body.theme-dark .quotes-filters input,body.theme-dark .quotes-filters select{border-color:#40536a!important;background:#111c2b!important;color:#e8eef5!important;color-scheme:dark}
+body.theme-dark .quotes-filters input::placeholder{color:#9eafc2!important}
+body.theme-dark .quote-archive-row{border-color:#34465a!important;background:#1b2a3d!important;color:#e5edf5!important;box-shadow:none!important}
+body.theme-dark .quote-archive-main>b{color:#f0f4f8!important}
+body.theme-dark .quote-archive-main>span:not(.quote-form-kicker),body.theme-dark .quote-archive-main small{color:#aebdcd!important}
+body.theme-dark .quote-archive-actions button{border-color:#46596e!important;background:#26374b!important;color:#e5edf5!important}
+body.theme-dark .quote-archive-actions button.quote-danger-action{border-color:#70454a!important;background:#38282e!important;color:#ffb7b7!important}
+body.theme-dark .technical-reports-tools label{border-color:#34465a!important;background:#1a293b!important;color:#dce5ee!important}
+body.theme-dark .technical-reports-tools input{background:transparent!important;color:#edf3f8!important}
+body.theme-dark .technical-report-row{border-color:#34465a!important;background:#1b2a3d!important;color:#dce5ee!important}
+body.theme-dark .technical-report-number{color:#a9d17d!important}
+body.theme-dark .technical-report-row-main>b{color:#f0f4f8!important}
+body.theme-dark .technical-report-row-main small{color:#aebdcd!important}
+body.theme-dark .technical-report-row-actions button{border-color:#46596e!important;background:#26374b!important;color:#e5edf5!important}
+body.theme-dark .technical-report-row-actions button[data-report-delete]{border-color:#70454a!important;background:#38282e!important;color:#ffb7b7!important}
+/* Match the quote form footer to the dark footer used by "Realizar informe". */
+body.theme-dark #quotes-shell .quote-form-actions{border-top:1px solid #34465a!important;background:linear-gradient(180deg,rgba(19,31,46,.82),#131f2e 35%)!important}
+body.theme-dark #quotes-shell .quote-form-actions .quote-secondary-button{border-color:#46596e!important;background:#1b2a3d!important;color:#e5edf5!important}
+body.theme-dark #quotes-shell .quote-form-actions .quote-preview-button{border-color:#496440!important;background:#263a2b!important;color:#cfe6b9!important}
+body.theme-dark #quotes-shell .quote-form-actions .quote-save-button{border-color:#34465a!important;background:#20334a!important;color:#f1f5f9!important;box-shadow:0 5px 13px rgba(0,0,0,.24)!important}
+#modal-report,#modal-task-form,#modal-view-order,#payment-order-preview,.payment-invoice-dialog{background:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+#tasks-container .ng-lane .order-card-actions>div:last-child{flex-wrap:nowrap!important;justify-content:flex-start!important;gap:4px!important;white-space:nowrap!important}
+#tasks-container .ng-lane .order-card-actions>div:last-child>button{flex-shrink:0!important;max-width:none!important}
+#tasks-container .ng-lane .order-card-report-button{box-sizing:border-box!important;min-width:0!important;width:60px!important;max-width:60px!important;height:28px!important;min-height:28px!important;padding:0 3px!important;font-size:8px!important;line-height:1!important;white-space:nowrap!important;overflow:hidden!important}
+#tasks-container .ng-lane .order-invoice-shortcut{box-sizing:border-box!important;min-width:0!important;width:76px!important;max-width:76px!important;height:28px!important;min-height:28px!important;padding:2px 5px!important;gap:3px!important;font-size:8px!important;white-space:nowrap!important;overflow:hidden!important}
+#tasks-container .ng-lane .order-invoice-shortcut span{overflow:hidden!important;text-overflow:clip!important}
+
+/* Defer offscreen archive cards until they approach the viewport. This keeps
+   every record and its existing actions in the DOM while reducing scroll paint. */
+@supports (content-visibility:auto){
+  #quotes-archive-list>.quote-archive-row{content-visibility:auto;contain-intrinsic-size:auto 132px}
+  #clients-directory .clients-list>.client-card{content-visibility:auto;contain-intrinsic-size:auto 220px}
+  #reports-view-container .technical-reports-list>.technical-report-row{content-visibility:auto;contain-intrinsic-size:auto 104px}
+}

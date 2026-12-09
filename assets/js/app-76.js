@@ -202,6 +202,9 @@
         if (closed) return;
         closed = true;
         document.removeEventListener('keydown', onKeydown, true);
+        // Do not let the transparent fade-out backdrop swallow the next click.
+        overlay.inert = true;
+        overlay.style.pointerEvents = 'none';
         overlay.classList.add('is-closing');
         window.setTimeout(() => { overlay.remove(); resolve(result); }, 140);
       };

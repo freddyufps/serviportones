@@ -1,0 +1,312 @@
+/* Refined dark palette and explicit light document surfaces. */
+html.theme-dark{color-scheme:dark;background:#1b2228}
+body.theme-dark{
+  --sp-dark-bg:#1b2228;
+  --sp-dark-surface:#232c33;
+  --sp-dark-raised:#29343c;
+  --sp-dark-input:#1d262d;
+  --sp-dark-border:#3b4851;
+  --sp-dark-text:#e5ebef;
+  --sp-dark-muted:#aebbc4;
+  color-scheme:dark;
+  background:var(--sp-dark-bg)!important;
+  color:var(--sp-dark-text)!important;
+}
+body.theme-dark main{color:var(--sp-dark-text)}
+body.theme-dark .bg-white,body.theme-dark .bg-slate-50,body.theme-dark .bg-slate-100,body.theme-dark .bg-gray-50,body.theme-dark .bg-gray-100{
+  background-color:var(--sp-dark-surface)!important;
+}
+body.theme-dark .bg-white\/80,body.theme-dark .bg-white\/90{background-color:rgba(35,44,51,.94)!important}
+body.theme-dark .text-slate-900,body.theme-dark .text-slate-800,body.theme-dark .text-slate-700,body.theme-dark .text-gray-900,body.theme-dark .text-gray-800{color:var(--sp-dark-text)!important}
+body.theme-dark .text-slate-600,body.theme-dark .text-slate-500,body.theme-dark .text-gray-600,body.theme-dark .text-gray-500{color:var(--sp-dark-muted)!important}
+body.theme-dark [class*="border-slate-100"],body.theme-dark [class*="border-slate-200"],body.theme-dark [class*="border-slate-300"],body.theme-dark [class*="border-gray-200"],body.theme-dark [class*="border-gray-300"]{border-color:var(--sp-dark-border)!important}
+body.theme-dark input:not([type=checkbox]):not([type=radio]),body.theme-dark textarea,body.theme-dark select{
+  background-color:var(--sp-dark-input)!important;
+  color:var(--sp-dark-text)!important;
+  border-color:var(--sp-dark-border)!important;
+}
+body.theme-dark input::placeholder,body.theme-dark textarea::placeholder,body.theme-dark ::placeholder{color:#98a8b2!important;opacity:1}
+body.theme-dark table thead,body.theme-dark thead.bg-slate-50,body.theme-dark tr.bg-slate-50{background:#29343c!important;color:#e5ebef!important}
+body.theme-dark #filtered-count{
+  border:1px solid #3b4851!important;
+  background:#29343c!important;
+  color:#d9e2e7!important;
+}
+
+/* Keep the SPEM sidebar badge visible; the dark surface must not replace its logo image. */
+body.theme-dark .ng-brand-mark{
+  border-color:rgba(255,255,255,.88)!important;
+  background-color:#fff!important;
+  background-image:url('../img/pwa/serviportones-install-192-v3.png')!important;
+  background-position:center!important;
+  background-repeat:no-repeat!important;
+  background-size:100% 100%!important;
+  box-shadow:0 2px 8px rgba(0,0,0,.2)!important;
+}
+/* Profile / administrator switch dropdown follows the dark dashboard palette. */
+body.theme-dark .ng-profile-menu{
+  border-color:#3b4851!important;
+  background:rgba(35,44,51,.98)!important;
+  color:#e5ebef!important;
+  box-shadow:0 16px 36px rgba(0,0,0,.38)!important;
+}
+body.theme-dark .ng-profile-menu-head{border-bottom-color:#3b4851!important}
+body.theme-dark .ng-profile-menu-head b{color:#e5ebef!important}
+body.theme-dark .ng-profile-menu-head small{color:#aebbc4!important}
+body.theme-dark .ng-profile-menu-avatar{
+  border-color:#526474!important;
+  background:#29343c!important;
+  color:#dce5eb!important;
+}
+body.theme-dark .ng-admin-switch-option{
+  border-color:#3b4851!important;
+  background:#1d262d!important;
+  color:#e5ebef!important;
+}
+body.theme-dark .ng-admin-switch-option:hover{
+  border-color:#526474!important;
+  background:#29343c!important;
+  color:#f2f6f8!important;
+}
+body.theme-dark .ng-admin-switch-option small{color:#aebbc4!important}
+body.theme-dark .ng-admin-switch-avatar{
+  border-color:#435563!important;
+  background:#29343c!important;
+  color:#dce5eb!important;
+}
+body.theme-dark .ng-admin-switch-empty{color:#aebbc4!important}
+
+/* In dark mode, action emphasis is transient: hover keeps its own visual feedback,
+   while focus/active/selected fall back to each control's resting appearance. */
+body.theme-dark .payment-table .payment-edit-button:focus:not(:hover),
+body.theme-dark #archived-documents-panel .payment-edit-button:focus:not(:hover),
+body.theme-dark .payment-table .payment-edit-button:active:not(:hover),
+body.theme-dark #archived-documents-panel .payment-edit-button:active:not(:hover),
+body.theme-dark .payment-table .payment-edit-button.is-selected:not(:hover),
+body.theme-dark #archived-documents-panel .payment-edit-button.is-selected:not(:hover),
+body.theme-dark .payment-table .payment-edit-order-button:focus:not(:hover),
+body.theme-dark #archived-documents-panel .payment-edit-order-button:focus:not(:hover),
+body.theme-dark .payment-table .payment-edit-order-button:active:not(:hover),
+body.theme-dark #archived-documents-panel .payment-edit-order-button:active:not(:hover),
+body.theme-dark .payment-table .payment-edit-order-button.is-selected:not(:hover),
+body.theme-dark #archived-documents-panel .payment-edit-order-button.is-selected:not(:hover),
+body.theme-dark .payment-table .payment-internal-note-action:focus:not(:hover),
+body.theme-dark #archived-documents-panel .payment-internal-note-action:focus:not(:hover),
+body.theme-dark .payment-table .payment-internal-note-action:active:not(:hover),
+body.theme-dark #archived-documents-panel .payment-internal-note-action:active:not(:hover),
+body.theme-dark .payment-table .payment-internal-note-action.is-selected:not(:hover),
+body.theme-dark #archived-documents-panel .payment-internal-note-action.is-selected:not(:hover){
+  border-color:#42546a!important;
+  background:#1b2b3d!important;
+  color:#d9e3ed!important;
+  box-shadow:none!important;
+}
+body.theme-dark .payment-table .payment-edit-button,
+body.theme-dark #archived-documents-panel .payment-edit-button,
+body.theme-dark .payment-table .payment-internal-note-action,
+body.theme-dark #archived-documents-panel .payment-internal-note-action{
+  border-color:#42546a!important;
+  background:#1b2b3d!important;
+  color:#d9e3ed!important;
+  box-shadow:none!important;
+}
+/* Resting bell uses the dark palette; scheduled maintenance keeps its blue state. */
+body.theme-dark .payment-table .maintenance-reminder-action:not(.is-scheduled),
+body.theme-dark #archived-documents-panel .maintenance-reminder-action:not(.is-scheduled){
+  border-color:#42546a!important;
+  background:#1b2b3d!important;
+  color:#d9e3ed!important;
+  box-shadow:none!important;
+}
+body.theme-dark .payment-table .maintenance-reminder-action:not(.is-scheduled):focus:not(:hover),
+body.theme-dark #archived-documents-panel .maintenance-reminder-action:not(.is-scheduled):focus:not(:hover),
+body.theme-dark .payment-table .maintenance-reminder-action:not(.is-scheduled):active:not(:hover),
+body.theme-dark #archived-documents-panel .maintenance-reminder-action:not(.is-scheduled):active:not(:hover),
+body.theme-dark .payment-table .maintenance-reminder-action:not(.is-scheduled).is-selected:not(:hover),
+body.theme-dark #archived-documents-panel .maintenance-reminder-action:not(.is-scheduled).is-selected:not(:hover){
+  border-color:#42546a!important;
+  background:#1b2b3d!important;
+  color:#d9e3ed!important;
+  box-shadow:none!important;
+}
+body.theme-dark .payment-table .maintenance-reminder-action:not(.is-scheduled):hover,
+body.theme-dark #archived-documents-panel .maintenance-reminder-action:not(.is-scheduled):hover{
+  border-color:#5b83a4!important;
+  background:#26394a!important;
+  color:#f0f5f8!important;
+  box-shadow:0 0 0 1px rgba(91,131,164,.18)!important;
+}
+body.theme-dark .payment-table .payment-edit-button:hover,
+body.theme-dark #archived-documents-panel .payment-edit-button:hover,
+body.theme-dark .payment-table .payment-edit-order-button:hover,
+body.theme-dark #archived-documents-panel .payment-edit-order-button:hover,
+body.theme-dark .payment-table .payment-internal-note-action:hover,
+body.theme-dark #archived-documents-panel .payment-internal-note-action:hover{
+  border-color:#5b83a4!important;
+  background:#26394a!important;
+  color:#f0f5f8!important;
+  box-shadow:0 0 0 1px rgba(91,131,164,.18)!important;
+}
+/* The order-card "Registrar" action follows the dark card palette. */
+body.theme-dark #tasks-container .order-card-report-button{
+  border-color:#3b505c!important;
+  background:#24343d!important;
+  color:#e5edf1!important;
+  box-shadow:0 2px 6px rgba(0,0,0,.18)!important;
+}
+body.theme-dark #tasks-container .order-card-report-button:hover{
+  border-color:#5b7b8a!important;
+  background:#2c414b!important;
+  color:#f5f8fa!important;
+  box-shadow:0 0 0 1px rgba(91,123,138,.2)!important;
+}
+body.theme-dark #tasks-container .order-card-report-button:focus:not(:hover),
+body.theme-dark #tasks-container .order-card-report-button:active:not(:hover),
+body.theme-dark #tasks-container .order-card-report-button.is-selected:not(:hover){
+  border-color:#3b505c!important;
+  background:#24343d!important;
+  color:#e5edf1!important;
+  box-shadow:0 2px 6px rgba(0,0,0,.18)!important;
+}
+/* Registrar informe: darken the materials panel and fixed action footer. */
+body.theme-dark #modal-report .payment-order-materials{
+  border-color:#3b4851!important;
+  background:#202c33!important;
+  color:#d9e2e7!important;
+}
+body.theme-dark #modal-report .payment-order-materials h3{color:#e5edf1!important}
+body.theme-dark #modal-report .payment-order-materials header p{color:#aebbc4!important}
+body.theme-dark #modal-report .payment-order-materials .order-material-columns{color:#aebbc4!important}
+body.theme-dark #modal-report .payment-order-materials .order-material-row{
+  border-color:#3b4851!important;
+  background:#1b272e!important;
+}
+body.theme-dark #modal-report .payment-order-materials .order-material-row input{
+  border-color:#42546a!important;
+  background:#172229!important;
+  color:#e5edf1!important;
+  color-scheme:dark;
+}
+body.theme-dark #modal-report .payment-order-materials .order-material-row input::placeholder{color:#98a8b2!important}
+body.theme-dark #modal-report .payment-order-materials>footer{
+  border-top-color:#3b4851!important;
+  color:#b9c5cc!important;
+}
+body.theme-dark #modal-report .payment-order-materials>footer strong{color:#a9ce83!important}
+body.theme-dark #modal-report #report-materials-section.order-materials-editor{
+  border-color:#3b4851!important;
+  background:#202c33!important;
+  color:#d9e2e7!important;
+}
+body.theme-dark #modal-report #report-materials-section.order-materials-editor h3{color:#e5edf1!important}
+body.theme-dark #modal-report #report-materials-section.order-materials-editor header p{color:#aebbc4!important}
+body.theme-dark #modal-report #report-materials-section .order-material-columns{color:#aebbc4!important}
+body.theme-dark #modal-report #report-materials-section .order-material-row{
+  border-color:#3b4851!important;
+  background:#1b272e!important;
+}
+body.theme-dark #modal-report #report-materials-section .order-material-row input{
+  border-color:#42546a!important;
+  background:#172229!important;
+  color:#e5edf1!important;
+  color-scheme:dark;
+}
+body.theme-dark #modal-report #report-materials-section .order-material-row input::placeholder{color:#98a8b2!important}
+body.theme-dark #modal-report #report-materials-section>footer{
+  border-top-color:#3b4851!important;
+  color:#b9c5cc!important;
+}
+body.theme-dark #modal-report #report-materials-section>footer strong{color:#a9ce83!important}
+body.theme-dark #modal-report>div:first-child>div:last-child{
+  border-color:#3b4851!important;
+  background:#202c33!important;
+  color:#c1cbd1!important;
+  box-shadow:0 -8px 18px rgba(10,16,21,.92)!important;
+}
+/* A theme toggle must not make a non-current navigation item look selected. */
+body.theme-dark #orders-view-navigation .quote-archive-button:not(.is-current){
+  background:transparent!important;
+  color:#bdc9d1!important;
+  border-color:transparent!important;
+  box-shadow:none!important;
+}
+body.theme-dark #orders-view-navigation .quote-archive-button:not(.is-current):hover{
+  background:#29343c!important;
+  color:#eef3f6!important;
+  border-color:#43515b!important;
+}
+
+/* Documents, previews, and print surfaces retain their authored light palette. */
+body.theme-dark .quote-document,body.theme-dark .technical-report-document{
+  color-scheme:light!important;
+  background:#fff!important;
+  color:#333!important;
+}
+body.theme-dark .technical-report-document .technical-report-document-body{
+  color:#333!important;
+}
+body.theme-dark .quote-document table thead,
+body.theme-dark .quote-document table thead tr,
+body.theme-dark .quote-document table thead th{
+  background:#eef2f6!important;
+  color:#66788c!important;
+}
+@media print{
+  html.theme-dark,body.theme-dark{color-scheme:light!important}
+  body.theme-dark .quote-document,body.theme-dark .technical-report-document{
+    color-scheme:light!important;
+    background:#fff!important;
+    color:#333!important;
+    box-shadow:none!important;
+  }
+  body.theme-dark .technical-report-document .technical-report-document-body{color:#333!important}
+}
+/* Pulso expansivo en toda la tarjeta, con el mismo halo de "No visible". */
+#tasks-container .order-card.order-status-completed {
+  background: #f0faf2 !important;
+  border: 1px solid #86d69a !important;
+  animation: completedOrderCardSpread 2.2s ease-in-out infinite !important;
+}
+
+#tasks-container .order-card.order-status-urgent {
+  background: #fff5f5 !important;
+  border: 1px solid #f2a0a8 !important;
+  animation: urgentOrderCardSpread 2.2s ease-in-out infinite !important;
+}
+
+body.theme-dark #tasks-container .order-card.order-status-completed {
+  background: #19382b !important;
+  border-color: #426b50 !important;
+}
+
+body.theme-dark #tasks-container .order-card.order-status-urgent {
+  background: #38262d !important;
+  border-color: #87434a !important;
+}
+
+@keyframes completedOrderCardSpread {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(34, 197, 94, .12);
+    filter: drop-shadow(0 0 0 rgba(34, 197, 94, 0));
+  }
+  50% {
+    box-shadow: 0 0 0 12px rgba(34, 197, 94, .2), 0 0 34px rgba(34, 197, 94, .32);
+    filter: drop-shadow(0 0 9px rgba(34, 197, 94, .48));
+  }
+}
+
+@keyframes urgentOrderCardSpread {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(225, 29, 72, .12);
+    filter: drop-shadow(0 0 0 rgba(225, 29, 72, 0));
+  }
+  50% {
+    box-shadow: 0 0 0 12px rgba(225, 29, 72, .2), 0 0 34px rgba(225, 29, 72, .32);
+    filter: drop-shadow(0 0 9px rgba(225, 29, 72, .48));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #tasks-container .order-card.order-status-completed,
+  #tasks-container .order-card.order-status-urgent { animation: none !important; }
+}

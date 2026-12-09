@@ -5,6 +5,31 @@
     const PRESENCE_AVAILABLE_WINDOW_MS = 5 * 60 * 1000;
     const PRESENCE_DISCONNECTED_WINDOW_MS = 15 * 60 * 1000;
     const PRESENCE_ACTIVITY_WRITE_INTERVAL_MS = 90 * 1000;
+    const orderCardRenderInteraction = { pointerDown: false, pending: false, releaseTimer: null, pendingInstance: null };
+    const finishOrderCardPointerInteraction = () => {
+      clearTimeout(orderCardRenderInteraction.releaseTimer);
+      // Let the browser dispatch the click that follows pointerup before a
+      // pending Firestore render is allowed to replace that button.
+      orderCardRenderInteraction.releaseTimer = setTimeout(() => {
+        orderCardRenderInteraction.pointerDown = false;
+        if (!orderCardRenderInteraction.pending) return;
+        orderCardRenderInteraction.pending = false;
+        const instance = orderCardRenderInteraction.pendingInstance || window.app;
+        orderCardRenderInteraction.pendingInstance = null;
+        instance?.renderTasks?.();
+      }, 80);
+    };
+    document.addEventListener('pointerdown', event => {
+      if (!event.target?.closest?.('#tasks-container .order-card-actions, #tasks-container .order-client-panel, #tasks-container .order-tech-section')) return;
+      clearTimeout(orderCardRenderInteraction.releaseTimer);
+      orderCardRenderInteraction.pointerDown = true;
+    }, true);
+    document.addEventListener('pointerup', () => {
+      if (orderCardRenderInteraction.pointerDown) finishOrderCardPointerInteraction();
+    }, true);
+    document.addEventListener('pointercancel', () => {
+      if (orderCardRenderInteraction.pointerDown) finishOrderCardPointerInteraction();
+    }, true);
 
     const SafeStorage = {
       memStore: {},
@@ -573,7 +598,7 @@
           try { this.showLoginView(); }
           catch (recoveryError) {
             console.error('[INICIO] Se muestra la pantalla de acceso de respaldo:', recoveryError);
-            document.documentElement.classList.remove('auth-session-pending');
+            if (window.releaseStartupSplash) window.releaseStartupSplash(); else document.documentElement.classList.remove('auth-session-pending');
             document.getElementById('view-login')?.classList.remove('hidden');
             document.getElementById('view-dashboard')?.classList.add('hidden');
           }
@@ -762,6 +787,25 @@
             const list = [];
             snapshot.forEach(doc => list.push({ id: doc.id, ...doc.data() }));
             const previousUsersById = new Map((this.users || []).map(user => [String(user.id), user]));
+            const technicianCardFields = user => [
+              user?.id,
+              user?.username,
+              user?.fullName,
+              user?.role,
+              user?.photo,
+              user?.phone,
+              user?.nationalId,
+              user?.specialty
+            ];
+            const workerCardDataChanged = list.some(user => {
+              if (this.getChatRole(user.role) !== 'worker') return false;
+              const previous = previousUsersById.get(String(user.id));
+              if (!previous) return true;
+              const previousFields = technicianCardFields(previous);
+              const currentFields = technicianCardFields(user);
+              return previousFields.some((value, index) => value !== currentFields[index]);
+            }) || (this.users || []).some(user => this.getChatRole(user.role) === 'worker'
+              && !list.some(next => String(next.id) === String(user.id) && this.getChatRole(next.role) === 'worker'));
             const workerPhotosChanged = list.some(user => this.getChatRole(user.role) === 'worker' && previousUsersById.has(String(user.id)) && (previousUsersById.get(String(user.id))?.photo || '') !== (user.photo || ''));
             this.users = list;
             this.workers = list.filter(u => this.getChatRole(u.role) === 'worker');
@@ -781,7 +825,11 @@
             if (this.currentUser && this.currentUser.role === 'admin') {
               this.renderTechniciansMonitor();
               if (CHAT_FEATURE_ENABLED) this.renderConversationsSidebar();
-              this.renderTasks();
+              // User-profile snapshots can update unrelated fields. Rebuilding
+              // every order card on each such snapshot replaces its buttons
+              // and needlessly refreshes Consolidado. Only repaint when data
+              // actually used by technician cards has changed.
+              if (workerCardDataChanged) this.renderTasks();
               if (CHAT_FEATURE_ENABLED && workerPhotosChanged) {
                 this.renderActiveChatHeader?.();
                 this.renderChatMessages?.();
@@ -806,14 +854,6 @@
               const remoteSequence = Number(orderDocument.nextOrderNumber);
               this.orderSequenceNext = Number.isSafeInteger(remoteSequence) && remoteSequence > 0 ? remoteSequence : this.getDefaultNextOrderNumber(incomingTasks);
               SafeStorage.setItem('portonpro_order_sequence_next', String(this.orderSequenceNext));
-              incomingTasks.forEach(task => {
-                const evidenceList = Array.isArray(task?.evidence) ? task.evidence : [];
-                const evidenceUrls = evidenceList.map(item => typeof item === 'string' ? item : item?.url || item?.src || null);
-                console.info('[ORDER] Evidencias leídas desde Firestore', { taskId: task?.id, cantidad: evidenceList.length, urls: evidenceUrls });
-                if (evidenceUrls.filter(Boolean).length) console.info('[ORDER] URL leída de Firestore', { taskId: task.id, cantidad: evidenceUrls.filter(Boolean).length, urls: evidenceUrls.filter(Boolean) });
-                const invoiceUrl = task?.invoice?.url || task?.invoiceUrl || task?.facturaUrl;
-                if (invoiceUrl) console.info('[ORDER] Factura cargada', { taskId: task.id, url: invoiceUrl, origen: 'Firestore' });
-              });
               if (this.isTasksInitialLoad) {
                 const cachedTasks = Array.isArray(this.tasks) ? this.tasks : [];
                 incomingTasks.forEach(remoteTask => {
@@ -876,11 +916,14 @@
                 }
               }
 
+              const firstTaskSnapshot = this.isTasksInitialLoad;
+              const incomingTaskSignature = JSON.stringify(incomingTasks);
+              const taskDataChanged = incomingTaskSignature !== JSON.stringify(this.tasks || []);
               this.lastObservedTaskStatuses = new Map(incomingTasks.filter(task => task?.id != null).map(task => [String(task.id), task.status]));
               this.isTasksInitialLoad = false;
               this.tasks = incomingTasks;
-              SafeStorage.setItem('portonpro_tasks_v4', JSON.stringify(this.tasks));
-              if (this.currentUser) {
+              SafeStorage.setItem('portonpro_tasks_v4', incomingTaskSignature);
+              if (this.currentUser && (firstTaskSnapshot || taskDataChanged)) {
                 this.normalizeReleasedFreeTaskStates?.();
                 this.updateStats();
                 this.renderTasks();
@@ -954,7 +997,10 @@
             this.presenceSnapshotInitialized = true;
             this.applySharedSeasonalTheme();
             if (this.currentUser) {
-              this.renderTasks();
+              // Presence heartbeats are frequent. Update only the technician
+              // labels in existing cards; rebuilding the whole board here can
+              // detach an action button while the user is pressing it.
+              this.renderOrderTechnicianPresenceLabels();
               this.renderAdminPresence();
             }
             if (this.currentUser && this.currentUser.role === 'admin') {
@@ -1224,7 +1270,7 @@
           this[key] = null;
         });
         this.stopPaymentInternalNotes?.();
-        document.documentElement.classList.remove('auth-session-pending');
+        if (window.releaseStartupSplash) window.releaseStartupSplash(); else document.documentElement.classList.remove('auth-session-pending');
         document.body.classList.add('seasonal-login-visible');
         document.getElementById('view-login').classList.remove('hidden');
         const loginButton = document.getElementById('btn-submit-login');
@@ -1461,7 +1507,6 @@
         document.body.classList.remove('seasonal-login-visible');
         document.getElementById('view-dashboard').classList.remove('hidden');
         this.updateSeasonalEffects(this.seasonalTheme);
-        document.documentElement.classList.remove('auth-session-pending');
         this.applyDarkMode();
         if (CHAT_FEATURE_ENABLED) {
           document.getElementById('chat-floating-button-container')?.classList.remove('hidden');
@@ -1486,6 +1531,9 @@
           this.initChatModule();
           this.listenIncomingVoiceCalls();
         }
+
+        // Liberar el splash cuando la vista inicial ya está preparada.
+        if (window.releaseStartupSplash) window.releaseStartupSplash(); else document.documentElement.classList.remove('auth-session-pending');
 
       }
 
@@ -1784,6 +1832,24 @@
         const assignedName = String(task?.assignedTo || '').trim().toLocaleLowerCase();
         if (!assignedName) return null;
         return users.find(user => [user.fullName, user.username].some(value => String(value || '').trim().toLocaleLowerCase() === assignedName)) || null;
+      }
+      renderOrderTechnicianPresenceLabels() {
+        const container = document.getElementById('tasks-container');
+        if (!container || !Array.isArray(this.tasks)) return;
+        const tasksById = new Map(this.tasks.map(task => [String(task?.id || ''), task]));
+        container.querySelectorAll('.order-card[data-task-id]').forEach(card => {
+          const task = tasksById.get(String(card.dataset.taskId || ''));
+          if (!task) return;
+          const isFree = this.isTaskFree?.(task) || task.status === 'LIBRE' || task.isFree === true;
+          if (isFree) return;
+          const technician = this.getTaskTechnician(task);
+          const status = this.getPresenceStatus(technician);
+          const label = this.getPresenceLabel(status);
+          card.querySelectorAll('.presence-label').forEach(node => {
+            node.className = `presence-label is-${status}`;
+            node.textContent = label;
+          });
+        });
       }
       getCurrentDisplayName(user = this.currentUser) {
         if (!user) return '';
@@ -4072,6 +4138,15 @@ updateMessengerWindowTyping(workerName) {
         if (!options || !button) return;
         const opening = !options.classList.contains('is-open');
         options.classList.toggle('is-open', opening);
+        if (opening) {
+          options.hidden = false;
+          options.style.setProperty('max-height', '520px', 'important');
+          options.style.setProperty('visibility', 'visible', 'important');
+          options.style.setProperty('opacity', '1', 'important');
+          options.style.setProperty('transform', 'none', 'important');
+        } else {
+          ['max-height','visibility','opacity','transform'].forEach(property => options.style.removeProperty(property));
+        }
         options.setAttribute('aria-hidden', String(!opening));
         button.setAttribute('aria-expanded', String(opening));
         button.innerHTML = '<i data-lucide="' + (opening ? 'chevron-up' : 'palette') + '" aria-hidden="true"></i><span>' + (opening ? 'Ocultar temas' : 'Mostrar temas') + '</span>';
@@ -4099,6 +4174,11 @@ updateMessengerWindowTyping(workerName) {
         ['seasonal-logo-decoration-header', 'seasonal-logo-decoration-chat', 'seasonal-logo-decoration-restore'].forEach(id => {
           const element = document.getElementById(id);
           if (!element) return;
+          if (id === 'seasonal-logo-decoration-restore') {
+            element.replaceChildren();
+            element.style.setProperty('display', 'none', 'important');
+            return;
+          }
           const svg = decorations[theme] || '';
           element.innerHTML = svg.replace(/season-(hat|gold|egg|leaf|cross|glow)/g, token => token + '-' + id);
           element.style.display = theme === 'classic' ? 'none' : 'block';
@@ -4223,6 +4303,7 @@ updateMessengerWindowTyping(workerName) {
         const options = document.getElementById('seasonal-theme-options');
         const button = document.getElementById('btn-toggle-seasonal-themes');
         options?.classList.remove('is-open');
+        ['max-height','visibility','opacity','transform'].forEach(property => options?.style.removeProperty(property));
         options?.setAttribute('aria-hidden', 'true');
         button?.setAttribute('aria-expanded', 'false');
         if (button) button.innerHTML = '<i data-lucide="palette" aria-hidden="true"></i><span>Mostrar temas</span>';
@@ -4437,14 +4518,43 @@ updateMessengerWindowTyping(workerName) {
         if (document.getElementById('employee-edit-bubble')) this.closeEmployeeEditBubble();
         else this.resetUserForm();
       }
-      toggleCreateWorkerForm() {
+      openCreateWorkerCard() {
         const form = document.getElementById('manage-user-form');
         const button = document.getElementById('btn-toggle-create-worker');
-        if (!form || !button) return;
-        const opening = form.classList.contains('hidden');
-        if (opening) form.classList.remove('hidden'); else this.resetUserForm();
-        button.setAttribute('aria-expanded', String(opening));
-        if (opening) document.getElementById('manage-fullname')?.focus({ preventScroll: true });
+        if (!form || document.getElementById('employee-create-card')) return;
+        const placeholder = document.createComment('manage-user-form-location');
+        form.parentNode?.insertBefore(placeholder, form);
+        form.__createWorkerPlaceholder = placeholder;
+        const overlay = document.createElement('div');
+        overlay.id = 'employee-create-card';
+        overlay.className = 'employee-edit-bubble-overlay';
+        overlay.setAttribute('role', 'dialog');
+        overlay.setAttribute('aria-modal', 'true');
+        overlay.setAttribute('aria-labelledby', 'employee-create-card-title');
+        overlay.innerHTML = '<section class="employee-edit-bubble-card"><header class="employee-edit-bubble-header"><div><h3 id="employee-create-card-title">Crear trabajador</h3><p>Completa los datos para agregar una cuenta al equipo.</p></div><button type="button" data-close-create-worker-card aria-label="Cerrar">×</button></header><div class="employee-edit-bubble-content" data-create-worker-card-content></div></section>';
+        overlay.addEventListener('click', event => { if (event.target === overlay || event.target.closest('[data-close-create-worker-card]')) this.cancelUserForm(); });
+        document.body.appendChild(overlay);
+        overlay.querySelector('[data-create-worker-card-content]')?.appendChild(form);
+        form.classList.remove('hidden');
+        button?.setAttribute('aria-expanded', 'true');
+        if (window.lucide) lucide.createIcons({ root: overlay });
+        requestAnimationFrame(() => document.getElementById('manage-fullname')?.focus({ preventScroll: true }));
+      }
+      closeCreateWorkerCard(resetForm = true) {
+        const overlay = document.getElementById('employee-create-card');
+        if (!overlay) return;
+        const form = document.getElementById('manage-user-form');
+        const placeholder = form?.__createWorkerPlaceholder;
+        if (form && placeholder?.parentNode) placeholder.parentNode.insertBefore(form, placeholder.nextSibling);
+        placeholder?.remove();
+        if (form) { delete form.__createWorkerPlaceholder; form.classList.add('hidden'); }
+        overlay.remove();
+        document.getElementById('btn-toggle-create-worker')?.setAttribute('aria-expanded', 'false');
+        if (resetForm) this.resetUserForm();
+      }
+      toggleCreateWorkerForm() {
+        if (document.getElementById('employee-create-card')) this.closeCreateWorkerCard();
+        else this.openCreateWorkerCard();
       }
 
       resetUserForm() {
@@ -4457,6 +4567,7 @@ updateMessengerWindowTyping(workerName) {
         document.querySelector('#manage-user-form [data-worker-photo-preview]')?.classList.add('hidden');
         document.getElementById('btn-save-user').textContent = 'Guardar trabajador';
         if (window.lucide) lucide.createIcons();
+        if (document.getElementById('employee-create-card')) this.closeCreateWorkerCard(false);
       }
 
       previewManagedWorkerPhoto(event) {
@@ -4836,12 +4947,21 @@ updateMessengerWindowTyping(workerName) {
 
       parseAuditLogDate(value) {
         if (value instanceof Date && Number.isFinite(value.getTime())) return new Date(value.getTime());
+        if (value && typeof value.toDate === 'function') {
+          const firestoreDate = value.toDate();
+          return firestoreDate instanceof Date && Number.isFinite(firestoreDate.getTime()) ? firestoreDate : null;
+        }
         if (typeof value === 'number' && Number.isFinite(value)) {
           const numericDate = new Date(value);
           return Number.isFinite(numericDate.getTime()) ? numericDate : null;
         }
         const text = String(value || '').trim();
         if (!text) return null;
+        const isoDate = text.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+        if (isoDate) {
+          const parsed = new Date(Number(isoDate[1]), Number(isoDate[2]) - 1, Number(isoDate[3]));
+          return Number.isFinite(parsed.getTime()) ? parsed : null;
+        }
         const localDate = text.match(/^(\d{1,2})[/.\-](\d{1,2})[/.\-](\d{4})(?:\s+(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(a\.?\s*m\.?|p\.?\s*m\.?)?)?/i);
         if (localDate) {
           let hours = Number(localDate[4] || 0);
@@ -4883,22 +5003,34 @@ updateMessengerWindowTyping(workerName) {
         if (!section || !body || !counter || !historySelect || !historyBody || this.currentUser?.role !== 'admin') return;
 
         const reportStatuses = new Set(['REALIZADA', 'NO_REALIZADA', 'EN_PROCESO']);
-        const reports = (Array.isArray(this.tasks) ? this.tasks : []).filter(task =>
+        const orderReports = (Array.isArray(this.tasks) ? this.tasks : []).filter(task =>
           task && (task.completedAt || reportStatuses.has(String(task.status || '').toUpperCase()))
         );
+        const savedTechnicalReports = (Array.isArray(this.technicalReports) ? this.technicalReports : [])
+          .filter(report => report && (report.createdAt || report.updatedAt || report.inspectionDate || report.body))
+          .map(report => ({
+            id: `technical-report:${report.id || report.number || ''}`,
+            auditDate: report.createdAt || report.updatedAt || report.inspectionDate,
+            assignedTo: report.technician || '—',
+            client: report.client || '—',
+            status: report.status || 'Realizado',
+            observations: report.body || '—',
+            evidence: Array.isArray(report.evidence) ? report.evidence : []
+          }));
+        const reports = [...orderReports, ...savedTechnicalReports];
         const today = new Date();
         const currentWeekStart = this.startOfAuditWeek(today);
         const currentWeekKey = this.auditWeekKey(currentWeekStart);
         if (currentRange) currentRange.textContent = this.formatAuditWeekRange(currentWeekStart);
 
         const datedReports = reports.map(task => {
-          const reportDate = this.parseAuditLogDate(task.completedAt) || this.parseAuditLogDate(task.completedAtMs) || this.parseAuditLogDate(task.date) || today;
+          const reportDate = this.parseAuditLogDate(task.auditDate) || this.parseAuditLogDate(task.completedAt) || this.parseAuditLogDate(task.completedAtMs) || this.parseAuditLogDate(task.date) || today;
           let weekStart = this.startOfAuditWeek(reportDate);
           // Legacy orders without a report timestamp remain visible in the current view
           // until their scheduled date; a future date must not hide a report from both lists.
           if (weekStart > currentWeekStart) weekStart = currentWeekStart;
           return { task, reportDate, weekStart, weekKey: this.auditWeekKey(weekStart) };
-        });
+        }).sort((a, b) => b.reportDate.getTime() - a.reportDate.getTime());
         const currentReports = datedReports.filter(record => record.weekKey === currentWeekKey);
         const historyWeeks = new Map();
         datedReports.filter(record => record.weekKey < currentWeekKey).forEach(record => {
@@ -4947,7 +5079,9 @@ updateMessengerWindowTyping(workerName) {
           records.forEach(({ task }) => {
             const row = document.createElement('tr');
             const evidenceCount = Array.isArray(task.evidence) ? task.evidence.length : 0;
-            const values = [task.completedAt || task.date || '—', task.assignedTo || '—', task.client || '—', task.status || '—', task.observations || '—', evidenceCount ? `${evidenceCount} archivo(s)` : '—'];
+            const timestamp = this.parseAuditLogDate(task.auditDate) || this.parseAuditLogDate(task.completedAt) || this.parseAuditLogDate(task.completedAtMs) || this.parseAuditLogDate(task.date);
+            const dateLabel = timestamp ? this.formatFullDateTime(timestamp) : '—';
+            const values = [dateLabel, task.assignedTo || '—', task.client || '—', task.status || '—', task.observations || '—', evidenceCount ? `${evidenceCount} archivo(s)` : '—'];
             values.forEach(value => {
               const cell = document.createElement('td');
               cell.className = 'p-2 align-top';
@@ -4964,6 +5098,13 @@ updateMessengerWindowTyping(workerName) {
       }
 
       renderTasks() {
+        if (orderCardRenderInteraction.pointerDown) {
+          orderCardRenderInteraction.pending = true;
+          orderCardRenderInteraction.pendingInstance = this;
+          this.__orderCardRenderDeferred = true;
+          return;
+        }
+        this.__orderCardRenderDeferred = false;
         const search = document.getElementById('filter-search').value.toLowerCase();
         const statusFilter = document.getElementById('filter-status').value;
         const techFilter = document.getElementById('filter-tech').value;
@@ -5008,7 +5149,7 @@ updateMessengerWindowTyping(workerName) {
             t.serviceType.toLowerCase().includes(search) ||
             t.id.toLowerCase().includes(search);
 
-          const matchStatus = statusFilter === 'ALL' || t.status === statusFilter;
+          const matchStatus = statusFilter === 'ALL' || (statusFilter === 'PENDIENTE' ? (t.status === 'PENDIENTE' || t.status === 'NO_REALIZADA') : t.status === statusFilter);
           const matchTech = !isAdmin || techFilter === 'ALL' || (techFilter === 'LIBRE' ? this.isTaskFree(t) : t.assignedTo === techFilter);
 
           return matchText && matchStatus && matchTech;
@@ -5121,7 +5262,7 @@ updateMessengerWindowTyping(workerName) {
                   <p class="text-slate-600 flex items-start gap-1.5"><i data-lucide="map-pin" class="w-3.5 h-3.5 text-rose-500 shrink-0 mt-0.5"></i><span class="line-clamp-2 break-words">${this.escapeHtml(t.address || "Sin dirección")}</span></p>
                   <div class="mt-2 pt-2 border-t border-slate-200/80 flex items-center justify-between gap-2">
                     <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Abrir ruta</span>
-                    <div class="flex items-center gap-1.5"><button type="button" onclick="app.openWazeNavigation(${this.escapeHtml(JSON.stringify(String(t.address || t.serviceLocation || '')))})" class="w-8 h-8 sm:w-9 sm:h-9 rounded-lg border border-slate-200 bg-white hover:border-brand-lime hover:bg-brand-limeLight active:scale-95 transition flex items-center justify-center" aria-label="Abrir ruta en Waze" title="Abrir ruta en Waze"><img src="assets/media/media-1.png" alt="" aria-hidden="true" class="w-6 h-6 sm:w-7 sm:h-7 object-contain"></button><button type="button" onclick="app.openGoogleMapsNavigation(${this.escapeHtml(JSON.stringify(String(t.address || t.serviceLocation || '')))})" class="w-8 h-8 sm:w-9 sm:h-9 rounded-lg border border-slate-200 bg-white hover:border-brand-lime hover:bg-brand-limeLight active:scale-95 transition flex items-center justify-center" aria-label="Abrir ruta en Google Maps" title="Abrir ruta en Google Maps"><img src="assets/media/media-2.png" alt="" aria-hidden="true" class="w-6 h-6 sm:w-7 sm:h-7 object-contain"></button></div>
+                    <div class="flex items-center gap-1.5"><button type="button" data-order-action="waze" data-order-id="${this.escapeHtml(t.id)}" class="w-8 h-8 sm:w-9 sm:h-9 rounded-lg border border-slate-200 bg-white hover:border-brand-lime hover:bg-brand-limeLight active:scale-95 transition flex items-center justify-center" aria-label="Abrir ruta en Waze" title="Abrir ruta en Waze"><img src="assets/media/media-1.png" alt="" aria-hidden="true" class="w-6 h-6 sm:w-7 sm:h-7 object-contain"></button><button type="button" data-order-action="maps" data-order-id="${this.escapeHtml(t.id)}" class="w-8 h-8 sm:w-9 sm:h-9 rounded-lg border border-slate-200 bg-white hover:border-brand-lime hover:bg-brand-limeLight active:scale-95 transition flex items-center justify-center" aria-label="Abrir ruta en Google Maps" title="Abrir ruta en Google Maps"><img src="assets/media/media-2.png" alt="" aria-hidden="true" class="w-6 h-6 sm:w-7 sm:h-7 object-contain"></button></div>
                   </div>
                 </div>
 
@@ -5146,23 +5287,23 @@ updateMessengerWindowTyping(workerName) {
               </div>
 
               <div class="order-card-actions mt-3 pt-2 border-t flex items-center justify-between gap-1">
-                <div class="order-card-identity-actions flex items-center gap-2"><button type="button" onclick="app.viewOrderDetails('${this.escapeHtml(t.id)}')" class="w-8 h-8 rounded-lg border border-slate-200 bg-white text-slate-600 hover:text-brand-dark hover:border-brand-lime flex items-center justify-center" title="Ver orden" aria-label="Ver orden"><i data-lucide="eye" class="w-4 h-4"></i></button>${workerOrderAvatar}${isAdmin && taskIsHiddenFromWorkers ? adminHiddenWorkerInline : ''}${isAdmin && !taskIsHiddenFromWorkers ? adminTechnicianInline : ''}${isAdmin && taskIsFree && !taskIsHiddenFromWorkers ? '<span class="admin-order-free-label">🟢 Libre · Disponible</span>' : ''}${!isAdmin && isWorker && taskIsFree ? '<span class="inline-flex items-center rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[10px] font-extrabold tracking-wide text-emerald-700">🟢 LIBRE</span>' : ''}</div>
+                <div class="order-card-identity-actions flex items-center gap-2"><button type="button" data-order-action="view" data-order-id="${this.escapeHtml(t.id)}" class="w-8 h-8 rounded-lg border border-slate-200 bg-white text-slate-600 hover:text-brand-dark hover:border-brand-lime flex items-center justify-center" aria-label="Ver orden"><i data-lucide="eye" class="w-4 h-4"></i></button>${workerOrderAvatar}${isAdmin && taskIsHiddenFromWorkers ? adminHiddenWorkerInline : ''}${isAdmin && !taskIsHiddenFromWorkers ? adminTechnicianInline : ''}${isAdmin && taskIsFree && !taskIsHiddenFromWorkers ? '<span class="admin-order-free-label">🟢 Libre · Disponible</span>' : ''}${!isAdmin && isWorker && taskIsFree ? '<span class="inline-flex items-center rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[10px] font-extrabold tracking-wide text-emerald-700">🟢 LIBRE</span>' : ''}</div>
 
                 <div class="flex items-center gap-1">
-                  ${isWorker ? `<button type="button" class="worker-order-expand" onclick="event.stopPropagation(); app.toggleWorkerOrderCard(this)" aria-expanded="false"><i data-lucide="chevron-down" aria-hidden="true"></i><span>Ver detalles</span></button>` : ''}
+                  ${isWorker ? `<button type="button" data-order-action="expand" class="worker-order-expand" aria-expanded="false"><i data-lucide="chevron-down" aria-hidden="true"></i><span>Ver detalles</span></button>` : ''}
                   ${!isAdmin && isWorker && taskIsFree
-                    ? `<button type="button" onclick="app.takeFreeOrder('${t.id}')" class="worker-order-action worker-order-action--take">✅ Tomar Orden</button>`
-                    : `<button type="button" onclick="app.openReportModal('${t.id}')" class="worker-order-action worker-order-action--report">Registrar Informe</button>`}
+                    ? `<button type="button" data-order-action="take" data-order-id="${this.escapeHtml(t.id)}" class="worker-order-action worker-order-action--take">✅ Tomar Orden</button>`
+                    : `<button type="button" data-order-action="report" data-order-id="${this.escapeHtml(t.id)}" class="worker-order-action worker-order-action--report order-card-report-button">Registrar</button>`}
                   ${!isAdmin && isWorker && !taskIsFree && normalizeWorkerName(t.assignedTo) === normalizeWorkerName(myName) && (t.status === 'PENDIENTE' || t.status === 'NO_REALIZADA')
-                    ? `<button type="button" onclick="app.startTaskWork('${this.escapeHtml(t.id)}', this)" class="worker-order-action worker-order-action--start">✅ Iniciar</button>` : ''}
+                    ? `<button type="button" data-order-action="start" data-order-id="${this.escapeHtml(t.id)}" class="worker-order-action worker-order-action--start">✅ Iniciar</button>` : ''}
                   ${!isAdmin && isWorker && !taskIsFree && t.claimedFromFree === true && workerClaimIsMine
-                    ? `<button type="button" onclick="app.releaseFreeOrder('${this.escapeHtml(t.id)}')" class="worker-order-action worker-order-action--release">Liberar Orden</button>` : ''}
+                    ? `<button type="button" data-order-action="release" data-order-id="${this.escapeHtml(t.id)}" class="worker-order-action worker-order-action--release">Liberar Orden</button>` : ''}
 
                   ${isAdmin ? `
-                    ${isAdmin && t.status === 'REALIZADA' ? `<button type="button" class="order-invoice-shortcut" onclick="app.openOrderInvoiceNumber('${t.id}')" title="Gestionar factura FE y valor"><i data-lucide="receipt-text" class="w-3.5 h-3.5"></i><span>Gestión FE</span></button>` : ''}
-                    ${this.showArchivedTasks ? `<button type="button" onclick="app.unarchiveCompletedTask('${t.id}')" class="p-1 text-slate-400 hover:text-emerald-700 rounded-lg" title="Desarchivar orden" aria-label="Desarchivar orden"><i data-lucide="archive-restore" class="w-3.5 h-3.5"></i></button>` : ''}
-                    <button onclick="app.openEditTaskModal('${t.id}')" class="p-1 text-slate-400 hover:text-brand-dark rounded-lg" title="Editar"><i data-lucide="file-edit" class="w-3.5 h-3.5"></i></button>
-                    <button onclick="app.deleteTask('${t.id}')" class="p-1 text-slate-400 hover:text-rose-600 rounded-lg" title="Eliminar"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                    ${isAdmin && t.status === 'REALIZADA' ? `<button type="button" data-order-action="invoice" data-order-id="${this.escapeHtml(t.id)}" class="order-invoice-shortcut" title="Gestionar factura FE y valor"><i data-lucide="receipt-text" class="w-3.5 h-3.5"></i><span>Gestión FE</span></button>` : ''}
+                    ${this.showArchivedTasks ? `<button type="button" data-order-action="unarchive" data-order-id="${this.escapeHtml(t.id)}" class="p-1 text-slate-400 hover:text-emerald-700 rounded-lg" title="Desarchivar orden" aria-label="Desarchivar orden"><i data-lucide="archive-restore" class="w-3.5 h-3.5"></i></button>` : ''}
+                    <button type="button" data-order-action="edit" data-order-id="${this.escapeHtml(t.id)}" class="p-1 text-slate-400 hover:text-brand-dark rounded-lg" title="Editar" aria-label="Editar orden"><i data-lucide="file-edit" class="w-3.5 h-3.5"></i></button>
+                    <button type="button" data-order-action="delete" data-order-id="${this.escapeHtml(t.id)}" class="p-1 text-slate-400 hover:text-rose-600 rounded-lg" title="Eliminar" aria-label="Eliminar orden"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
                   ` : ''}
                 </div>
               </div>

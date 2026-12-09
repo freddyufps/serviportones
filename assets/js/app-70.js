@@ -305,11 +305,50 @@
       return true;
     } catch (error) { console.warn('[INFORMES] No se pudo guardar el PDF en la carpeta elegida.', error); return false; }
   };
-  const reportRowsMarkup = (filtered, total) => filtered.length ? filtered.map(report => `<article class="technical-report-row" data-report-search="${escapeHtml(`${report.number} ${report.client || ''} ${report.technician || 'Polo Martínez'} ${report.inspectionDate || ''}`)}"><div class="technical-report-row-main"><span class="technical-report-number">${escapeHtml(report.number)}</span><b>${escapeHtml(report.client || 'Cliente')}</b><small>Inspección: ${escapeHtml(reportDate(report.inspectionDate))} · Técnico: ${escapeHtml(report.technician || 'Polo Martínez')}</small><small>Creado: ${escapeHtml(reportDate(report.createdAt))} · Estado: ${escapeHtml(report.status || 'Realizado')}</small></div><div class="technical-report-row-actions"><button type="button" data-report-view="${escapeHtml(report.id)}" title="Ver informe" aria-label="Ver ${escapeHtml(report.number)}"><i data-lucide="eye"></i><span>Ver</span></button><button type="button" data-report-edit="${escapeHtml(report.id)}" title="Editar informe" aria-label="Editar ${escapeHtml(report.number)}"><i data-lucide="pencil"></i><span>Editar</span></button><button type="button" data-report-delete="${escapeHtml(report.id)}" title="Eliminar informe" aria-label="Eliminar ${escapeHtml(report.number)}"><i data-lucide="trash-2"></i><span>Eliminar</span></button></div></article>`).join('') : `<div class="technical-reports-empty"><i data-lucide="file-search"></i><b>${total ? 'No se encontraron informes.' : 'Aún no hay informes realizados.'}</b><span>${total ? 'Prueba con otro número, cliente o fecha.' : 'Usa “Realizar informe” para crear el primero.'}</span></div>`;
+  const reportRenderSignature = report => JSON.stringify([
+    report?.number,report?.client,report?.technician,report?.inspectionDate,report?.createdAt,report?.status
+  ]);
+  const reportRowsMarkup = (filtered, total) => filtered.length ? filtered.map(report => `<article class="technical-report-row" data-report-id="${escapeHtml(report.id)}" data-report-render-signature="${escapeHtml(reportRenderSignature(report))}" data-report-search="${escapeHtml(`${report.number} ${report.client || ''} ${report.technician || 'Polo Martínez'} ${report.inspectionDate || ''}`)}"><div class="technical-report-row-main"><span class="technical-report-number">${escapeHtml(report.number)}</span><b>${escapeHtml(report.client || 'Cliente')}</b><small>Inspección: ${escapeHtml(reportDate(report.inspectionDate))} · Técnico: ${escapeHtml(report.technician || 'Polo Martínez')}</small><small>Creado: ${escapeHtml(reportDate(report.createdAt))} · Estado: ${escapeHtml(report.status || 'Realizado')}</small></div><div class="technical-report-row-actions"><button type="button" data-report-view="${escapeHtml(report.id)}" title="Ver informe" aria-label="Ver ${escapeHtml(report.number)}"><i data-lucide="eye"></i><span>Ver</span></button><button type="button" data-report-edit="${escapeHtml(report.id)}" title="Editar informe" aria-label="Editar ${escapeHtml(report.number)}"><i data-lucide="pencil"></i><span>Editar</span></button><button type="button" data-report-delete="${escapeHtml(report.id)}" title="Eliminar informe" aria-label="Eliminar ${escapeHtml(report.number)}"><i data-lucide="trash-2"></i><span>Eliminar</span></button></div></article>`).join('') : `<div class="technical-reports-empty"><i data-lucide="file-search"></i><b>${total ? 'No se encontraron informes.' : 'Aún no hay informes realizados.'}</b><span>${total ? 'Prueba con otro número, cliente o fecha.' : 'Usa “Realizar informe” para crear el primero.'}</span></div>`;
+  const updateTechnicalReportRows = (list, reports, total) => {
+    if (!list) return;
+    const oldRows = [...list.querySelectorAll(':scope > .technical-report-row[data-report-id]')];
+    const existing = new Map(oldRows.map(row => [row.dataset.reportId, row]));
+    const nextRows = [];
+    const changedRows = [];
+    for (const report of reports) {
+      const id = String(report?.id ?? '');
+      const signature = reportRenderSignature(report);
+      const current = existing.get(id);
+      if (current && current.dataset.reportRenderSignature === signature) {
+        nextRows.push(current);
+      } else {
+        const template = document.createElement('template');
+        template.innerHTML = reportRowsMarkup([report], total);
+        const row = template.content.firstElementChild;
+        if (!row) continue;
+        nextRows.push(row);
+        changedRows.push(row);
+      }
+      existing.delete(id);
+    }
+    if (!reports.length) {
+      const template = document.createElement('template');
+      template.innerHTML = reportRowsMarkup([], total);
+      nextRows.push(template.content.firstElementChild);
+      changedRows.push(template.content.firstElementChild);
+    }
+    const sameOrder = reports.length > 0 && oldRows.length === reports.length && oldRows.every((row, index) => row.dataset.reportId === nextRows[index]?.dataset.reportId);
+    if (sameOrder) oldRows.forEach((row, index) => { if (row !== nextRows[index]) row.replaceWith(nextRows[index]); });
+    else list.replaceChildren(...nextRows);
+    return changedRows;
+  };
   const bindReportRowActions = (app, host) => {
-    host.querySelectorAll('[data-report-view]').forEach(button => button.addEventListener('click', () => app.openTechnicalReportPreview(button.dataset.reportView)));
-    host.querySelectorAll('[data-report-edit]').forEach(button => button.addEventListener('click', () => app.openTechnicalReportForm(button.dataset.reportEdit)));
-    host.querySelectorAll('[data-report-delete]').forEach(button => button.addEventListener('click', async () => {
+    host.querySelectorAll('[data-report-view]').forEach(button => { if (button.dataset.reportActionBound) return; button.dataset.reportActionBound = '1'; button.addEventListener('click', () => app.openTechnicalReportPreview(button.dataset.reportView)); });
+    host.querySelectorAll('[data-report-edit]').forEach(button => { if (button.dataset.reportActionBound) return; button.dataset.reportActionBound = '1'; button.addEventListener('click', () => app.openTechnicalReportForm(button.dataset.reportEdit)); });
+    host.querySelectorAll('[data-report-delete]').forEach(button => {
+      if (button.dataset.reportActionBound) return;
+      button.dataset.reportActionBound = '1';
+      button.addEventListener('click', async () => {
       const report = (app.technicalReports || []).find(item => String(item.id) === button.dataset.reportDelete);
       if (!report || !await app.showSystemConfirm?.(`¿Eliminar el informe ${report.number}?`, { title:'Eliminar informe', confirmText:'Eliminar', icon:'trash' })) return;
       app.technicalReports = app.technicalReports.filter(item => String(item.id) !== String(report.id));
@@ -319,7 +358,8 @@
       if (window.db && navigator.onLine) db.collection(COLLECTION).doc(report.id).delete().then(() => { try { localStorage.setItem(DELETED_KEY, JSON.stringify(deletedRead().filter(id => id !== String(report.id)))); } catch {} }).catch(error => console.warn('[INFORMES] El informe se eliminó en este dispositivo; la nube no sincronizó.', error));
       app.renderTechnicalReportsArchive();
       app.showToast?.('Informe eliminado.', 'success');
-    }));
+      });
+    });
   };
 
   const install = () => {
@@ -400,6 +440,7 @@
       this.technicalReports = [...merged.values()].sort(byCreated);
       persist.call(this);
       if (reportsViewIsCurrent(this)) this.renderTechnicalReportsArchive();
+      else if (this.currentUser?.role === 'admin') this.renderAdminAuditLog?.();
     };
 
     proto.loadTechnicalReports = async function () {
@@ -473,12 +514,14 @@
         <header class="technical-report-form-header"><div class="technical-report-heading-icon"><i data-lucide="clipboard-pen-line"></i></div><div><span>INFORME TÉCNICO</span><h2 id="technical-report-form-title">Realizar informe</h2><p id="technical-report-number-label"></p></div><button type="button" data-report-close aria-label="Cerrar">×</button></header>
         <form id="technical-report-form" class="technical-report-form">
           <input type="hidden" id="technical-report-id">
+          <div class="technical-report-scroll-content">
           <div class="technical-report-fields"><label>Cliente<input id="technical-report-client" list="technical-report-client-options" autocomplete="off" required placeholder="Selecciona o escribe el cliente"></label><datalist id="technical-report-client-options"></datalist>
             <label>Fecha de inspección<input id="technical-report-inspection-date" type="date" required></label>
             <label>Técnico responsable<input value="Polo Martínez" readonly aria-readonly="true"></label>
-            <label class="technical-report-body-field">Contenido del informe<textarea id="technical-report-body" rows="13" required placeholder="Escribe el informe técnico completo..."></textarea></label>
+            <label class="technical-report-body-field">Contenido del informe<textarea id="technical-report-body" rows="3" required placeholder="Escribe el informe técnico completo..."></textarea></label>
           </div>
           <section class="technical-report-signature-editor"><div><b>Firma digital reutilizable</b><small>Se guarda en este dispositivo y se agrega a los futuros informes.</small></div><div class="technical-report-signature-controls"><img id="technical-report-signature-preview" alt="Firma digital de Polo Martínez"><button type="button" data-signature-open><i data-lucide="pen-line"></i><span>Registrar o cambiar firma</span></button></div></section>
+          </div>
           <footer class="technical-report-form-actions"><button type="button" data-report-close class="technical-report-secondary">Cancelar</button><button type="submit" class="technical-report-primary"><i data-lucide="save"></i><span>Guardar informe</span></button></footer>
         </form>
       </section>`;
@@ -488,6 +531,10 @@
         if (event.target.closest('[data-signature-open]')) this.openTechnicalSignaturePad();
       });
       modal.querySelector('#technical-report-form').addEventListener('submit', event => { event.preventDefault(); this.saveTechnicalReport(); });
+      const reportBody = modal.querySelector('#technical-report-body');
+      const resizeReportBody = () => { reportBody.style.height = 'auto'; reportBody.style.height = `${Math.max(78, reportBody.scrollHeight)}px`; };
+      reportBody.addEventListener('input', resizeReportBody);
+      modal.__resizeReportBody = resizeReportBody;
       return modal;
     };
 
@@ -547,13 +594,14 @@
       modal.querySelector('#technical-report-client').value = existing?.client || '';
       modal.querySelector('#technical-report-inspection-date').value = existing?.inspectionDate || isoToday();
       modal.querySelector('#technical-report-body').value = existing?.body || '';
+      modal.__resizeReportBody?.();
       const clients = new Map();
       (this.getRegisteredTaskClients?.() || []).forEach(item => { if (item.name) clients.set(item.name.toLocaleLowerCase(), item.name); });
       (this.tasks || []).forEach(task => { const name = String(task.client || '').trim(); if (name) clients.set(name.toLocaleLowerCase(), name); });
       modal.querySelector('#technical-report-client-options').replaceChildren(...[...clients.values()].sort((a,b)=>a.localeCompare(b,'es')).map(name => new Option(name, name)));
       this.renderTechnicalSignaturePreview();
       modal.classList.remove('hidden');
-      if (window.lucide) lucide.createIcons();
+      if (window.lucide) lucide.createIcons({ root: modal });
       setTimeout(() => modal.querySelector('#technical-report-client')?.focus(), 30);
     };
 
@@ -572,6 +620,7 @@
         client: modal.querySelector('#technical-report-client').value.trim(),
         inspectionDate: modal.querySelector('#technical-report-inspection-date').value,
         technician: 'Polo Martínez',
+        auditActorName: old?.auditActorName || this.getCurrentDisplayName?.() || this.currentUser?.activeAdminName || this.currentUser?.username || 'Administrador',
         body: formatReportBody(modal.querySelector('#technical-report-body').value).trim(),
         signature: old?.signature || signatureSource(),
         createdAt: old?.createdAt || timestamp,
@@ -621,11 +670,21 @@
       const query = String(document.getElementById('technical-reports-search')?.value || '').trim().toLocaleLowerCase('es');
       const filtered = reports.filter(report => `${report.number} ${report.client} ${report.technician} ${report.inspectionDate}`.toLocaleLowerCase('es').includes(query));
       host.classList.remove('hidden'); host.style.setProperty('display', 'block', 'important'); host.style.width = '100%'; host.style.gridTemplateColumns = 'minmax(0,1fr)';
-      host.innerHTML = `<section class="technical-reports-archive"><header class="technical-reports-archive-heading"><div><span>ARCHIVO TÉCNICO</span><h3>Informes realizados</h3><p>Consulta, edita o exporta los informes técnicos guardados.</p></div><button type="button" class="technical-report-primary" data-create-report><i data-lucide="plus"></i><span>Realizar informe</span></button></header>
-        <div class="technical-reports-tools"><label><i data-lucide="search"></i><input id="technical-reports-search" name="technical-report-search-query" type="search" role="searchbox" aria-autocomplete="none" inputmode="search" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" data-form-type="other" data-lpignore="true" data-1p-ignore="true" placeholder="Buscar número, cliente o fecha" value="${escapeHtml(query)}"></label><span data-reports-result-count>${filtered.length} de ${reports.length} informes</span></div>
-        <div class="technical-reports-list">${reportRowsMarkup(filtered, reports.length)}</div></section>`;
-      host.querySelector('[data-create-report]')?.addEventListener('click', () => this.openTechnicalReportForm());
-      bindReportRowActions(this, host);
+      let updatedRows = [];
+      let initialRender = false;
+      if (!host.querySelector('.technical-reports-archive')) {
+        initialRender = true;
+        host.innerHTML = `<section class="technical-reports-archive"><header class="technical-reports-archive-heading"><div><span>ARCHIVO TÉCNICO</span><h3>Informes realizados</h3><p>Consulta, edita o exporta los informes técnicos guardados.</p></div><button type="button" class="technical-report-primary" data-create-report><i data-lucide="plus"></i><span>Realizar informe</span></button></header>
+          <div class="technical-reports-tools"><label><i data-lucide="search"></i><input id="technical-reports-search" name="technical-report-search-query" type="search" role="searchbox" aria-autocomplete="none" inputmode="search" autocomplete="new-password" autocorrect="off" autocapitalize="none" spellcheck="false" data-form-type="search" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" placeholder="Buscar número, cliente o fecha" value="${escapeHtml(query)}"></label><span data-reports-result-count>${filtered.length} de ${reports.length} informes</span></div>
+          <div class="technical-reports-list">${reportRowsMarkup(filtered, reports.length)}</div></section>`;
+        host.querySelector('[data-create-report]')?.addEventListener('click', () => this.openTechnicalReportForm());
+        bindReportRowActions(this, host);
+      } else {
+        const resultCount = host.querySelector('[data-reports-result-count]');
+        if (resultCount) resultCount.textContent = `${filtered.length} de ${reports.length} informes`;
+        updatedRows = updateTechnicalReportRows(host.querySelector('.technical-reports-list'), filtered, reports.length);
+        updatedRows.forEach(row => bindReportRowActions(this, row));
+      }
       const searchForRestore = host.querySelector('#technical-reports-search');
       if (searchForRestore?.value) window.__spemGenericSearchApply?.(searchForRestore, this);
       if (restoreSearchFocus) {
@@ -640,7 +699,10 @@
       document.getElementById('clients-view-container')?.classList.add('hidden');
       keepEmployeeAuditOutOfReports(this);
       this.syncTechnicalReportsNavigation();
-      if (window.lucide) lucide.createIcons();
+      if (window.lucide) {
+        if (initialRender) lucide.createIcons({ root: host });
+        else updatedRows.forEach(row => lucide.createIcons({ root: row }));
+      }
     };
 
     proto.syncTechnicalReportsNavigation = function () {
@@ -808,7 +870,7 @@
       drawReportBanner(modal);
       modal.querySelector('[data-report-preview-close]').addEventListener('click', () => modal.classList.add('hidden'));
       modal.querySelector('[data-report-download]').addEventListener('click', event => this.downloadTechnicalReportPdf(report, modal.querySelector('.technical-report-document'), event.currentTarget));
-      if (window.lucide) lucide.createIcons();
+      if (window.lucide) lucide.createIcons({ root: modal });
     };
 
     const ensureReportAction = () => {
@@ -866,7 +928,7 @@
       }
     }, true);
     document.addEventListener('click', event => {
-      if (event.target.closest('#btn-create-quote, #btn-assign-order-filter')) app.technicalReportsArchiveOpen = false;
+      if (event.target.closest('#btn-assign-order-filter')) app.technicalReportsArchiveOpen = false;
       if (event.target.closest('[data-technical-report-preview-close]')) document.getElementById('technical-report-preview-modal')?.classList.add('hidden');
     }, true);
     ['showActiveOrdersView','showArchivedOrdersView','openQuotesArchive','openDocumentControl','openClientsDirectory','openNewTaskModal'].forEach(method => {
@@ -879,6 +941,20 @@
       wrapped.__clearReportArchive70 = true; proto[method] = wrapped;
     });
     const initialize = () => { ensureReportAction(); syncActionVisibility(); app.syncTechnicalReportsNavigation(); };
+    // The module can initialize before a remembered administrator session is
+    // restored. Re-evaluate the quick action after the dashboard has been
+    // configured for each login, otherwise it stays hidden until a refresh.
+    if (typeof app.setupDashboardUI === 'function' && !app.setupDashboardUI.__reportQuickActionVisibility70) {
+      const originalSetupDashboardUI = app.setupDashboardUI;
+      const wrappedSetupDashboardUI = function (...args) {
+        const result = originalSetupDashboardUI.apply(this, args);
+        ensureReportAction();
+        syncActionVisibility();
+        return result;
+      };
+      wrappedSetupDashboardUI.__reportQuickActionVisibility70 = true;
+      app.setupDashboardUI = wrappedSetupDashboardUI;
+    }
     initialize();
     return true;
   };

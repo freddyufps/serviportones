@@ -2,6 +2,32 @@
   if (typeof PortonProApp === 'undefined' || PortonProApp.prototype.__documentControlInstalled) return;
   PortonProApp.prototype.__documentControlInstalled = true;
 
+  const paymentTableInteraction = { pointerDown: false, pendingRender: false, releaseTimer: null, instance: null };
+  const finishPaymentTablePointerInteraction = () => {
+    clearTimeout(paymentTableInteraction.releaseTimer);
+    // Let the browser deliver the click synthesized after pointerup before a
+    // Firestore refresh replaces the row that received pointerdown.
+    paymentTableInteraction.releaseTimer = setTimeout(() => {
+      paymentTableInteraction.pointerDown = false;
+      if (!paymentTableInteraction.pendingRender) return;
+      paymentTableInteraction.pendingRender = false;
+      const instance = paymentTableInteraction.instance || window.app;
+      paymentTableInteraction.instance = null;
+      instance?.renderDocumentControlRecords?.();
+    }, 80);
+  };
+  document.addEventListener('pointerdown', event => {
+    if (!event.target?.closest?.('#archived-documents-panel #payment-table-area button')) return;
+    clearTimeout(paymentTableInteraction.releaseTimer);
+    paymentTableInteraction.pointerDown = true;
+  }, true);
+  document.addEventListener('pointerup', () => {
+    if (paymentTableInteraction.pointerDown) finishPaymentTablePointerInteraction();
+  }, true);
+  document.addEventListener('pointercancel', () => {
+    if (paymentTableInteraction.pointerDown) finishPaymentTablePointerInteraction();
+  }, true);
+
   const DAY = 86400000;
   const safe = value => String(value ?? '').replace(/[&<>"']/g, ch => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[ch]);
   const hasInvoice = task => Boolean(String(task?.invoiceNumber || '').trim());
@@ -68,6 +94,80 @@
     return date && Number.isFinite(date.getTime()) ? new Intl.DateTimeFormat('es-CO',{day:'2-digit',month:'2-digit',year:'numeric'}).format(date) : '—';
   };
   const paymentId = task => 'pago_' + encodeURIComponent(String(task?.id || ''));
+  let paymentClickDelegationInstalled = false;
+  const installPaymentClickDelegation = () => {
+    if (paymentClickDelegationInstalled) return;
+    paymentClickDelegationInstalled = true;
+    document.addEventListener('click', async event => {
+      const trigger = event.target instanceof Element
+        ? event.target.closest('#archived-documents-panel [data-payment-tab], #archived-documents-panel [data-payment-edit], #archived-documents-panel [data-payment-value-edit], #archived-documents-panel [data-payment-deposit-edit], #archived-documents-panel [data-payment-view], #archived-documents-panel [data-payment-order-edit], #archived-documents-panel [data-maintenance-reminder-toggle], #archived-documents-panel [data-payment-status-toggle], #archived-documents-panel [data-payment-back], #archived-documents-panel [data-payment-order]')
+        : null;
+      if (!trigger) return;
+      const app = window.app;
+      if (!app) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      const panel = document.getElementById('archived-documents-panel');
+      try {
+        if (trigger.matches('[data-payment-tab]')) {
+          const nextTab = trigger.dataset.paymentTab === 'PAGADA' ? 'PAGADA' : 'PENDIENTE';
+          app.paymentActiveTab = nextTab;
+          const dueFilter = panel?.querySelector('#payment-status-filter');
+          if (dueFilter) { dueFilter.disabled = nextTab === 'PAGADA'; if (nextTab === 'PAGADA') dueFilter.value = 'TODAS'; }
+          app.renderDocumentControlRecords();
+          return;
+        }
+        if (trigger.matches('[data-payment-edit]')) return app.openOrderInvoiceNumber(trigger.dataset.paymentEdit);
+        if (trigger.matches('[data-payment-value-edit]')) return app.openOrderPaymentValue(trigger.dataset.paymentValueEdit);
+        if (trigger.matches('[data-payment-deposit-edit]')) return app.openOrderDeposit(trigger.dataset.paymentDepositEdit);
+        if (trigger.matches('[data-payment-view]')) return app.openPaymentOrderPreview(trigger.dataset.paymentView);
+        if (trigger.matches('[data-payment-order-edit]')) return app.openEditTaskModal(trigger.dataset.paymentOrderEdit);
+        if (trigger.matches('[data-maintenance-reminder-toggle]')) return app.toggleMaintenanceReminder?.(app, trigger);
+        if (trigger.matches('[data-payment-back]')) { app.showDocumentControl = false; app.renderTasks(); return; }
+        if (trigger.matches('[data-payment-order]')) return app.openOrderInvoiceNumber(trigger.dataset.paymentOrder);
+        if (trigger.matches('[data-payment-status-toggle]')) {
+          if (trigger.disabled) return;
+          trigger.disabled = true;
+          let saved = false;
+          try {
+            const taskId = trigger.closest('.payment-status-editor')?.dataset.taskId;
+            const nextStatus = trigger.dataset.nextStatus;
+            const task = (app.tasks || []).find(item => String(item.id) === String(taskId));
+            const currentStatus = task ? statusOf(task) : null;
+            const markingAsPaid = currentStatus === 'PENDIENTE' && nextStatus === 'PAGADA';
+            const reopeningPaidAccount = currentStatus === 'PAGADA' && nextStatus === 'PENDIENTE';
+            if (markingAsPaid || reopeningPaidAccount) {
+              if (typeof app.showSystemConfirm !== 'function') {
+                app.showToast('No se pudo abrir la confirmación. Inténtalo nuevamente.', 'error');
+                return;
+              }
+              const confirmed = await app.showSystemConfirm(
+                markingAsPaid
+                  ? 'Está a punto de marcar esta cuenta como PAGADA. El saldo pendiente pasará automáticamente a $0. ¿Desea continuar?'
+                  : 'Esta cuenta se encuentra marcada como PAGADA. Está a punto de reactivar una deuda pendiente. ¿Está seguro de continuar?',
+                markingAsPaid
+                  ? { title: 'Confirmar pago', confirmText: 'Confirmar pago', cancelText: 'Cancelar', icon: 'success', variant: 'success' }
+                  : { title: 'Confirmar reapertura', confirmText: 'Volver a Pendiente', cancelText: 'Cancelar', icon: 'warning', variant: 'danger' }
+              );
+              if (!confirmed) return;
+            }
+            saved = await app.saveOrderPaymentStatus(taskId, nextStatus);
+            if (saved) {
+              app.paymentActiveTab = nextStatus === 'PAGADA' ? 'PAGADA' : 'PENDIENTE';
+              const dueFilter = panel?.querySelector('#payment-status-filter');
+              if (dueFilter) { dueFilter.value = 'TODAS'; dueFilter.disabled = app.paymentActiveTab === 'PAGADA'; }
+              app.renderDocumentControlRecords();
+            }
+          } finally {
+            if (!saved && trigger.isConnected) trigger.disabled = false;
+          }
+        }
+      } catch (error) {
+        console.error('[CONSOLIDADO] No se pudo completar la acción', error);
+        app.showToast?.('No se pudo completar la acción. Inténtalo nuevamente.', 'error');
+      }
+    }, true);
+  };
 
   PortonProApp.prototype.ensureDocumentControlPanel = function () {
     let panel = document.getElementById('archived-documents-panel');
@@ -79,6 +179,7 @@
       panel.className = 'hidden';
       tasks.insertAdjacentElement('afterend', panel);
     }
+    installPaymentClickDelegation();
     if (panel.dataset.ready === 'true') return panel;
     panel.dataset.ready = 'true';
     panel.innerHTML = `
@@ -86,7 +187,6 @@
         <header class="payment-console-header">
           <div class="payment-console-heading-icon"><i data-lucide="receipt-text"></i></div>
           <div class="payment-console-heading"><h3>Consolidado</h3><p>Órdenes realizadas y seguimiento de pago a 30 días</p></div>
-          <button type="button" class="payment-back-button" data-payment-back><i data-lucide="arrow-left"></i><span>Volver a órdenes archivadas</span></button>
         </header>
         <div class="payment-console-content">
           <div class="payment-summary" aria-label="Resumen de pagos">
@@ -98,9 +198,13 @@
             <article class="payment-overdue-stat"><span>Vencidas · +30 días</span><b id="payment-overdue-count">0</b></article>
           </div>
           <section id="payment-alerts" class="payment-alerts" aria-live="polite"></section>
+          <div class="payment-tabs" role="tablist" aria-label="Estado del pago">
+            <button type="button" class="payment-tab is-active" role="tab" aria-selected="true" aria-controls="payment-table-area" data-payment-tab="PENDIENTE"><span>Pendientes</span><b id="payment-tab-pending-count">0</b></button>
+            <button type="button" class="payment-tab" role="tab" aria-selected="false" aria-controls="payment-table-area" data-payment-tab="PAGADA"><span>Pagadas</span><b id="payment-tab-paid-count">0</b></button>
+          </div>
           <div class="payment-tools">
             <label class="payment-search"><i data-lucide="search"></i><input id="payment-search" type="search" placeholder="Buscar cliente, orden o factura FE…" autocomplete="off"></label>
-            <label class="payment-filter"><span>Estado</span><select id="payment-status-filter"><option value="TODAS">Todos</option><option value="PENDIENTE">Pendiente</option><option value="PAGADA">Pagada</option><option value="VENCIDA">Vencida · +30 días</option></select></label>
+            <label class="payment-filter"><span>Vencimiento</span><select id="payment-status-filter"><option value="TODAS">Todos</option><option value="VENCIDA">Vencida · +30 días</option></select></label>
             <label class="payment-filter"><span>Mes realizado</span><input id="payment-month-filter" type="month"></label>
           </div>
           <p id="payment-results-count" class="payment-results-count"></p>
@@ -108,11 +212,22 @@
         </div>
       </section>`;
     panel.addEventListener('click', async event => {
-      const editInvoice = event.target.closest('[data-payment-edit]');
-      if (editInvoice) {
-        this.openOrderInvoiceNumber(editInvoice.dataset.paymentEdit);
+      const paymentTab = event.target.closest('[data-payment-tab]');
+      if (paymentTab) {
+        const nextTab = paymentTab.dataset.paymentTab === 'PAGADA' ? 'PAGADA' : 'PENDIENTE';
+        if (this.paymentActiveTab !== nextTab) {
+          this.paymentActiveTab = nextTab;
+          const overdueFilter = panel.querySelector('#payment-status-filter');
+          if (overdueFilter) {
+            overdueFilter.disabled = nextTab === 'PAGADA';
+            if (nextTab === 'PAGADA') overdueFilter.value = 'TODAS';
+          }
+          this.renderDocumentControlRecords();
+        }
         return;
       }
+      const editInvoice = event.target.closest('[data-payment-edit]');
+      if (editInvoice) { this.openOrderInvoiceNumber(editInvoice.dataset.paymentEdit); return; }
       const editValue = event.target.closest('[data-payment-value-edit]');
       if (editValue) { this.openOrderPaymentValue(editValue.dataset.paymentValueEdit); return; }
       const editDeposit = event.target.closest('[data-payment-deposit-edit]');
@@ -121,6 +236,8 @@
       if (viewOrder) { this.openPaymentOrderPreview(viewOrder.dataset.paymentView); return; }
       const editOrder = event.target.closest('[data-payment-order-edit]');
       if (editOrder) { this.openEditTaskModal(editOrder.dataset.paymentOrderEdit); return; }
+      const maintenanceToggle = event.target.closest('[data-maintenance-reminder-toggle]');
+      if (maintenanceToggle) { this.toggleMaintenanceReminder?.(this, maintenanceToggle); return; }
       const toggleStatus = event.target.closest('[data-payment-status-toggle]');
       if (toggleStatus) {
         if (toggleStatus.disabled) return;
@@ -149,6 +266,13 @@
             if (!confirmed) return;
           }
           saved = await this.saveOrderPaymentStatus(taskId, nextStatus);
+          if (saved) {
+            // Follow the order to the tab that now owns its payment status.
+            this.paymentActiveTab = nextStatus === 'PAGADA' ? 'PAGADA' : 'PENDIENTE';
+            const dueFilter = panel.querySelector('#payment-status-filter');
+            if (dueFilter) { dueFilter.value = 'TODAS'; dueFilter.disabled = this.paymentActiveTab === 'PAGADA'; }
+            this.renderDocumentControlRecords();
+          }
         } catch (error) {
           console.warn('[CONSOLIDADO] No se pudo cambiar el estado de pago', error);
           this.showToast('No se pudo cambiar el estado de pago. Inténtalo nuevamente.', 'error');
@@ -162,11 +286,25 @@
         this.renderTasks();
         return;
       }
+      const overdueOrder = event.target.closest('[data-payment-order]');
+      if (overdueOrder) this.openOrderInvoiceNumber(overdueOrder.dataset.paymentOrder);
     });
     ['payment-search','payment-status-filter','payment-month-filter'].forEach(id => {
       const input = panel.querySelector('#' + id);
       input?.addEventListener(id === 'payment-search' ? 'input' : 'change', () => this.renderDocumentControlRecords());
-    });
+    }, true);
+    const viewportQuery = window.matchMedia?.('(max-width: 700px)');
+    if (viewportQuery) {
+      panel.dataset.paymentViewportMode = viewportQuery.matches ? 'mobile' : 'desktop';
+      const onViewportChange = event => {
+        const mode = event.matches ? 'mobile' : 'desktop';
+        if (panel.dataset.paymentViewportMode === mode) return;
+        panel.dataset.paymentViewportMode = mode;
+        this.renderDocumentControlRecords();
+      };
+      if (viewportQuery.addEventListener) viewportQuery.addEventListener('change', onViewportChange);
+      else viewportQuery.addListener(onViewportChange);
+    }
     return panel;
   };
 
@@ -174,9 +312,12 @@
     if (this.currentUser?.role !== 'admin') return this.showToast('Esta sección está disponible para el administrador.', 'error');
     this.showArchivedTasks = true;
     this.showDocumentControl = true;
-    this.ensureDocumentControlPanel();
+    this.paymentActiveTab = 'PENDIENTE';
+    const panel = this.ensureDocumentControlPanel();
+    const overdueFilter = panel?.querySelector('#payment-status-filter');
+    if (overdueFilter) { overdueFilter.value = 'TODAS'; overdueFilter.disabled = false; }
     this.renderTasks();
-    if (window.lucide) lucide.createIcons();
+    // renderTasks() already renders the consolidated rows and their icons.
   };
 
   PortonProApp.prototype.closeDocumentControl = function () {
@@ -187,63 +328,105 @@
   PortonProApp.prototype.renderDocumentControlRecords = function () {
     const panel = this.ensureDocumentControlPanel();
     if (!panel) return;
+    if (paymentTableInteraction.pointerDown) {
+      paymentTableInteraction.pendingRender = true;
+      paymentTableInteraction.instance = this;
+      return;
+    }
     // Conserva las órdenes archivadas existentes y agrega las facturas de Gestión FE
     // sin obligar a archivar la orden de trabajo.
-    const completed = (this.tasks || []).filter(task => task?.status === 'REALIZADA' && (Boolean(task.archivedAt) || task.invoiceInConsolidated === true));
     const now = Date.now();
-    const overdue = completed.filter(task => statusOf(task) === 'PENDIENTE' && completionTime(task) && now >= completionTime(task) + 30 * DAY);
-    const pending = completed.filter(task => statusOf(task) === 'PENDIENTE');
-    const paid = completed.filter(task => statusOf(task) === 'PAGADA');
+    const isMobile = window.matchMedia?.('(max-width: 700px)')?.matches === true;
+    const activeTab = this.paymentActiveTab === 'PAGADA' ? 'PAGADA' : 'PENDIENTE';
+    const paymentDateFormatter = new Intl.DateTimeFormat('es-CO', { day: '2-digit', month: '2-digit', year: 'numeric' });
+    const completed = (this.tasks || [])
+      .filter(task => task?.status === 'REALIZADA' && (Boolean(task.archivedAt) || task.invoiceInConsolidated === true))
+      .map(task => {
+        const status = statusOf(task);
+        const finishedAt = completionTime(task);
+        const deposit = depositOf(task);
+        return {
+          task, status, finishedAt, deposit,
+          balance: status === 'PAGADA' ? 0 : Math.max(0, (Number(task.workValue) || 0) - deposit),
+          overdue: status === 'PENDIENTE' && finishedAt > 0 && now >= finishedAt + 30 * DAY,
+          month: dateMonth(task),
+          date: finishedAt ? paymentDateFormatter.format(new Date(finishedAt)) : '—',
+          depositDate: deposit > 0 ? depositDateLabel(task) : '—',
+          searchText: `${task.id || ''} ${task.client || ''} ${task.invoiceNumber || ''} ${status === 'PAGADA' ? 'pagada pagadas' : 'pendiente pendientes'}`.toLocaleLowerCase('es')
+        };
+      });
+    const pending = completed.filter(record => record.status === 'PENDIENTE');
+    const paid = completed.filter(record => record.status === 'PAGADA');
+    const overdue = completed.filter(record => record.overdue);
+    const search = (panel.querySelector('#payment-search')?.value || '').trim().toLocaleLowerCase('es');
+    const dueFilter = panel.querySelector('#payment-status-filter')?.value || 'TODAS';
+    const month = panel.querySelector('#payment-month-filter')?.value || '';
+    const tableArea = panel.querySelector('#payment-table-area');
+    const overdueFilter = panel.querySelector('#payment-status-filter');
+    if (overdueFilter) overdueFilter.disabled = activeTab === 'PAGADA' && !search;
+    panel.querySelectorAll('[data-payment-tab]').forEach(button => {
+      const selected = button.dataset.paymentTab === activeTab;
+      button.classList.toggle('is-active', selected);
+      button.setAttribute('aria-selected', String(selected));
+    });
     const set = (id, value) => { const el = panel.querySelector('#' + id); if (el) el.textContent = String(value); };
+    set('payment-tab-pending-count', pending.length);
+    set('payment-tab-paid-count', paid.length);
+    // Keep only the active tab and the current viewport's layout in the DOM.
+    // Reuse that DOM when its visible data and filters have not changed.
+    const renderSignature = JSON.stringify({
+      search, dueFilter, month, activeTab, isMobile,
+      records: completed.map(({ task, status, finishedAt, deposit, balance, overdue: isOverdue, depositDate }) => [
+        task.id, task.client, task.status, task.archivedAt, task.invoiceInConsolidated,
+        status, finishedAt, task.completedAt, task.date, task.invoiceNumber, task.workValue,
+        deposit, balance, depositDate, isOverdue,
+        task.maintenanceReminder?.enabled, task.maintenanceReminder?.dueAt
+      ]),
+      notes: Object.entries(this.paymentInternalNotesByTask || {}).map(([id, note]) => [id, note?.status, note?.title, note?.body])
+    });
+    if (tableArea?.dataset.consolidatedRenderSignature === renderSignature) return;
     set('payment-total', completed.length);
     set('payment-pending', pending.length);
     set('payment-paid', paid.length);
-    set('payment-value-total', currencyLabel(completed.reduce((sum, task) => sum + (Number(task.workValue) || 0), 0)));
-    set('payment-deposit-total', currencyLabel(completed.reduce((sum, task) => sum + depositOf(task), 0)));
+    set('payment-value-total', currencyLabel(completed.reduce((sum, record) => sum + (Number(record.task.workValue) || 0), 0)));
+    set('payment-deposit-total', currencyLabel(completed.reduce((sum, record) => sum + record.deposit, 0)));
     set('payment-overdue-count', overdue.length);
     const alerts = panel.querySelector('#payment-alerts');
     alerts.innerHTML = overdue.length
-      ? `<div class="payment-alert-heading"><span class="payment-alert-icon"><i data-lucide="bell-ring"></i></span><div><b>Pagos · ${overdue.length} pago${overdue.length === 1 ? '' : 's'} vencido${overdue.length === 1 ? '' : 's'}</b><p>Órdenes realizadas hace 30 días o más pendientes de pago.</p></div></div><div class="payment-alert-list">${overdue.map(task => `<button type="button" data-payment-order="${safe(task.id)}"><b>${safe(task.client || 'Cliente')}</b><span>${safe(task.id)} · ${dateLabel(task)}</span></button>`).join('')}</div>`
+      ? `<div class="payment-alert-heading"><span class="payment-alert-icon"><i data-lucide="bell-ring"></i></span><div><b>Pagos · ${overdue.length} pago${overdue.length === 1 ? '' : 's'} vencido${overdue.length === 1 ? '' : 's'}</b><p>Órdenes realizadas hace 30 días o más pendientes de pago.</p></div></div><div class="payment-alert-list">${overdue.map(({ task, date }) => `<button type="button" data-payment-order="${safe(task.id)}" data-sp-action="payment-overdue-invoice" data-sp-order-id="${safe(task.id)}"><b>${safe(task.client || 'Cliente')}</b><span>${safe(task.id)} · ${safe(date)}</span></button>`).join('')}</div>`
       : `<div class="payment-alert-heading is-clear"><span class="payment-alert-icon"><i data-lucide="badge-check"></i></span><div><b>Pagos al día</b><p>No hay órdenes vencidas pendientes de pago.</p></div></div>`;
-    panel.querySelectorAll('[data-payment-order]').forEach(button => button.addEventListener('click', () => this.openOrderInvoiceNumber(button.dataset.paymentOrder)));
-
-    const search = (panel.querySelector('#payment-search')?.value || '').trim().toLocaleLowerCase('es');
-    const state = panel.querySelector('#payment-status-filter')?.value || 'TODAS';
-    const month = panel.querySelector('#payment-month-filter')?.value || '';
-    const filtered = completed.filter(task => {
-      const text = `${task.id || ''} ${task.client || ''} ${task.invoiceNumber || ''}`.toLocaleLowerCase('es');
-      const status = statusOf(task);
-      const isOverdue = status === 'PENDIENTE' && completionTime(task) && now >= completionTime(task) + 30 * DAY;
-      return (!search || text.includes(search)) && (!month || dateMonth(task) === month) && (state === 'TODAS' || (state === 'VENCIDA' ? isOverdue : status === state));
-    }).sort((a,b) => completionTime(b) - completionTime(a));
-    set('payment-results-count', `${filtered.length} de ${completed.length} órdenes realizadas`);
-    const tableArea = panel.querySelector('#payment-table-area');
+    const tabRecords = search ? completed : completed.filter(record => record.status === activeTab);
+    const filtered = tabRecords.filter(({ searchText, overdue: isOverdue, month: recordMonth }) => {
+      return (!search || searchText.includes(search)) && (!month || recordMonth === month) && (dueFilter !== 'VENCIDA' || isOverdue);
+    }).sort((a, b) => b.finishedAt - a.finishedAt);
+    set('payment-results-count', search
+      ? `${filtered.length} de ${tabRecords.length} registros · Pendientes y pagadas`
+      : `${filtered.length} de ${tabRecords.length} ${activeTab === 'PAGADA' ? 'pagadas' : 'pendientes'}`);
     if (!filtered.length) {
-      tableArea.innerHTML = `<div class="payment-empty-state"><i data-lucide="file-check-2"></i><b>${completed.length ? 'No hay órdenes con esos filtros' : 'Todavía no hay órdenes realizadas'}</b><span>${completed.length ? 'Prueba cambiando la búsqueda o los filtros.' : 'Cuando se complete una orden aparecerá en este consolidado.'}</span></div>`;
-      if (window.lucide) lucide.createIcons();
+      tableArea.innerHTML = `<div class="payment-empty-state"><i data-lucide="file-check-2"></i><b>${tabRecords.length ? 'No hay órdenes con esos filtros' : activeTab === 'PAGADA' ? 'No hay órdenes pagadas' : 'No hay pagos pendientes'}</b><span>${tabRecords.length ? 'Prueba cambiando la búsqueda o los filtros.' : activeTab === 'PAGADA' ? 'Las órdenes aparecerán aquí cuando su pago sea marcado como pagado.' : 'Las órdenes pendientes aparecerán aquí para su seguimiento.'}</span></div>`;
+      tableArea.dataset.consolidatedRenderSignature = renderSignature;
+      if (window.lucide) lucide.createIcons({ root: tableArea });
       return;
     }
-    const statusEditor = task => {
-      const current = statusOf(task);
-      const overdueNow = current === 'PENDIENTE' && completionTime(task) && now >= completionTime(task) + 30 * DAY;
-      return `<div class="payment-status-editor" data-task-id="${safe(task.id)}"><button type="button" class="payment-status-select payment-status-toggle ${current === 'PAGADA' ? 'is-pagada' : 'is-pendiente'}" data-payment-status-toggle data-next-status="${current === 'PAGADA' ? 'PENDIENTE' : 'PAGADA'}" aria-label="Cambiar estado de pago a ${current === 'PAGADA' ? 'pendiente' : 'pagada'}">${current === 'PAGADA' ? 'Pagada' : 'Pendiente'}</button>${overdueNow ? '<small>+30 días</small>' : ''}</div>`;
+    const statusEditor = record => {
+      const { task, status: current, overdue: overdueNow } = record;
+      return `<div class="payment-status-editor" data-task-id="${safe(task.id)}"><button type="button" class="payment-status-select payment-status-toggle ${current === 'PAGADA' ? 'is-pagada' : 'is-pendiente'}" data-payment-status-toggle data-sp-action="payment-status" data-sp-order-id="${safe(task.id)}" data-next-status="${current === 'PAGADA' ? 'PENDIENTE' : 'PAGADA'}" aria-label="Cambiar estado de pago a ${current === 'PAGADA' ? 'pendiente' : 'pagada'}">${current === 'PAGADA' ? 'Pagada' : 'Pendiente'}</button>${overdueNow ? '<small>+30 días</small>' : ''}</div>`;
     };
-    const rows = filtered.map(task => {
-      const status = statusOf(task);
-      const isOverdue = status === 'PENDIENTE' && completionTime(task) && now >= completionTime(task) + 30 * DAY;
-      const badge = isOverdue ? '<span class="payment-state is-overdue">Vencida</span>' : `<span class="payment-state is-${status.toLowerCase()}">${status === 'PAGADA' ? 'Pagada' : 'Pendiente'}</span>`;
+    const rows = isMobile ? '' : filtered.map(record => {
+      const { task, status, deposit, balance, date, depositDate } = record;
       const invoice = String(task.invoiceNumber || '').replace(/^FE-/i, '');
-      const deposit = depositOf(task), balance = balanceOf(task);
-      return `<tr><td>${safe(dateLabel(task))}</td><td><b>${safe(task.client || '—')}</b><small>${safe(task.id || '')}</small></td><td>${safe(deposit > 0 ? depositDateLabel(task) : '—')}</td><td><div class="payment-value-editor"><span class="payment-value-cell">${safe(currencyLabel(deposit))}</span><button type="button" class="payment-edit-button" data-payment-deposit-edit="${safe(task.id)}" title="Editar abono" aria-label="Editar abono de ${safe(task.id)}"><i data-lucide="pencil"></i></button></div></td><td><div class="payment-invoice-display"><span>${invoice ? 'FE-' + safe(invoice) : 'Sin FE registrada'}</span><button type="button" class="payment-edit-button" data-payment-edit="${safe(task.id)}" title="Editar factura" aria-label="Editar factura"><i data-lucide="pencil"></i></button></div></td><td><div class="payment-value-editor"><span class="payment-value-cell">${safe(currencyLabel(task.workValue))}</span><button type="button" class="payment-edit-button" data-payment-value-edit="${safe(task.id)}" title="Editar valor" aria-label="Editar valor de ${safe(task.id)}"><i data-lucide="pencil"></i></button></div></td><td><span class="payment-balance-value${status === 'PAGADA' ? ' is-paid' : ''}">${safe(currencyLabel(balance))}</span></td><td>${statusEditor(task)}</td><td><div class="payment-order-actions"><button type="button" class="payment-view-order-button" data-payment-view="${safe(task.id)}" title="Ver orden completa" aria-label="Ver orden completa ${safe(task.id)}"><i data-lucide="eye"></i></button><button type="button" class="payment-edit-order-button" data-payment-order-edit="${safe(task.id)}" title="Editar orden" aria-label="Editar orden ${safe(task.id)}"><i data-lucide="pencil"></i><span>Editar</span></button></div></td></tr>`;
+      return `<tr><td>${safe(date)}</td><td><b>${safe(task.client || '—')}</b><small>${safe(task.id || '')}</small></td><td>${safe(depositDate)}</td><td><div class="payment-value-editor"><span class="payment-value-cell">${safe(currencyLabel(deposit))}</span><button type="button" class="payment-edit-button" data-payment-deposit-edit="${safe(task.id)}" data-sp-action="payment-deposit" data-sp-order-id="${safe(task.id)}" title="Editar abono" aria-label="Editar abono de ${safe(task.id)}"><i data-lucide="pencil"></i></button></div></td><td><div class="payment-invoice-display"><span>${invoice ? 'FE-' + safe(invoice) : 'Sin FE registrada'}</span><button type="button" class="payment-edit-button" data-payment-edit="${safe(task.id)}" data-sp-action="payment-invoice" data-sp-order-id="${safe(task.id)}" title="Editar factura" aria-label="Editar factura"><i data-lucide="pencil"></i></button></div></td><td><div class="payment-value-editor"><span class="payment-value-cell">${safe(currencyLabel(task.workValue))}</span><button type="button" class="payment-edit-button" data-payment-value-edit="${safe(task.id)}" data-sp-action="payment-value" data-sp-order-id="${safe(task.id)}" title="Editar valor" aria-label="Editar valor de ${safe(task.id)}"><i data-lucide="pencil"></i></button></div></td><td><span class="payment-balance-value${status === 'PAGADA' ? ' is-paid' : ''}">${safe(currencyLabel(balance))}</span></td><td>${statusEditor(record)}</td><td><div class="payment-order-actions"><button type="button" class="payment-view-order-button" data-payment-view="${safe(task.id)}" data-sp-action="payment-view" data-sp-order-id="${safe(task.id)}" title="Ver orden completa" aria-label="Ver orden completa ${safe(task.id)}"><i data-lucide="eye"></i></button><button type="button" class="payment-edit-order-button" data-payment-order-edit="${safe(task.id)}" data-sp-action="payment-edit-order" data-sp-order-id="${safe(task.id)}" title="Editar orden" aria-label="Editar orden ${safe(task.id)}"><i data-lucide="pencil"></i><span>Editar</span></button></div></td></tr>`;
     }).join('');
-    const cards = filtered.map(task => {
-      const status = statusOf(task), isOverdue = status === 'PENDIENTE' && completionTime(task) && now >= completionTime(task) + 30 * DAY;
+    const cards = isMobile ? filtered.map(record => {
+      const { task, status, deposit, balance, date, depositDate } = record;
       const invoice = String(task.invoiceNumber || '').replace(/^FE-/i, '');
-      const deposit = depositOf(task), balance = balanceOf(task);
-      return `<article class="payment-mobile-card"><div class="payment-mobile-top"><span>${safe(dateLabel(task))} · ${safe(task.id)}</span></div><b>${safe(task.client || '—')}</b><div class="payment-mobile-financials"><span>📅 Fecha abono<b>${safe(deposit > 0 ? depositDateLabel(task) : '—')}</b></span><span>💰 Abono<div class="payment-mobile-deposit-value"><b>${safe(currencyLabel(deposit))}</b><button type="button" class="payment-edit-button" data-payment-deposit-edit="${safe(task.id)}" title="Editar abono" aria-label="Editar abono de ${safe(task.id)}"><i data-lucide="pencil"></i></button></div></span><span>Saldo pendiente<b class="payment-balance-value${status === 'PAGADA' ? ' is-paid' : ''}">${safe(currencyLabel(balance))}</b></span></div><div class="payment-mobile-document-row"><div class="payment-invoice-display"><span>${invoice ? 'FE-' + safe(invoice) : 'Sin FE registrada'}</span><button type="button" class="payment-edit-button" data-payment-edit="${safe(task.id)}" title="Editar factura y valor" aria-label="Editar factura y valor"><i data-lucide="pencil"></i></button></div><div class="payment-value-editor"><span class="payment-value-cell">${safe(currencyLabel(task.workValue))}</span><button type="button" class="payment-edit-button" data-payment-value-edit="${safe(task.id)}" title="Editar valor" aria-label="Editar valor de ${safe(task.id)}"><i data-lucide="pencil"></i></button></div></div>${statusEditor(task)}<div class="payment-order-actions payment-order-actions-mobile"><button type="button" class="payment-view-order-button payment-view-order-mobile" data-payment-view="${safe(task.id)}" title="Ver orden completa" aria-label="Ver orden completa ${safe(task.id)}"><i data-lucide="eye"></i><span>Ver orden completa</span></button><button type="button" class="payment-edit-order-button payment-edit-order-mobile" data-payment-order-edit="${safe(task.id)}" title="Editar orden" aria-label="Editar orden ${safe(task.id)}"><i data-lucide="pencil"></i><span>Editar orden</span></button></div></article>`;
-    }).join('');
-    tableArea.innerHTML = `<div class="payment-table-wrap"><table class="payment-table"><thead><tr><th>Fecha</th><th>Cliente / orden</th><th>Fecha abono</th><th>Abono</th><th>Factura</th><th>Valor</th><th>Saldo pendiente</th><th>Pago / estado</th><th>Acciones</th></tr></thead><tbody>${rows}</tbody></table></div><div class="payment-mobile-list">${cards}</div>`;
-    if (window.lucide) lucide.createIcons();
+      return `<article class="payment-mobile-card"><div class="payment-mobile-top"><span>${safe(date)} · ${safe(task.id)}</span></div><b>${safe(task.client || '—')}</b><div class="payment-mobile-financials"><span>📅 Fecha abono<b>${safe(depositDate)}</b></span><span>💰 Abono<div class="payment-mobile-deposit-value"><b>${safe(currencyLabel(deposit))}</b><button type="button" class="payment-edit-button" data-payment-deposit-edit="${safe(task.id)}" data-sp-action="payment-deposit" data-sp-order-id="${safe(task.id)}" title="Editar abono" aria-label="Editar abono de ${safe(task.id)}"><i data-lucide="pencil"></i></button></div></span><span>Saldo pendiente<b class="payment-balance-value${status === 'PAGADA' ? ' is-paid' : ''}">${safe(currencyLabel(balance))}</b></span></div><div class="payment-mobile-document-row"><div class="payment-invoice-display"><span>${invoice ? 'FE-' + safe(invoice) : 'Sin FE registrada'}</span><button type="button" class="payment-edit-button" data-payment-edit="${safe(task.id)}" data-sp-action="payment-invoice" data-sp-order-id="${safe(task.id)}" title="Editar factura y valor" aria-label="Editar factura y valor"><i data-lucide="pencil"></i></button></div><div class="payment-value-editor"><span class="payment-value-cell">${safe(currencyLabel(task.workValue))}</span><button type="button" class="payment-edit-button" data-payment-value-edit="${safe(task.id)}" data-sp-action="payment-value" data-sp-order-id="${safe(task.id)}" title="Editar valor" aria-label="Editar valor de ${safe(task.id)}"><i data-lucide="pencil"></i></button></div></div>${statusEditor(record)}<div class="payment-order-actions payment-order-actions-mobile"><button type="button" class="payment-view-order-button payment-view-order-mobile" data-payment-view="${safe(task.id)}" data-sp-action="payment-view" data-sp-order-id="${safe(task.id)}" title="Ver orden completa" aria-label="Ver orden completa ${safe(task.id)}"><i data-lucide="eye"></i><span>Ver orden completa</span></button><button type="button" class="payment-edit-order-button payment-edit-order-mobile" data-payment-order-edit="${safe(task.id)}" data-sp-action="payment-order-edit" data-sp-order-id="${safe(task.id)}" title="Editar orden" aria-label="Editar orden ${safe(task.id)}"><i data-lucide="pencil"></i><span>Editar orden</span></button></div></article>`;
+    }).join('') : '';
+    tableArea.innerHTML = isMobile
+      ? `<div class="payment-mobile-list">${cards}</div>`
+      : `<div class="payment-table-wrap"><table class="payment-table"><thead><tr><th>Fecha</th><th>Cliente / orden</th><th>Fecha abono</th><th>Abono</th><th>Factura</th><th>Valor</th><th>Saldo pendiente</th><th>Pago<br>Estado</th><th>Acciones</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+    tableArea.dataset.consolidatedRenderSignature = renderSignature;
+    if (window.lucide) lucide.createIcons({ root: tableArea });
   };
 
   PortonProApp.prototype.openPaymentOrderPreview = function (id) {
@@ -257,6 +440,12 @@
       dialog.addEventListener('click', event => { if (event.target === dialog || event.target.closest('[data-order-preview-close]')) dialog.classList.add('hidden'); });
       document.addEventListener('keydown', event => { if (event.key === 'Escape' && !dialog.classList.contains('hidden')) dialog.classList.add('hidden'); });
     }
+    dialog.dataset.taskId = String(task.id);
+    dialog.style.setProperty('backdrop-filter', 'none', 'important');
+    dialog.innerHTML = '<article class="payment-order-preview-card" role="dialog" aria-modal="true"><header class="payment-order-preview-header"><div class="payment-order-preview-brand"><div><span>ORDEN DE SERVICIO</span><h2>' + safe(task.id) + '</h2></div></div><button type="button" data-order-preview-close aria-label="Cerrar">×</button></header><div class="payment-order-preview-body" aria-live="polite"><p>Abriendo detalles…</p></div></article>';
+    dialog.classList.remove('hidden');
+    requestAnimationFrame(() => {
+    if (!dialog.isConnected || dialog.classList.contains('hidden') || dialog.dataset.taskId !== String(task.id)) return;
     const line = (label, value) => '<div class="payment-order-preview-field"><span>' + safe(label) + '</span><b>' + safe(value || '—') + '</b></div>';
     const statusNames = {PENDIENTE:'⏳ Pendiente',EN_PROCESO:'En proceso',REALIZADA:'Realizada',NO_REALIZADA:'⏳ Pendiente'};
     const payStatus = statusOf(task), invoice = String(task.invoiceNumber || '').replace(/^FE-/i, '');
@@ -281,7 +470,8 @@
       (Array.isArray(task.fieldFindings) && task.fieldFindings.length ? '<section class="payment-order-preview-section"><h3>Novedades encontradas</h3><ul>' + task.fieldFindings.map(item => '<li>' + safe(item.text || item) + '</li>').join('') + '</ul></section>' : '') +
       '<section class="payment-order-preview-evidence"><div><h3>Evidencias</h3><span>' + evidence.length + ' archivo(s)</span></div>' + (evidence.length ? '<ul>' + evidence.map((item,index) => { const name=safe(typeof item === 'string' ? 'Archivo ' + (index+1) : item?.name || item?.fileName || 'Archivo ' + (index+1)); const src=typeof item === 'string' ? item : item?.url || item?.src || item?.downloadURL || item?.dataUrl || item?.fileUrl || ''; const valid=/^(https?:\/\/|data:(image|video)\/)/i.test(String(src)); return '<li>' + (valid ? '<a href="' + safe(src) + '" target="_blank" rel="noopener noreferrer">' + name + ' ↗</a>' : name) + '</li>'; }).join('') + '</ul>' : '<p>No se adjuntaron evidencias.</p>') + '</section></div>' +
       '<footer class="payment-order-preview-footer"><span>ServiPortones Eléctricos Martínez · Control de servicio</span><button type="button" data-order-preview-close>Cerrar</button></footer></article>';
-    dialog.classList.remove('hidden'); if (window.lucide) lucide.createIcons();
+    dialog.querySelector('.payment-order-preview-card')?.style.setProperty('animation', 'none', 'important');
+    });
   };
 
   PortonProApp.prototype.ensureInvoiceEditor = function () {

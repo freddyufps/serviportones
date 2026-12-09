@@ -7,7 +7,18 @@
           document.documentElement.dataset.seasonalTheme = theme;
         }
       } catch (error) {}
-      // Show the branded restore screen only when a saved session needs validation.
+      // Mantener la pantalla de carga hasta decidir si se restaura la sesión
+      // o se muestra el acceso.
+      const root = document.documentElement;
+      root.classList.add('auth-session-pending');
+      window.setTimeout(() => {
+        if (!root.classList.contains('auth-session-pending')) return;
+        root.classList.remove('auth-session-pending');
+        document.getElementById('view-login')?.classList.remove('hidden');
+        document.getElementById('view-dashboard')?.classList.add('hidden');
+      }, 18000);
+
+      // La restauración de sesión conserva la misma pantalla de carga.
       const sessionKey = 'portonpro_session_v4';
       const activeSessionKey = 'portonpro_active_auth_session_v1';
       let savedSession = null;
@@ -21,18 +32,7 @@
           if (activeId && activeId !== String(user?.authSessionId || '')) savedSession = null;
         } catch (error) { savedSession = null; }
       }
-      if (savedSession) {
-        const root = document.documentElement;
-        root.classList.add('auth-session-pending');
-        // The app's own validation timeout is shorter; this is a final fallback
-        // in case the main application script fails before it can show login.
-        window.setTimeout(() => {
-          if (!root.classList.contains('auth-session-pending')) return;
-          root.classList.remove('auth-session-pending');
-          document.getElementById('view-login')?.classList.remove('hidden');
-          document.getElementById('view-dashboard')?.classList.add('hidden');
-        }, 18000);
-      } else {
+      if (!savedSession) {
         // Clear pre-tab-scoped state so an old administrator identity cannot
         // be restored into a worker tab after the session upgrade.
         try { localStorage.removeItem(sessionKey); } catch (error) {}

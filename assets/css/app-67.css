@@ -1,6 +1,7 @@
 .spem-dialog-backdrop{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(12,24,38,.58);opacity:0;transition:opacity .16s ease;backdrop-filter:blur(2px)}
 .spem-dialog-backdrop.is-visible{opacity:1}
 .spem-dialog-backdrop.is-closing{opacity:0}
+.spem-dialog-backdrop.is-closing{pointer-events:none!important}
 .spem-dialog{box-sizing:border-box;width:min(100%,440px);display:grid;grid-template-columns:48px minmax(0,1fr);gap:16px;padding:24px;background:#fff;border:1px solid #dbe4ee;border-radius:18px;box-shadow:0 24px 70px rgba(8,24,42,.28);transform:translateY(8px) scale(.985);transition:transform .18s ease;font-family:inherit;color:#18304b}
 .spem-dialog-backdrop.is-visible .spem-dialog{transform:translateY(0) scale(1)}
 .spem-dialog-icon{width:46px;height:46px;display:grid;place-items:center;border-radius:14px;background:#fff4df;color:#bd7a0b}

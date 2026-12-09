@@ -319,3 +319,17 @@ button[aria-label="Abrir ruta en Google Maps"] img,
 .payment-balance-value.is-paid{display:inline-flex;align-items:center;justify-content:center;padding:4px 8px;border:1px solid #acd69c;border-radius:8px;background:#e7f6e8;color:#367a31;font-weight:850;white-space:nowrap}
 body.theme-dark .payment-balance-value.is-paid,body.theme-halloween .payment-balance-value.is-paid{background:#23482c;border-color:#496e46;color:#a8df95}
 @media(max-width:700px){.payment-mobile-financials>span>b.payment-balance-value.is-paid{width:max-content;max-width:100%;padding:4px 8px}}
+
+/* Tabs de pago: filtran el mismo conjunto de órdenes, sin duplicar registros. */
+.payment-tabs{display:flex;align-items:stretch;gap:8px;margin:0 0 12px;padding:0 0 10px;border-bottom:1px solid #e0e8f0}
+.payment-tab{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:40px;padding:0 16px;border:1px solid #dce5ed;border-radius:11px;background:#fff;color:#52677d;font:inherit;font-size:11px;font-weight:850;cursor:pointer;transition:background-color .15s ease,border-color .15s ease,color .15s ease}
+.payment-tab:hover{border-color:#a9c988;color:#4d7e28;background:#f8fbf4}
+.payment-tab.is-active{border-color:#77ae3b;background:#eff7e7;color:#42731d;box-shadow:0 0 0 2px #77ae3b18}
+.payment-tab>b{display:grid;place-items:center;min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:#edf2f6;color:#52677d;font-size:10px;font-weight:900}
+.payment-tab.is-active>b{background:#dceecb;color:#42731d}
+.payment-console .payment-status-select.is-pendiente,.payment-console .payment-state.is-pendiente,.payment-console .payment-state.is-overdue{animation:none!important}
+body.theme-dark .payment-tabs,body.theme-halloween .payment-tabs{border-color:#34465d}
+body.theme-dark .payment-tab,body.theme-halloween .payment-tab{border-color:#40536b;background:#172235;color:#c5d0de}
+body.theme-dark .payment-tab.is-active,body.theme-halloween .payment-tab.is-active{border-color:#78ad3b;background:#263b2a;color:#b6df8f}
+body.theme-dark .payment-tab>b,body.theme-halloween .payment-tab>b{background:#26364c;color:#c5d0de}
+@media(max-width:520px){.payment-tabs{gap:6px}.payment-tab{flex:1;min-height:38px;padding-inline:10px}}

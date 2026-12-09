@@ -1,0 +1,42 @@
+/* Tablero de Órdenes: estados apilados y tarjetas distribuidas en cuadrícula. */
+#tasks-container > .ng-kanban {
+  grid-template-columns: minmax(0, 1fr) !important;
+  min-width: 0 !important;
+  width: 100% !important;
+}
+
+#tasks-container > .ng-kanban > .ng-lane {
+  width: 100% !important;
+  min-width: 0 !important;
+}
+
+#tasks-container > .ng-kanban > .ng-lane > .ng-lane-cards {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  align-items: start !important;
+  gap: 8px !important;
+}
+
+@media (max-width: 1050px) {
+  #tasks-container > .ng-kanban > .ng-lane > .ng-lane-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
+
+@media (max-width: 600px) {
+  #tasks-container > .ng-kanban > .ng-lane > .ng-lane-cards {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+}
+
+/* Al filtrar por estado, conserva visible únicamente su sección. */
+body:has(#filter-status option[value="PENDIENTE"]:checked) #tasks-container > .ng-kanban > .ng-lane:not([data-lane="pending"]),
+body:has(#filter-status option[value="EN_PROCESO"]:checked) #tasks-container > .ng-kanban > .ng-lane:not([data-lane="progress"]),
+body:has(#filter-status option[value="REALIZADA"]:checked) #tasks-container > .ng-kanban > .ng-lane:not([data-lane="done"]) {
+  display: none !important;
+}
+
+/* Al filtrar por técnico, oculta los estados donde ese técnico no tiene órdenes. */
+body:has(#filter-tech option:checked:not([value="ALL"])) #tasks-container > .ng-kanban > .ng-lane:not(:has(.ng-lane-cards > .order-card)) {
+  display: none !important;
+}

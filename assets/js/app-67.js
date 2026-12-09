@@ -44,14 +44,21 @@
       if (closed) return;
       closed = true;
       document.removeEventListener('keydown', onKeyDown, true);
+      // The fade-out backdrop must stop intercepting clicks immediately.
+      // Keep its visual transition, but let the next underlying action through.
+      overlay.inert = true;
+      overlay.style.pointerEvents = 'none';
       overlay.classList.add('is-closing');
       window.setTimeout(() => {
+        const focusRemainsInDialog = overlay.contains(document.activeElement);
         overlay.remove();
-        if (previousFocus && typeof previousFocus.focus === 'function') previousFocus.focus({preventScroll:true});
+        if (focusRemainsInDialog && previousFocus?.isConnected && typeof previousFocus.focus === 'function') {
+          previousFocus.focus({preventScroll:true});
+        }
         item.resolve(value);
         showing = false;
         presentNext();
-      }, 130);
+      }, overlay.classList.contains('spem-motion-managed') ? 195 : 130);
     };
     const accept = () => finish(isPrompt ? input.value : isAlert ? undefined : true);
     const cancel = () => finish(isPrompt ? null : false);

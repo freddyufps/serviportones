@@ -1,0 +1,422 @@
+/* Ajustes visuales de Consolidado y Órdenes. No cambiar captura de eventos. */
+
+/* El lápiz conserva su color, pero deja de parecer seleccionado permanentemente. */
+.payment-edit-order-button,
+.payment-edit-order-mobile {
+  border-color: #d8e4ef !important;
+  background: #fff !important;
+  color: #52677b !important;
+  box-shadow: none !important;
+}
+.payment-edit-order-button:hover,
+.payment-edit-order-mobile:hover,
+.payment-edit-button:hover,
+.payment-internal-note-action:hover,
+.payment-view-order-button.is-selected,
+.payment-edit-order-button.is-selected,
+.payment-edit-order-mobile.is-selected,
+.payment-edit-button.is-selected,
+.payment-internal-note-action.is-selected,
+.payment-internal-note-action.is-open,
+.payment-table .payment-internal-note-action.is-none:hover,
+.payment-table .payment-internal-note-action.is-pending:hover,
+.payment-table .payment-internal-note-action.is-completed:hover,
+.payment-table .payment-internal-note-action.is-none.is-selected,
+.payment-table .payment-internal-note-action.is-pending.is-selected,
+.payment-table .payment-internal-note-action.is-completed.is-selected,
+.payment-table .payment-internal-note-action.is-none.is-open,
+.payment-table .payment-internal-note-action.is-pending.is-open,
+.payment-table .payment-internal-note-action.is-completed.is-open,
+.payment-order-actions-mobile .payment-internal-note-action:hover {
+  border-color: #8bb64e !important;
+  background: #f2f8eb !important;
+  color: #4e7f23 !important;
+}
+.payment-edit-order-button:active,
+.payment-edit-order-mobile:active {
+  background: #f1f5f9 !important;
+}
+
+/* Al cerrar una ventana, evita que el cursor que queda encima simule selección. */
+.payment-view-order-button.is-dismissed:hover,
+.payment-edit-order-button.is-dismissed:hover,
+.payment-edit-order-mobile.is-dismissed:hover,
+.payment-edit-button.is-dismissed:hover {
+  border-color: #d8e4ef !important;
+  background: #fff !important;
+  color: #52677b !important;
+}
+.payment-table .payment-internal-note-action.is-none.is-dismissed:hover,
+#archived-documents-panel .payment-internal-note-action.is-none.is-dismissed:hover {
+  border-color: #dbe2e9 !important;
+  background: #fff !important;
+  color: #526b84 !important;
+}
+.payment-table .payment-internal-note-action.is-pending.is-dismissed:hover,
+#archived-documents-panel .payment-internal-note-action.is-pending.is-dismissed:hover {
+  border-color: #f2d58b !important;
+  background: #fff6d8 !important;
+  color: #a97405 !important;
+}
+.payment-table .payment-internal-note-action.is-completed.is-dismissed:hover,
+#archived-documents-panel .payment-internal-note-action.is-completed.is-dismissed:hover {
+  border-color: #b8ddb0 !important;
+  background: #eaf6e7 !important;
+  color: #4d8938 !important;
+}
+
+/* Acciones compactas: el nombre se muestra solo en el tooltip title al pasar el cursor. */
+.payment-table .payment-order-actions,
+#archived-documents-panel .payment-order-actions {
+  gap: 4px !important;
+  width: max-content !important;
+}
+.payment-table .payment-view-order-button:not(.payment-view-order-mobile),
+#archived-documents-panel .payment-view-order-button:not(.payment-view-order-mobile),
+.payment-table .payment-edit-order-button,
+#archived-documents-panel .payment-edit-order-button,
+.payment-table .payment-internal-note-action,
+#archived-documents-panel .payment-internal-note-action {
+  width: 34px !important;
+  min-width: 34px !important;
+  height: 34px !important;
+  min-height: 34px !important;
+  padding: 0 !important;
+  gap: 0 !important;
+}
+.payment-table .payment-edit-order-button span,
+#archived-documents-panel .payment-edit-order-button span,
+.payment-table .payment-internal-note-action span,
+#archived-documents-panel .payment-internal-note-action span {
+  display: none !important;
+}
+
+/* Mantiene la capa modal y su captura de clics; solo quita el oscurecimiento. */
+.payment-order-preview,
+.payment-internal-note-dialog,
+.payment-invoice-dialog,
+#modal-view-order,
+#modal-task-form,
+#modal-report,
+#technical-report-form-modal,
+.technical-report-modal:not(.technical-signature-modal) {
+  background: transparent !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+.payment-action-tooltip {
+  position: fixed !important;
+  z-index: 2147483002 !important;
+  max-width: min(280px, calc(100vw - 16px));
+  padding: 6px 9px;
+  border: 1px solid #111827;
+  border-radius: 8px;
+  background: #111827;
+  color: #fff;
+  box-shadow: 0 5px 16px rgba(15, 35, 55, .2);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.25;
+  width: max-content;
+  white-space: normal;
+  text-align: center;
+  pointer-events: none;
+}
+.payment-action-tooltip[hidden] { display: none !important; }
+
+/* El ojo nunca conserva el verde de selección o foco al terminar la acción. */
+.payment-table .payment-view-order-button.is-selected:not(:hover),
+#archived-documents-panel .payment-view-order-button.is-selected:not(:hover),
+.payment-table .payment-view-order-button.is-dismissed:not(:hover),
+#archived-documents-panel .payment-view-order-button.is-dismissed:not(:hover),
+.payment-table .payment-view-order-button:focus:not(:hover),
+#archived-documents-panel .payment-view-order-button:focus:not(:hover),
+.payment-table .payment-view-order-button:active:not(:hover),
+#archived-documents-panel .payment-view-order-button:active:not(:hover),
+.payment-table .payment-view-order-button[aria-selected="true"]:not(:hover),
+#archived-documents-panel .payment-view-order-button[aria-selected="true"]:not(:hover),
+.payment-table .payment-view-order-mobile.is-selected:not(:hover),
+.payment-table .payment-view-order-mobile:focus:not(:hover),
+.payment-table .payment-view-order-mobile:active:not(:hover) {
+  border-color: #dce5ee !important;
+  background: #fff !important;
+  color: #566e86 !important;
+  box-shadow: none !important;
+}
+body.theme-dark .payment-table .payment-view-order-button.is-selected:not(:hover),
+body.theme-dark #archived-documents-panel .payment-view-order-button.is-selected:not(:hover),
+body.theme-halloween .payment-table .payment-view-order-button.is-selected:not(:hover),
+body.theme-halloween #archived-documents-panel .payment-view-order-button.is-selected:not(:hover),
+body.theme-dark .payment-table .payment-view-order-button:focus:not(:hover),
+body.theme-halloween .payment-table .payment-view-order-button:focus:not(:hover) {
+  border-color: #40536b !important;
+  background: #202e42 !important;
+  color: #c5d3e3 !important;
+}
+
+/* Mismo estado neutro fuera del hover para los lápices y accesos solicitados. */
+.payment-table .payment-edit-button,
+#archived-documents-panel .payment-edit-button,
+.payment-table .payment-edit-order-button,
+#archived-documents-panel .payment-edit-order-button {
+  border-color: #d8e4ef !important;
+  background: #fff !important;
+  color: #52677b !important;
+  box-shadow: none !important;
+}
+.payment-table .payment-edit-button:hover,
+#archived-documents-panel .payment-edit-button:hover,
+.payment-table .payment-edit-order-button:hover,
+#archived-documents-panel .payment-edit-order-button:hover {
+  border-color: #8bb64e !important;
+  background: #f2f8eb !important;
+  color: #4e7f23 !important;
+}
+.payment-table .payment-edit-button.is-selected:not(:hover),
+#archived-documents-panel .payment-edit-button.is-selected:not(:hover),
+.payment-table .payment-edit-button:focus:not(:hover),
+#archived-documents-panel .payment-edit-button:focus:not(:hover),
+.payment-table .payment-edit-button:active:not(:hover),
+#archived-documents-panel .payment-edit-button:active:not(:hover),
+.payment-table .payment-edit-order-button.is-selected:not(:hover),
+#archived-documents-panel .payment-edit-order-button.is-selected:not(:hover),
+.payment-table .payment-edit-order-button:focus:not(:hover),
+#archived-documents-panel .payment-edit-order-button:focus:not(:hover),
+.payment-table .payment-edit-order-button:active:not(:hover),
+#archived-documents-panel .payment-edit-order-button:active:not(:hover) {
+  border-color: #d8e4ef !important;
+  background: #fff !important;
+  color: #52677b !important;
+  box-shadow: none !important;
+}
+
+/* FE, editar e informe: conserva el estilo normal y limita el acento al hover. */
+#tasks-container .order-invoice-shortcut {
+  border-color: #d8e4ef !important;
+  background: #fff !important;
+  color: #52677b !important;
+  box-shadow: none !important;
+}
+#tasks-container .order-invoice-shortcut:hover {
+  border-color: #8bb64e !important;
+  background: #f2f8eb !important;
+  color: #4e7f23 !important;
+}
+#tasks-container .order-invoice-shortcut:focus:not(:hover),
+#tasks-container .order-invoice-shortcut:active:not(:hover),
+#tasks-container .order-invoice-shortcut.is-selected:not(:hover) {
+  border-color: #d8e4ef !important;
+  background: #fff !important;
+  color: #52677b !important;
+  box-shadow: none !important;
+}
+#tasks-container button[data-order-action="edit"]:focus:not(:hover),
+#tasks-container button[data-order-action="edit"]:active:not(:hover),
+#tasks-container button[data-order-action="edit"].is-selected:not(:hover) {
+  background: transparent !important;
+  color: #64748b !important;
+  box-shadow: none !important;
+}
+#tasks-container button[data-order-action="edit"]:hover { color: #4e7f23 !important; }
+#tasks-container .order-card-report-button:focus:not(:hover),
+#tasks-container .order-card-report-button:active:not(:hover),
+#tasks-container .order-card-report-button.is-selected:not(:hover) {
+  border-color: #111827 !important;
+  background: #111827 !important;
+  color: #fff !important;
+  box-shadow: 0 2px 5px rgba(15,23,42,.14) !important;
+}
+
+/* La campana conserva el azul que indica que el recordatorio está programado. */
+.maintenance-reminder-action:not(.is-scheduled):focus:not(:hover),
+.maintenance-reminder-action:not(.is-scheduled):active:not(:hover),
+.maintenance-reminder-action:not(.is-scheduled).is-selected:not(:hover) {
+  border-color: #cbd7e4 !important;
+  background: #fff !important;
+  color: #526b84 !important;
+  box-shadow: none !important;
+}
+.maintenance-reminder-action:not(.is-scheduled):hover {
+  border-color: #63aaf2 !important;
+  background: #f1f8ff !important;
+  color: #0876df !important;
+}
+
+body.theme-dark .payment-table .payment-edit-button,
+body.theme-halloween .payment-table .payment-edit-button,
+body.theme-dark .payment-table .payment-edit-order-button,
+body.theme-halloween .payment-table .payment-edit-order-button,
+body.theme-dark #archived-documents-panel .payment-edit-button,
+body.theme-halloween #archived-documents-panel .payment-edit-button,
+body.theme-dark #archived-documents-panel .payment-edit-order-button,
+body.theme-halloween #archived-documents-panel .payment-edit-order-button,
+body.theme-dark #tasks-container .order-invoice-shortcut,
+body.theme-halloween #tasks-container .order-invoice-shortcut {
+  border-color: #40536b !important;
+  background: #202e42 !important;
+  color: #c5d3e3 !important;
+}
+body.theme-dark .payment-table .payment-edit-button:hover,
+body.theme-halloween .payment-table .payment-edit-button:hover,
+body.theme-dark .payment-table .payment-edit-order-button:hover,
+body.theme-halloween .payment-table .payment-edit-order-button:hover,
+body.theme-dark #archived-documents-panel .payment-edit-button:hover,
+body.theme-halloween #archived-documents-panel .payment-edit-button:hover,
+body.theme-dark #archived-documents-panel .payment-edit-order-button:hover,
+body.theme-halloween #archived-documents-panel .payment-edit-order-button:hover,
+body.theme-dark #tasks-container .order-invoice-shortcut:hover,
+body.theme-halloween #tasks-container .order-invoice-shortcut:hover {
+  border-color: #719b43 !important;
+  background: #26372b !important;
+  color: #b8d994 !important;
+}
+
+/* La regla de cierre va al final para que el hover no repinte el lápiz tras cerrar. */
+.payment-table .payment-edit-button.is-dismissed:hover,
+#archived-documents-panel .payment-edit-button.is-dismissed:hover,
+.payment-table .payment-edit-order-button.is-dismissed:hover,
+#archived-documents-panel .payment-edit-order-button.is-dismissed:hover {
+  border-color: #d8e4ef !important;
+  background: #fff !important;
+  color: #52677b !important;
+  box-shadow: none !important;
+}
+.payment-table .payment-edit-button.is-dismissed:hover svg,
+#archived-documents-panel .payment-edit-button.is-dismissed:hover svg,
+.payment-table .payment-edit-order-button.is-dismissed:hover svg,
+#archived-documents-panel .payment-edit-order-button.is-dismissed:hover svg {
+  color: #52677b !important;
+  stroke: currentColor !important;
+}
+.payment-table .payment-edit-button.is-selected:not(:hover),
+#archived-documents-panel .payment-edit-button.is-selected:not(:hover),
+.payment-table .payment-edit-button:focus:not(:hover),
+#archived-documents-panel .payment-edit-button:focus:not(:hover),
+.payment-table .payment-edit-button:active:not(:hover),
+#archived-documents-panel .payment-edit-button:active:not(:hover),
+.payment-table .payment-edit-order-button.is-selected:not(:hover),
+#archived-documents-panel .payment-edit-order-button.is-selected:not(:hover),
+.payment-table .payment-edit-order-button:focus:not(:hover),
+#archived-documents-panel .payment-edit-order-button:focus:not(:hover),
+.payment-table .payment-edit-order-button:active:not(:hover),
+#archived-documents-panel .payment-edit-order-button:active:not(:hover) {
+  border-color: #d8e4ef !important;
+  background: #fff !important;
+  color: #52677b !important;
+  box-shadow: none !important;
+}
+body.theme-dark .payment-table .payment-edit-button.is-dismissed:hover,
+body.theme-halloween .payment-table .payment-edit-button.is-dismissed:hover,
+body.theme-dark #archived-documents-panel .payment-edit-button.is-dismissed:hover,
+body.theme-halloween #archived-documents-panel .payment-edit-button.is-dismissed:hover,
+body.theme-dark .payment-table .payment-edit-order-button.is-dismissed:hover,
+body.theme-halloween .payment-table .payment-edit-order-button.is-dismissed:hover,
+body.theme-dark #archived-documents-panel .payment-edit-order-button.is-dismissed:hover,
+body.theme-halloween #archived-documents-panel .payment-edit-order-button.is-dismissed:hover {
+  border-color: #40536b !important;
+  background: #202e42 !important;
+  color: #c5d3e3 !important;
+}
+body.theme-dark .payment-table .payment-edit-button.is-dismissed:hover svg,
+body.theme-halloween .payment-table .payment-edit-button.is-dismissed:hover svg,
+body.theme-dark #archived-documents-panel .payment-edit-button.is-dismissed:hover svg,
+body.theme-halloween #archived-documents-panel .payment-edit-button.is-dismissed:hover svg,
+body.theme-dark .payment-table .payment-edit-order-button.is-dismissed:hover svg,
+body.theme-halloween .payment-table .payment-edit-order-button.is-dismissed:hover svg,
+body.theme-dark #archived-documents-panel .payment-edit-order-button.is-dismissed:hover svg,
+body.theme-halloween #archived-documents-panel .payment-edit-order-button.is-dismissed:hover svg {
+  color: #c5d3e3 !important;
+  stroke: currentColor !important;
+}
+
+
+
+/* Hover temporal uniforme; el estado de cierre vuelve al estilo base. */
+.payment-table .payment-view-order-button:not(.is-dismissed):hover,
+#archived-documents-panel .payment-view-order-button:not(.is-dismissed):hover,
+.payment-table .payment-edit-button:not(.is-dismissed):hover,
+#archived-documents-panel .payment-edit-button:not(.is-dismissed):hover,
+.payment-table .payment-edit-order-button:not(.is-dismissed):hover,
+#archived-documents-panel .payment-edit-order-button:not(.is-dismissed):hover,
+.payment-table .payment-internal-note-action:not(.is-dismissed):hover,
+#archived-documents-panel .payment-internal-note-action:not(.is-dismissed):hover,
+.payment-table .maintenance-reminder-action:hover,
+#archived-documents-panel .maintenance-reminder-action:hover {
+  border-color: #8bb64e !important;
+  background: #f2f8eb !important;
+  color: #4e7f23 !important;
+  box-shadow: none !important;
+}
+.payment-table .payment-view-order-button.is-dismissed,
+#archived-documents-panel .payment-view-order-button.is-dismissed,
+.payment-table .payment-edit-button.is-dismissed,
+#archived-documents-panel .payment-edit-button.is-dismissed,
+.payment-table .payment-edit-order-button.is-dismissed,
+#archived-documents-panel .payment-edit-order-button.is-dismissed,
+.payment-table .payment-internal-note-action.is-dismissed,
+#archived-documents-panel .payment-internal-note-action.is-dismissed,
+.payment-table .maintenance-reminder-action.is-selected,
+#archived-documents-panel .maintenance-reminder-action.is-selected,
+.payment-table .maintenance-reminder-action.is-scheduled,
+#archived-documents-panel .maintenance-reminder-action.is-scheduled,
+.payment-table .payment-view-order-button.is-selected:not(:hover),
+#archived-documents-panel .payment-view-order-button.is-selected:not(:hover),
+.payment-table .payment-edit-button.is-selected:not(:hover),
+#archived-documents-panel .payment-edit-button.is-selected:not(:hover),
+.payment-table .payment-edit-order-button.is-selected:not(:hover),
+#archived-documents-panel .payment-edit-order-button.is-selected:not(:hover),
+.payment-table .payment-internal-note-action.is-selected:not(:hover),
+#archived-documents-panel .payment-internal-note-action.is-selected:not(:hover),
+.payment-table .payment-internal-note-action.is-open:not(:hover),
+#archived-documents-panel .payment-internal-note-action.is-open:not(:hover),
+.payment-table .payment-view-order-button:focus:not(:hover),
+#archived-documents-panel .payment-view-order-button:focus:not(:hover),
+.payment-table .payment-edit-button:focus:not(:hover),
+#archived-documents-panel .payment-edit-button:focus:not(:hover),
+.payment-table .payment-internal-note-action:focus:not(:hover),
+#archived-documents-panel .payment-internal-note-action:focus:not(:hover),
+.payment-table .maintenance-reminder-action:focus:not(:hover),
+#archived-documents-panel .maintenance-reminder-action:focus:not(:hover) {
+  border-color: #d8e4ef !important;
+  background: #fff !important;
+  color: #52677b !important;
+  box-shadow: none !important;
+}
+body.theme-dark .payment-table .payment-view-order-button.is-dismissed,
+body.theme-halloween .payment-table .payment-view-order-button.is-dismissed,
+body.theme-dark #archived-documents-panel .payment-view-order-button.is-dismissed,
+body.theme-halloween #archived-documents-panel .payment-view-order-button.is-dismissed,
+body.theme-dark .payment-table .payment-edit-button.is-dismissed,
+body.theme-halloween .payment-table .payment-edit-button.is-dismissed,
+body.theme-dark #archived-documents-panel .payment-edit-button.is-dismissed,
+body.theme-halloween #archived-documents-panel .payment-edit-button.is-dismissed,
+body.theme-dark .payment-table .payment-edit-order-button.is-dismissed,
+body.theme-halloween .payment-table .payment-edit-order-button.is-dismissed,
+body.theme-dark #archived-documents-panel .payment-edit-order-button.is-dismissed,
+body.theme-halloween #archived-documents-panel .payment-edit-order-button.is-dismissed,
+body.theme-dark .payment-table .payment-internal-note-action.is-dismissed,
+body.theme-halloween .payment-table .payment-internal-note-action.is-dismissed,
+body.theme-dark #archived-documents-panel .payment-internal-note-action.is-dismissed,
+body.theme-halloween #archived-documents-panel .payment-internal-note-action.is-dismissed,
+body.theme-dark .payment-table .maintenance-reminder-action.is-selected,
+body.theme-halloween .payment-table .maintenance-reminder-action.is-selected,
+body.theme-dark #archived-documents-panel .maintenance-reminder-action.is-selected,
+body.theme-halloween #archived-documents-panel .maintenance-reminder-action.is-selected,
+body.theme-dark .payment-table .maintenance-reminder-action.is-scheduled,
+body.theme-halloween .payment-table .maintenance-reminder-action.is-scheduled,
+body.theme-dark #archived-documents-panel .maintenance-reminder-action.is-scheduled,
+body.theme-halloween #archived-documents-panel .maintenance-reminder-action.is-scheduled,
+body.theme-dark .payment-table .payment-view-order-button:focus:not(:hover),
+body.theme-halloween .payment-table .payment-view-order-button:focus:not(:hover),
+body.theme-dark .payment-table .payment-edit-button:focus:not(:hover),
+body.theme-halloween .payment-table .payment-edit-button:focus:not(:hover),
+body.theme-dark .payment-table .payment-internal-note-action:focus:not(:hover),
+body.theme-halloween .payment-table .payment-internal-note-action:focus:not(:hover),
+body.theme-dark .payment-table .maintenance-reminder-action:focus:not(:hover),
+body.theme-halloween .payment-table .maintenance-reminder-action:focus:not(:hover) {
+  border-color: #40536b !important;
+  background: #202e42 !important;
+  color: #c5d3e3 !important;
+  box-shadow: none !important;
+}

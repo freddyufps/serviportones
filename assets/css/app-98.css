@@ -1,0 +1,28 @@
+/* Oculta el selector de condominios en Cotizaciones Archivadas. */
+#quotes-view-container #quotes-condo {
+  display: none !important;
+}
+
+#quotes-view-container .quotes-filters {
+  grid-template-columns: minmax(220px, 1fr) repeat(3, minmax(115px, 160px)) !important;
+}
+
+@media (max-width: 900px) {
+  #quotes-view-container .quotes-filters {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  }
+
+  #quotes-view-container .quotes-filters input:first-child {
+    grid-column: span 2 !important;
+  }
+}
+
+@media (max-width: 600px) {
+  #quotes-view-container .quotes-filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+
+  #quotes-view-container .quotes-filters input:first-child {
+    grid-column: 1 / -1 !important;
+  }
+}

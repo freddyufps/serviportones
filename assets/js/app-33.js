@@ -27,11 +27,13 @@
       track.append(message);
       display.appendChild(track);
     }
-    const toolbar = document.getElementById('orders-toolbar');
-    if (toolbar?.parentElement && display.parentElement !== toolbar.parentElement) {
-      toolbar.parentElement.insertBefore(display, toolbar);
-    } else if (!display.isConnected && toolbar?.parentElement) {
-      toolbar.parentElement.insertBefore(display, toolbar);
+    const creditsReminder = document.getElementById('credits-reminder-bar');
+    const dashboard = document.getElementById('view-dashboard');
+    const dashboardMain = dashboard?.querySelector('main');
+    if (creditsReminder?.parentElement) {
+      if (display.previousElementSibling !== creditsReminder) creditsReminder.insertAdjacentElement('afterend', display);
+    } else if (dashboardMain?.parentElement && display.nextElementSibling !== dashboardMain) {
+      dashboardMain.parentElement.insertBefore(display, dashboardMain);
     }
     const message = display.querySelector('.dashboard-announcement-text');
     if (message && message.textContent !== text) message.textContent = text;
@@ -39,7 +41,7 @@
   }
 
   function mountAnnouncementSettings(app) {
-    const panel = document.getElementById('settings-category-appearance');
+    const panel = document.getElementById('settings-category-announcement');
     if (!panel || panel.querySelector('#settings-team-announcement')) return;
     const card = document.createElement('section');
     card.id = 'settings-team-announcement';

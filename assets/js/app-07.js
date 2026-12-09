@@ -14,7 +14,6 @@
     const body = modal?.querySelector(':scope > div > .p-4');
     if (!modal || !body) return;
     const nodes = {
-      appearance: document.getElementById('settings-theme-section'),
       administrators: document.getElementById('settings-admin-identities-section'),
       orders: document.getElementById('settings-order-sequence-section'),
       notifications: document.getElementById('pref-popup')?.closest('.bg-slate-50'),
@@ -41,7 +40,7 @@
     const defs = [
       ['account','Cuenta','user-round','Perfil y datos de acceso.',false],
       ['employees','Empleados','users-round','Crear y editar trabajadores.',true],
-      ['appearance','Apariencia','palette','Temas visuales del sistema.',true],
+      ['announcement','Aviso','megaphone','Publicar un mensaje para todo el equipo.',true],
       ['sound','Sonidos','volume-2','Avisos de audio y preferencias.',false],
       ['notifications','Notificaciones','bell','Alertas y contadores.',false],
       ['orders','Órdenes de trabajo','clipboard-list','Consecutivos y numeración.',true],
@@ -94,13 +93,6 @@
     notificationFuture.className = 'settings-future-note';
     notificationFuture.textContent = 'Las notificaciones push y alertas por vencimiento aún no están habilitadas en esta versión.';
     notificationsPanel.appendChild(notificationFuture);
-
-    const appearancePanel = content.querySelector('#settings-category-appearance');
-    if (nodes.appearance) appearancePanel.appendChild(nodes.appearance);
-    const appearanceFuture = document.createElement('div');
-    appearanceFuture.className = 'settings-future-note';
-    appearanceFuture.textContent = 'Los temas estacionales se conservan y pueden combinarse con el modo oscuro del encabezado.';
-    appearancePanel.appendChild(appearanceFuture);
 
     const ordersPanel = content.querySelector('#settings-category-orders');
     if (nodes.orders) ordersPanel.appendChild(nodes.orders);
@@ -290,4 +282,40 @@
     document.body.classList.remove('settings-modal-open');
     document.documentElement.classList.remove('settings-modal-open');
     this.settingsScrollLockState = null;
-  };})();
+  };
+
+  if (!document.documentElement.dataset.settingsCloseRouter07) {
+    document.documentElement.dataset.settingsCloseRouter07 = 'true';
+    document.addEventListener('click', event => {
+      const closeButton = event.target instanceof Element ? event.target.closest('#btn-close-settings') : null;
+      if (!closeButton) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      const app = window.app;
+      try {
+        if (typeof app?.closeSettingsModal === 'function') app.closeSettingsModal();
+      } finally {
+        const modal = document.getElementById('modal-settings');
+        modal?.classList.add('hidden');
+        if (app?.settingsScrollLockState) {
+          document.body.style.overflow = app.settingsScrollLockState.bodyOverflow || '';
+          document.documentElement.style.overflow = app.settingsScrollLockState.rootOverflow || '';
+          app.settingsScrollLockState = null;
+        }
+        document.body.classList.remove('settings-modal-open');
+        document.documentElement.classList.remove('settings-modal-open');
+      }
+    }, true);
+  }
+
+  if (!document.documentElement.dataset.seasonalThemeClickRouter07) {
+    document.documentElement.dataset.seasonalThemeClickRouter07 = 'true';
+    document.addEventListener('click', event => {
+      const button = event.target instanceof Element ? event.target.closest('#btn-toggle-seasonal-themes') : null;
+      if (!button || typeof window.app?.toggleThemePicker !== 'function') return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      window.app.toggleThemePicker();
+    }, true);
+  }
+})();

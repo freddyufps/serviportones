@@ -1,0 +1,17 @@
+/* Referencia de origen dentro de Detalle en la Bitácora Operativa. */
+#section-admin-audit-log .audit-log-source-reference {
+  margin-bottom: 3px;
+  color: #334155;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+#section-admin-audit-log .audit-log-source-description {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+body.theme-dark #section-admin-audit-log .audit-log-source-reference {
+  color: #d5e0eb;
+}

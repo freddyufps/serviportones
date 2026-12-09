@@ -1,0 +1,93 @@
+/* Transición común de ventanas. Los paneles ocultos no se fuerzan a aparecer. */
+:root {
+  --system-modal-motion-in: 240ms;
+  --system-modal-motion-out: 190ms;
+}
+
+/* Las áreas transparentes conservan el clic en los controles de la aplicación. */
+#modal-settings,
+#credits-module-root {
+  pointer-events: none !important;
+}
+
+#modal-settings > div,
+#credits-module-root .credits-module-window,
+#credits-module-root .credits-child-modal,
+#credits-module-root .credits-child-card {
+  pointer-events: auto !important;
+}
+
+#credits-module-root .credits-module-backdrop {
+  pointer-events: none !important;
+  background: transparent !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* Burbujas internas dejan pasar los clics fuera de su tarjeta. */
+#employee-create-card,
+#employee-edit-bubble { pointer-events: none !important; }
+#employee-create-card .employee-edit-bubble-card,
+#employee-edit-bubble .employee-edit-bubble-card { pointer-events: auto !important; }
+
+@media (min-width: 761px) {
+  #modal-settings { inset: 12px !important; }
+  #modal-settings > div {
+    width: min(980px, calc(100vw - 72px)) !important;
+    max-width: min(980px, calc(100vw - 72px)) !important;
+    height: min(800px, calc(100dvh - 24px)) !important;
+    max-height: calc(100dvh - 24px) !important;
+  }
+}
+
+@keyframes spem-modal-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes spem-modal-fade-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+@keyframes spem-modal-panel-in {
+  from { opacity: 0; transform: scale(.94); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes spem-modal-panel-out {
+  from { opacity: 1; transform: none; }
+  to { opacity: 0; transform: scale(.94); }
+}
+
+/* JS adds these states only on a real open/close transition, never on page load. */
+.spem-motion-opening,
+.spem-motion-closing {
+  transform-origin: var(--spem-origin-x, 50%) var(--spem-origin-y, 50%);
+}
+.spem-motion-opening { animation: spem-modal-fade-in var(--system-modal-motion-in) ease both; }
+.spem-motion-closing {
+  animation: spem-modal-fade-out var(--system-modal-motion-out) ease both;
+  visibility: visible !important;
+  pointer-events: none !important;
+}
+
+.spem-motion-opening .spem-motion-panel,
+.spem-motion-opening.spem-motion-panel {
+  transform-origin: var(--spem-origin-x, 50%) var(--spem-origin-y, 50%);
+  animation: spem-modal-panel-in var(--system-modal-motion-in) cubic-bezier(.2,.75,.25,1) both;
+}
+.spem-motion-closing .spem-motion-panel,
+.spem-motion-closing.spem-motion-panel {
+  transform-origin: var(--spem-origin-x, 50%) var(--spem-origin-y, 50%);
+  animation: spem-modal-panel-out var(--system-modal-motion-out) cubic-bezier(.4,0,1,1) both;
+}
+
+/* These windows had their own entrance keyframes before the shared motion
+   system. Disable the old keyframes only while the shared animation owns them. */
+#quotes-shell.spem-motion-managed .quotes-window,
+#quote-preview-shell.spem-motion-managed .quote-preview-window,
+#credits-module-root.spem-motion-managed .credits-module-window {
+  animation: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --system-modal-motion-in: 1ms; --system-modal-motion-out: 1ms; }
+}

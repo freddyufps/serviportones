@@ -57,7 +57,9 @@
     const tasks = document.getElementById('tasks-container');
     const section = tasks?.closest('section');
     if (!section) return null;
-    let nav = section.querySelector('#orders-view-navigation');
+    // The Next Gen local layout reparents the existing navigation into the sidebar.
+    // Find the same node globally so its original click handlers remain active.
+    let nav = document.getElementById('orders-view-navigation') || section.querySelector('#orders-view-navigation');
     if (!nav) {
       const legacyButton = document.getElementById('btn-toggle-archived-orders');
       const header = legacyButton?.parentElement?.parentElement;

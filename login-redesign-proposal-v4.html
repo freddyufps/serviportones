@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Propuesta 4 · Acceso ServiPortones</title>
+<style>
+:root{color-scheme:dark;--lime:#9bd35b;--ice:#eaf1f5;--muted:#afc0cb;--line:#ffffff24;--glass:rgba(9,31,49,.74)}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;font-family:Inter,ui-sans-serif,system-ui,"Segoe UI",sans-serif}body{background:#091d2d;color:var(--ice)}
+.scene{position:relative;isolation:isolate;min-height:100svh;overflow:hidden;display:flex;align-items:center;padding:96px clamp(24px,6.2vw,104px) 88px}
+.scene-video{position:absolute;z-index:0;inset:0;width:100%;height:100%;object-fit:cover;object-position:center center;filter:none;transform:none;opacity:1}
+
+.header{position:absolute;z-index:2;inset:27px clamp(24px,3.3vw,54px) auto;display:flex;align-items:center;justify-content:space-between;color:white}.brand{display:flex;align-items:center;gap:12px;color:#102e47;font-size:15px;font-weight:850;letter-spacing:.1px}.brand>span{font-size:15px;font-weight:850;color:#102e47;line-height:1.15;text-transform:uppercase}.brand img{width:96px;height:48px;object-fit:contain;padding:0;background:transparent;border-radius:0}.brand small{display:block;margin-top:-2px;color:#102e47;font-size:15px;font-weight:850;letter-spacing:.1px;line-height:1.15;text-transform:uppercase}.audio{border:1px solid #ffffff38;border-radius:999px;padding:10px 15px;background:rgba(12,37,57,.58);color:white;font:700 11px inherit;backdrop-filter:blur(18px);cursor:pointer}.audio:hover{background:rgba(12,37,57,.86)}
+.login{position:relative;z-index:2;width:min(398px,100%);padding:33px 34px 27px 38px;border:1px solid rgba(255,255,255,.72);border-radius:28px;background:linear-gradient(145deg,rgba(245,251,255,.32),rgba(219,235,243,.20));box-shadow:0 26px 72px rgba(12,37,55,.22),inset 0 1px rgba(255,255,255,.82),inset 0 -1px rgba(255,255,255,.24);backdrop-filter:blur(18px) saturate(1.45)}
+.login:before{content:"";position:absolute;left:0;top:34px;bottom:34px;width:3px;border-radius:0 3px 3px 0;background:linear-gradient(180deg,transparent,var(--lime) 18%,var(--lime) 82%,transparent);opacity:.9}
+.kicker{margin:0 0 13px;color:#548d2d;font-size:9px;font-weight:900;letter-spacing:2px}.login h1{margin:0;color:#102e47;font-size:32px;line-height:1.05;letter-spacing:-1.25px}.intro{margin:10px 0 25px;color:#344f63;font-size:13px;line-height:1.55}.form{display:grid;gap:16px}.field label{display:block;margin:0 0 7px;color:#203e53;font-size:11px;font-weight:800}.field input{display:block;width:100%;height:47px;padding:0 14px;border:1px solid rgba(40,75,96,.22);border-radius:13px;outline:0;background:rgba(255,255,255,.58);color:#17364d;font:13px inherit;transition:border-color .15s,box-shadow .15s,background .15s}.field input::placeholder{color:#5d7180}.field input:focus{border-color:rgba(105,163,53,.8);background:rgba(255,255,255,.76);box-shadow:0 0 0 3px rgba(105,163,53,.16)}.remember{display:flex;align-items:center;gap:9px;margin:1px 0 2px;color:#344f63;font-size:11px;font-weight:650}.remember input{appearance:none;width:15px;height:15px;margin:0;border:1px solid #91a49c;border-radius:4px;background:rgba(255,255,255,.88);box-shadow:inset 0 1px 2px rgba(20,46,60,.08);cursor:pointer}.remember input:checked{border-color:#548d2d;background-color:#548d2d;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m3 8 3 3 7-7' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-size:12px;background-position:center;background-repeat:no-repeat}.submit{width:auto;min-width:142px;padding:0 22px;justify-self:center;height:30px;border:1px solid rgba(255,255,255,.58);border-radius:8px;background:linear-gradient(110deg,#6f9f3c,#548d2d);color:#fff;font-size:11px;font-weight:800;box-shadow:0 2px 6px rgba(57,83,49,.12),inset 0 1px rgba(255,255,255,.46);cursor:pointer}.submit:hover{filter:brightness(1.04)}.foot{position:absolute;left:24px;right:24px;bottom:22px;margin:0;color:#405b70;text-align:center;font-size:9px;font-weight:650;letter-spacing:.35px}.version{font-weight:650;letter-spacing:.25px}
+@media(max-width:700px){.scene{justify-content:center;align-items:center;padding:92px 18px 74px}.scene-video{width:100%}.login{width:min(398px,100%);padding:29px 25px 24px 29px}.login h1{font-size:29px}.header{top:16px;left:14px;right:14px;align-items:flex-start;gap:10px}.brand{gap:6px;font-size:12px;min-width:0}.brand>span{font-size:12px;line-height:1.12}.brand img{width:54px;height:34px;flex:0 0 54px}.brand small{margin-top:-2px;font-size:12px;line-height:1.12;letter-spacing:.1px}.audio{padding:8px 9px;font-size:9px;white-space:nowrap;flex:0 0 auto}.foot{bottom:15px;left:12px;right:12px;font-size:8px}} @media(max-width:380px){.header{left:10px;right:10px;gap:6px}.brand{gap:4px;font-size:10px}.brand>span,.brand small{font-size:10px}.brand img{width:44px;height:30px;flex-basis:44px}.audio{padding:7px;font-size:8px}}
+</style>
+</head>
+<body>
+<main class="scene">
+<video class="scene-video" id="corporate" autoplay muted loop playsinline poster="assets/media/media-3.jpg"><source src="assets/media/media-4.mp4" type="video/mp4"></video>
+<header class="header"><div class="brand"><img src="assets/media/media-3.jpg" alt=""><span>ServiPortones<small>ELÉCTRICOS MARTÍNEZ</small></span></div><button class="audio" id="audio" type="button" aria-pressed="false">◖)) &nbsp; Activar audio</button></header>
+<section class="login" aria-label="Acceso al sistema"><p class="kicker">ACCESO OPERATIVO</p><h1>Bienvenido</h1><p class="intro">Ingresa a tu espacio de trabajo para continuar.</p><form class="form" onsubmit="return false"><div class="field"><label for="proposal-username">Usuario</label><input id="proposal-username" autocomplete="off" readonly placeholder="Ingresa tu usuario"></div><div class="field"><label for="proposal-password">Contraseña</label><input id="proposal-password" type="password" autocomplete="off" readonly placeholder="••••••••"></div><label class="remember"><input type="checkbox">Recordar credenciales</label><button class="submit" type="submit">Iniciar sesión</button></form></section>
+<footer class="foot">SERVIPORTONES ELÉCTRICOS MARTÍNEZ · 2027 · v2.0.0</footer>
+</main>
+<script>const v=document.getElementById('corporate'),b=document.getElementById('audio');function paintAudio(){b.setAttribute('aria-pressed',String(!v.muted));b.textContent=v.muted?'◖))  Activar audio':'◖))  Silenciar audio'}async function enableAudio(){v.muted=false;try{await v.play();paintAudio()}catch{v.muted=true;paintAudio()}}function firstPageClick(e){if(e.target.closest('#audio'))return;document.removeEventListener('click',firstPageClick,true);enableAudio()}document.addEventListener('click',firstPageClick,true);b.addEventListener('click',()=>{if(v.muted)enableAudio();else{v.muted=true;paintAudio()}});</script>
+</body></html>
+
+
+
+
+
+
+
+
+
+
+

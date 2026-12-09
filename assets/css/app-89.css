@@ -1,0 +1,46 @@
+/* Consolidated payments table: fit the desktop viewport without horizontal scrolling. */
+@media (min-width: 1000px) {
+  #archived-documents-panel .payment-table-wrap {
+    overflow-x: hidden !important;
+  }
+
+  #archived-documents-panel .payment-table {
+    width: 100% !important;
+    min-width: 0 !important;
+    table-layout: fixed !important;
+  }
+
+  #archived-documents-panel .payment-table th,
+  #archived-documents-panel .payment-table td {
+    box-sizing: border-box !important;
+    min-width: 0 !important;
+    overflow: hidden !important;
+  }
+
+  #archived-documents-panel .payment-table th:nth-child(1),
+  #archived-documents-panel .payment-table td:nth-child(1) { width: 8% !important; }
+  #archived-documents-panel .payment-table th:nth-child(2),
+  #archived-documents-panel .payment-table td:nth-child(2) { width: 18% !important; }
+  #archived-documents-panel .payment-table th:nth-child(3),
+  #archived-documents-panel .payment-table td:nth-child(3) { width: 8% !important; }
+  #archived-documents-panel .payment-table th:nth-child(4),
+  #archived-documents-panel .payment-table td:nth-child(4) { width: 9% !important; }
+  #archived-documents-panel .payment-table th:nth-child(5),
+  #archived-documents-panel .payment-table td:nth-child(5) { width: 12% !important; }
+  #archived-documents-panel .payment-table th:nth-child(6),
+  #archived-documents-panel .payment-table td:nth-child(6) { width: 9% !important; }
+  #archived-documents-panel .payment-table th:nth-child(7),
+  #archived-documents-panel .payment-table td:nth-child(7) { width: 10% !important; }
+  #archived-documents-panel .payment-table th:nth-child(8),
+  #archived-documents-panel .payment-table td:nth-child(8) { width: 9% !important; }
+  #archived-documents-panel .payment-table th:nth-child(9),
+  #archived-documents-panel .payment-table td:nth-child(9) {
+    width: 17% !important;
+    padding-inline: 4px !important;
+  }
+
+  #archived-documents-panel .payment-table td:nth-child(2) b {
+    overflow-wrap: anywhere !important;
+  }
+
+}

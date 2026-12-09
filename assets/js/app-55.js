@@ -1,5 +1,16 @@
 (() => {
   'use strict';
+  let quickQuoteReturnView = null;
+  const readCurrentView = instance => {
+    const reportHost = document.getElementById('reports-view-container');
+    const reportsVisible = reportHost && !reportHost.classList.contains('hidden') && getComputedStyle(reportHost).display !== 'none';
+    if (instance?.technicalReportsArchiveOpen || reportsVisible) return 'reports';
+    if (instance?.showDocumentControl) return 'invoices';
+    if (instance?.clientsDirectoryOpen) return 'clients';
+    if (instance?.quoteArchiveInlineOpen) return 'quotes';
+    if (instance?.showArchivedTasks) return 'archived';
+    return 'active';
+  };
   const setHostVisibility = (id, visible, display = 'block') => {
     const host = document.getElementById(id);
     if (!host) return;
@@ -97,12 +108,7 @@
       const app = window.app;
       const openForm = typeof app?.openQuoteForm === 'function' ? app.openQuoteForm : app?.constructor?.prototype?.openQuoteForm;
       if (typeof openForm !== 'function') return;
-      app.closeQuotesArchiveInline?.();
-      app.quoteArchiveInlineOpen = false;
-      app.quoteConsolidationOpen = false;
-      app.clientsDirectoryOpen = false;
-      app.showDocumentControl = false;
-      app.showArchivedTasks = false;
+      quickQuoteReturnView = readCurrentView(app);
       openForm.call(app);
     });
   };
@@ -174,6 +180,26 @@
       count?.classList.toggle('hidden', ['clients', 'quotes', 'reports', 'invoices'].includes(view));
       syncNav(instance);
     };
+    const originalCloseQuotes = app.closeQuotes;
+    if (typeof originalCloseQuotes === 'function' && !originalCloseQuotes.__restoreQuickQuoteContext55) {
+      const closeQuotesWithContext = function (...args) {
+        const result = originalCloseQuotes.apply(this, args);
+        const view = quickQuoteReturnView;
+        if (view) {
+          quickQuoteReturnView = null;
+          this.technicalReportsArchiveOpen = view === 'reports';
+          this.showDocumentControl = view === 'invoices';
+          this.clientsDirectoryOpen = view === 'clients';
+          this.quoteArchiveInlineOpen = view === 'quotes';
+          this.showArchivedTasks = view === 'archived';
+          this.quoteConsolidationOpen = false;
+          restoreActiveView(this);
+        }
+        return result;
+      };
+      closeQuotesWithContext.__restoreQuickQuoteContext55 = true;
+      app.closeQuotes = closeQuotesWithContext;
+    }
     const wrapView = (method, view) => {
       const original = proto[method];
       if (typeof original !== 'function' || original.__exclusiveView55) return;
@@ -216,6 +242,10 @@
       const renderTasks = app.renderTasks;
       const wrappedRenderTasks = function (...args) {
         const result = renderTasks.apply(this, args);
+        // A render can be intentionally deferred while the pointer is held on
+        // an order control. Do not let view restoration change the active DOM
+        // until the deferred render actually runs after the click.
+        if (this.__orderCardRenderDeferred) return result;
         restoreActiveView(this);
         return result;
       };

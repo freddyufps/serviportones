@@ -1,0 +1,4 @@
+/* Orders card spacing only: bring the delete icon slightly closer to Edit. */
+#tasks-container .ng-lane .admin-order-card-compact .order-card-actions > div:last-child > button[title="Eliminar"] {
+  margin-left: -14px !important;
+}

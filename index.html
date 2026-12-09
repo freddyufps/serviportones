@@ -2,8 +2,48 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
+  <script>document.documentElement.classList.add('auth-session-pending');</script>
+  <script>
+    /* Pintar también la pantalla de carga con el tema guardado, antes del primer frame. */
+    try {
+      if (localStorage.getItem('serviportones_dark_mode') === '1') {
+        document.documentElement.classList.add('theme-dark');
+      }
+    } catch (_) {}
+  </script>
+  <style id="session-restore-critical-style">
+    /* Reglas críticas en línea para que la pantalla de restauración aparezca en el primer pintado. */
+    #session-restore-splash{display:none}
+    html.auth-session-pending body{visibility:hidden}
+    html.auth-session-pending #session-restore-splash{position:fixed;top:0;left:0;right:auto;bottom:auto;box-sizing:border-box;width:100vw;height:100vh;z-index:2147483000;display:flex;visibility:visible;align-items:center;justify-content:center;padding:24px;background:#fff}
+    #session-restore-splash .restore-card{box-sizing:border-box;width:min(340px,82vw);min-height:230px;padding:25px 28px 22px;border:1px solid #e2e8f0;border-radius:24px;background:#fff;box-shadow:0 16px 42px rgba(15,23,42,.12);text-align:center;transform:none!important;transition:none!important}
+    #session-restore-splash .restore-logo-wrap{box-sizing:border-box;position:relative;width:100%;height:auto;aspect-ratio:1090/390;flex:none;transform:none!important;transition:none!important;animation:none!important}
+    #session-restore-splash .restore-logo{display:block;width:100%;height:100%;object-fit:contain;aspect-ratio:1090/390;transform:none!important;transition:none!important;animation:none!important}
+    #session-restore-splash #seasonal-logo-decoration-restore{transform:none!important;transition:none!important;animation:none!important}
+    #session-restore-splash #seasonal-logo-decoration-restore svg,
+    #session-restore-splash #seasonal-logo-decoration-restore svg *,
+    #session-restore-splash .restore-logo-wrap::before,
+    #session-restore-splash .restore-logo-wrap::after{transform:none!important;transition:none!important;animation:none!important}
+    #session-restore-splash .restore-status{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:17px;color:#52647a;font:600 13px/1.4 system-ui,-apple-system,sans-serif}
+    #session-restore-splash .restore-spinner{width:17px;height:17px;flex:none;border:2px solid #dce8d0;border-top-color:#71a832;border-radius:50%;animation:sessionRestoreSpin .8s linear infinite}
+    html.theme-dark.auth-session-pending #session-restore-splash,html.theme-dark.context-restore-pending #session-restore-splash{background:#101820}
+    html.theme-dark #session-restore-splash .restore-card{border-color:#3a4a54;background:#1d292f;box-shadow:0 18px 48px rgba(0,0,0,.42)}
+    html.theme-dark #session-restore-splash .restore-logo-wrap{padding:0;border:0;border-radius:10px;background:#fff;outline:1px solid #d8e0e3;outline-offset:0}
+    html.theme-dark #session-restore-splash .restore-status{color:#d0d9dd}
+    html.theme-dark #session-restore-splash .restore-spinner{border-color:#46544d;border-top-color:#91bd5a}
+    @keyframes sessionRestoreSpin{to{transform:rotate(360deg)}}
+  </style>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <script>window.SPEM_CHAT_ENABLED = false; if (!window.SPEM_CHAT_ENABLED) document.documentElement.classList.add('chat-feature-disabled');</script>
+  <script>
+    try {
+      const context = JSON.parse(sessionStorage.getItem('serviportones.context.v1') || 'null');
+      if (context && context.version === 1) {
+        document.documentElement.classList.add('context-restore-pending');
+        window.setTimeout(() => document.documentElement.classList.remove('context-restore-pending'), 30000);
+      }
+    } catch (_) { /* La restauración de contexto no debe bloquear la aplicación. */ }
+  </script>
   <link rel="preload" as="image" href="assets/media/boton-ordenes-transparent.png?v=20261105-menu-icons-transparent-1" fetchpriority="high">
   <link rel="preload" as="image" href="assets/img/nav/ordenes-archivadas-transparent.png?v=20261105-menu-icons-transparent-1" fetchpriority="high">
   <link rel="preload" as="image" href="assets/img/nav/cotizaciones-archivadas-transparent.png?v=20261105-menu-icons-transparent-1" fetchpriority="high">
@@ -19,19 +59,17 @@
   <link rel="apple-touch-icon" sizes="180x180" href="assets/img/pwa/serviportones-touch-180-v3.png">
   <meta name="msapplication-TileImage" content="assets/img/pwa/serviportones-install-192-v3.png">
   <meta name="msapplication-TileColor" content="#ffffff">
-  <style id="session-restore-critical-style">
-    /* Reglas críticas en línea para que la pantalla de restauración aparezca en el primer pintado. */
-    #session-restore-splash{display:none}
-    html.auth-session-pending body{visibility:hidden}
-    html.auth-session-pending #session-restore-splash{position:fixed;inset:0;z-index:2147483000;display:flex;visibility:visible;align-items:center;justify-content:center;padding:24px;background:#fff}
-    #session-restore-splash .restore-card{width:min(340px,82vw);padding:25px 28px 22px;border:1px solid #e2e8f0;border-radius:24px;background:#fff;box-shadow:0 16px 42px rgba(15,23,42,.12);text-align:center}
-    #session-restore-splash .restore-logo{display:block;width:100%;height:auto}
-    #session-restore-splash .restore-status{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:17px;color:#52647a;font:600 13px/1.4 system-ui,-apple-system,sans-serif}
-    #session-restore-splash .restore-spinner{width:17px;height:17px;border:2px solid #dce8d0;border-top-color:#71a832;border-radius:50%;animation:sessionRestoreSpin .8s linear infinite}
-    @keyframes sessionRestoreSpin{to{transform:rotate(360deg)}}
+  <style id="context-restore-critical-style">
+    html.context-restore-pending body{visibility:hidden}
+    html.context-restore-pending #session-restore-splash{position:fixed;top:0;left:0;right:auto;bottom:auto;box-sizing:border-box;width:100vw;height:100vh;z-index:2147483000;display:flex;visibility:visible;align-items:center;justify-content:center;padding:24px;background:#fff}
+    html.theme-dark.context-restore-pending #session-restore-splash{background:#101820}
   </style>
-  <script src="assets/js/app-01.js?v=20261109-tab-scoped-session-1"></script>
-  <link rel="stylesheet" href="assets/css/app-01.css">
+  <style id="next-gen-local-startup-style">
+    /* Mantener la carga con logo y ocultar el diseño antiguo hasta que Next Gen esté listo. */
+    #view-dashboard:not(.hidden):not(.ng-nextgen-ready) main{visibility:hidden!important}
+  </style>
+  <script src="assets/js/app-01.js?v=20261208-login-first-paint-1"></script>
+  <link rel="stylesheet" href="assets/css/app-01.css?v=20261208-static-splash-centering-1">
 
   <!-- Configuración PWA Nativa -->
   <meta name="theme-color" content="#111827">
@@ -64,7 +102,7 @@
     <div class="restore-card">
       <div class="restore-logo-wrap">
         <img class="restore-logo" src="assets/media/media-3.jpg" alt="ServiPortones Eléctricos Martínez">
-        <span id="seasonal-logo-decoration-restore" aria-hidden="true" style="display:none"></span>
+        <span id="seasonal-logo-decoration-restore" aria-hidden="true" style="display:none!important"></span>
       </div>
       <div class="restore-status"><span class="restore-spinner" aria-hidden="true"></span><span>Preparando tu espacio de trabajo…</span></div>
     </div>
@@ -109,29 +147,38 @@
 
   <!-- VISTA DE LOGIN -->
   <div id="view-login" class="flex-1 flex items-center justify-center p-3 sm:p-6 min-h-screen bg-gradient-to-br from-slate-950 via-brand-dark to-slate-900 relative z-10">
+    <div id="login-brand-logo">
+      <video class="login-animated-logo" autoplay loop playsinline preload="auto" poster="assets/media/media-3.jpg" aria-label="Logo animado ServiPortones">
+        <source src="assets/media/media-4.mp4" type="video/mp4">
+      </video>
+      <button id="login-video-audio-toggle" type="button" aria-label="Activar sonido del video" aria-pressed="true" title="Activar sonido" style="display:none"></button>
+      <script src="assets/js/app-04.js?v=20261208-login-audio-1"></script>
+    </div>
+    <div class="login-approved-brand" aria-label="ServiPortones Eléctricos Martínez">
+      <img src="assets/media/media-3.jpg" alt="">
+      <span>SERVIPORTONES<small>ELÉCTRICOS MARTÍNEZ</small></span>
+    </div>
     <div id="login-seasonal-scene" aria-hidden="true">
       <div class="login-seasonal-group login-christmas"><span class="login-seasonal-figure login-santa">🎅</span><span class="login-seasonal-figure login-reindeer">🦌</span></div>
       <div class="login-seasonal-group login-easter"><span class="login-seasonal-figure login-easter-egg">🥚</span><span class="login-seasonal-figure login-easter-flower">🌷</span></div>
       <div class="login-seasonal-group login-holy-week"><span class="login-seasonal-figure login-holy-cross">✝</span><span class="login-seasonal-figure login-holy-sun">☀</span></div>
-    </div><div id="login-halloween-bat-layer" aria-hidden="true"></div>    <div class="w-full max-w-sm sm:max-w-md bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden mx-auto">
+    </div><div id="login-halloween-bat-layer" aria-hidden="true"></div>    <div class="w-full max-w-sm sm:max-w-md bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden mx-auto login-approved-card">
       <div class="bg-white p-5 sm:p-7 text-center border-b border-slate-100 flex flex-col items-center relative">
         <div id="login-seasonal-accent" aria-hidden="true">
           <div class="login-seasonal-group login-accent-christmas"><span class="login-accent-figure login-accent-santa">🎅</span><span class="login-accent-figure login-accent-reindeer">🦌</span></div>
           <div class="login-seasonal-group login-accent-easter"><span class="login-accent-figure login-accent-egg">🥚</span><span class="login-accent-figure login-accent-flower">🌷</span></div>
           <div class="login-seasonal-group login-accent-holy"><span class="login-accent-figure login-accent-cross">✝</span><span class="login-accent-figure login-accent-sun">☀</span></div>
-        </div>        <div id="login-brand-logo" class="w-full max-w-[240px] sm:max-w-[280px] py-1 relative">
+        </div>        <div class="w-full max-w-[240px] sm:max-w-[280px] py-1 relative">
           <span id="seasonal-logo-decoration-login" aria-hidden="true" style="display:none"></span>
           <div class="halloween-video-corner" aria-hidden="true"><div class="halloween-web-art"></div><span class="halloween-spider-thread"></span><img class="halloween-spider-art" src="assets/media/halloween-spider.svg?v=20261028-spider-login-1" alt=""></div>
-          <video class="login-animated-logo" autoplay loop playsinline preload="auto" poster="assets/media/media-3.jpg" aria-label="Logo animado ServiPortones">
-            <source src="assets/media/media-4.mp4" type="video/mp4">
-          </video>
-          <button id="login-video-audio-toggle" type="button" aria-label="Activar sonido del video" aria-pressed="true" title="Activar sonido" style="display:none"></button>
-          <script src="assets/js/app-04.js"></script>
         </div>
         <p class="text-[10px] sm:text-[11px] text-slate-500 uppercase tracking-widest font-extrabold mt-1">Plataforma Operativa de Automatismos</p>
       </div>
 
       <form onsubmit="return app.handleLoginSafely(event)" class="p-5 sm:p-8 space-y-3.5 sm:space-y-4">
+        <p class="login-approved-kicker">ACCESO OPERATIVO</p>
+        <h1 class="login-approved-title">Bienvenido</h1>
+        <p class="login-approved-intro">Ingresa a tu espacio de trabajo para continuar.</p>
         <div id="login-error-alert" class="hidden p-3 rounded-xl text-xs font-semibold bg-rose-50 border border-rose-200 text-rose-700 flex items-center gap-2">
           <i data-lucide="alert-circle" class="w-4 h-4 shrink-0"></i>
           <span id="login-error-text">Credenciales incorrectas.</span>
@@ -165,7 +212,7 @@
 
         <button type="submit" id="btn-submit-login" class="w-full py-2.5 sm:py-3 bg-brand-dark hover:bg-black text-white font-bold rounded-xl text-xs sm:text-sm border-b-4 border-brand-lime shadow-lg active:scale-[0.98] transition flex items-center justify-center gap-2 mt-2">
           <i data-lucide="log-in" class="w-4 h-4 text-brand-lime"></i>
-          <span id="btn-submit-text">Iniciar Sesión</span>
+          <span id="btn-submit-text">Iniciar sesión</span>
         </button>
 
         <p class="text-center text-[10px] sm:text-[11px] text-slate-400 pt-1">
@@ -173,6 +220,7 @@
         </p>
       </form>
     </div>
+    <p class="login-approved-footer">SERVIPORTONES ELÉCTRICOS MARTÍNEZ · 2027 · v2.0.0</p>
   </div>
 
   <!-- VISTA PRINCIPAL (DASHBOARD) -->
@@ -228,7 +276,7 @@
             </div>
           </div>
 
-          <button onclick="app.logout()" class="p-1.5 sm:p-2 text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 rounded-xl transition" data-tooltip="Cerrar sesión" aria-label="Cerrar sesión">
+          <button id="btn-logout" type="button" onclick="app.logout()" class="p-1.5 sm:p-2 text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 rounded-xl transition" data-tooltip="Cerrar sesión" aria-label="Cerrar sesión">
             <i data-lucide="log-out" class="w-4 h-4 sm:w-5 sm:h-5"></i>
           </button>
 
@@ -288,7 +336,6 @@
             <option value="PENDIENTE">⏳ Pendientes</option>
             <option value="EN_PROCESO">⚙️ En Proceso</option>
             <option value="REALIZADA">✅ Realizadas</option>
-            <option value="NO_REALIZADA">⏳ Pendientes</option>
           </select>
 
           <details id="filter-tech-control" name="orders-filter-dropdown" class="order-filter-dropdown hidden">
@@ -368,22 +415,7 @@
           </div>
           <span id="audit-log-counter" class="text-xs font-black px-2 py-0.5 bg-slate-100 text-slate-700 rounded-lg shrink-0">0 Informes</span>
         </div>
-        <div class="overflow-x-auto -mx-1 sm:mx-0">
-          <table class="w-full text-left text-xs min-w-[550px]">
-            <thead class="bg-slate-50 text-slate-600 uppercase font-bold border-b">
-              <tr>
-                <th class="p-2">Fecha/Hora</th>
-                <th class="p-2">Técnico</th>
-                <th class="p-2">Cliente</th>
-                <th class="p-2">Estado</th>
-                <th class="p-2">Detalle</th>
-                <th class="p-2">Evidencias</th>
-              </tr>
-            </thead>
-            <tbody id="audit-log-tbody" class="divide-y divide-slate-100"></tbody>
-          </table>
-        </div>
-        <details id="audit-log-history" class="mt-3 rounded-xl border border-slate-200 bg-slate-50">
+        <details id="audit-log-history" class="mb-3 rounded-xl border border-slate-200 bg-slate-50">
           <summary class="flex cursor-pointer list-none items-center justify-between gap-3 px-3 py-2.5 text-xs font-bold text-slate-700">
             <span>Histórico semanal</span>
             <span id="audit-log-history-counter" class="rounded-lg bg-white px-2 py-1 text-[10px] font-bold text-slate-500">0 semanas</span>
@@ -410,11 +442,26 @@
             </div>
           </div>
         </details>
+        <div class="overflow-x-auto -mx-1 sm:mx-0">
+          <table class="w-full text-left text-xs min-w-[550px]">
+            <thead class="bg-slate-50 text-slate-600 uppercase font-bold border-b">
+              <tr>
+                <th class="p-2">Fecha/Hora</th>
+                <th class="p-2">Técnico</th>
+                <th class="p-2">Cliente</th>
+                <th class="p-2">Estado</th>
+                <th class="p-2">Detalle</th>
+                <th class="p-2">Evidencias</th>
+              </tr>
+            </thead>
+            <tbody id="audit-log-tbody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
       </section>
     </div>
 
     <footer class="bg-white border-t border-slate-200 py-3 text-center text-[11px] sm:text-xs text-slate-500 mt-auto">
-      <p><b class="text-slate-800">SERVIPORTONES ELÉCTRICOS MARTÍNEZ</b> &bull; Sistema Operativo Técnico &bull; 2026</p>
+      <p><b class="text-slate-800">SERVIPORTONES ELÉCTRICOS MARTÍNEZ</b> &bull; Sistema Operativo Técnico &bull; 2027 &bull; v2.0.0</p>
     </footer>
   </div>
 
@@ -541,25 +588,12 @@
             <p id="settings-modal-subtitle" class="text-[10px] sm:text-[11px] text-slate-300">Administración de credenciales y notificaciones</p>
           </div>
         </div>
-        <button onclick="app.closeSettingsModal()" class="text-slate-400 hover:text-white p-1">
+        <button id="btn-close-settings" type="button" onclick="app.closeSettingsModal()" aria-label="Cerrar configuración" class="text-slate-400 hover:text-white p-1">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
 
       <div class="p-4 space-y-3.5 overflow-y-auto flex-1 text-xs sm:text-sm">
-        <section id="settings-theme-section" class="bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-2">
-          <div class="flex items-center justify-between gap-2">
-            <div><h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-800">Temas visuales</h4><p class="text-[11px] text-slate-500 mt-0.5">Personaliza la ambientación de ServiPortones.</p></div>
-            <button id="btn-toggle-seasonal-themes" type="button" aria-expanded="false" onclick="app.toggleThemePicker()" class="seasonal-theme-toggle shrink-0 rounded-lg border border-slate-300 bg-white px-3 py-2 text-[11px] font-bold text-slate-700 hover:bg-slate-100"><i data-lucide="palette" aria-hidden="true"></i><span>Mostrar temas</span></button>
-          </div>
-          <div id="seasonal-theme-options" class="seasonal-theme-options grid grid-cols-2 gap-2 pt-1" aria-hidden="true">
-            <button type="button" data-seasonal-theme="classic" onclick="app.setSeasonalTheme('classic')" class="seasonal-theme-option rounded-lg border bg-white px-2.5 py-2 text-left text-xs font-semibold text-slate-700 transition"><span class="theme-swatch theme-swatch-classic" aria-hidden="true"></span>Tema Clásico</button>
-            <button type="button" data-seasonal-theme="christmas" onclick="app.setSeasonalTheme('christmas')" class="seasonal-theme-option rounded-lg border bg-white px-2.5 py-2 text-left text-xs font-semibold text-slate-700 transition"><span class="theme-swatch theme-swatch-christmas" aria-hidden="true"></span>Tema Navidad</button>
-            <button type="button" data-seasonal-theme="easter" onclick="app.setSeasonalTheme('easter')" class="seasonal-theme-option rounded-lg border bg-white px-2.5 py-2 text-left text-xs font-semibold text-slate-700 transition"><span class="theme-swatch theme-swatch-easter" aria-hidden="true"></span>Tema Pascua</button>
-            <button type="button" data-seasonal-theme="holy-week" onclick="app.setSeasonalTheme('holy-week')" class="seasonal-theme-option rounded-lg border bg-white px-2.5 py-2 text-left text-xs font-semibold text-slate-700 transition"><span class="theme-swatch theme-swatch-holy-week" aria-hidden="true"></span>Tema Semana Santa</button>
-            <button type="button" data-seasonal-theme="halloween" onclick="app.setSeasonalTheme('halloween')" class="seasonal-theme-option rounded-lg border bg-white px-2.5 py-2 text-left text-xs font-semibold text-slate-700 transition"><span class="theme-swatch theme-swatch-halloween" aria-hidden="true"></span>Tema Halloween</button>
-          </div>
-        </section>
         <section id="settings-admin-identities-section" class="hidden bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-2">
           <div><h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-800">Identidad del administrador</h4><p class="text-[11px] text-slate-500 mt-0.5">Lisbeth y Gabriela usan esta misma cuenta y comparten permisos y datos.</p></div>
           <div id="admin-identities-list" class="space-y-2"></div>
@@ -670,7 +704,7 @@
               <i data-lucide="users" class="w-4 h-4 text-brand-limeHover"></i>
               <span>Gestión de Trabajadores</span>
             </h4>
-            <div class="flex items-center gap-2"><span id="settings-users-count-badge" class="text-[10px] font-bold px-2 py-1 rounded-lg bg-brand-limeLight text-brand-limeHover">0 Trabajadores</span><button type="button" id="btn-toggle-create-worker" onclick="app.toggleCreateWorkerForm()" aria-expanded="false" class="create-contact-button"><i data-lucide="plus" class="h-3.5 w-3.5"></i><span>Crear contacto</span></button></div>
+            <div class="flex items-center gap-2"><span id="settings-users-count-badge" class="text-[10px] font-bold px-2 py-1 rounded-lg bg-brand-limeLight text-brand-limeHover">0 Trabajadores</span><button type="button" id="btn-toggle-create-worker" onclick="app.toggleCreateWorkerForm()" aria-expanded="false" class="create-contact-button"><i data-lucide="plus" class="h-3.5 w-3.5"></i><span>Crear empleado</span></button></div>
           </div>
 
 
@@ -721,7 +755,7 @@
           <img src="assets/media/spem-logo.png" class="app-modal-brand" alt="" aria-hidden="true">
           <h3 id="form-modal-title" class="text-xs sm:text-sm font-bold">Orden de Trabajo</h3>
         </div>
-        <button onclick="app.closeTaskModal()" class="text-slate-400 hover:text-white p-1">
+        <button type="button" onclick="app.closeTaskModal()" class="text-slate-400 hover:text-white p-1">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
@@ -1000,11 +1034,11 @@
   </div>
 
   <!-- JAVASCRIPT: LÓGICA DE LA APLICACIÓN -->
-<script src="assets/js/app-05.js?v=20261119-completed-before-urgent-1"></script>
+  <script src="assets/js/app-05.js?v=20261208-login-first-paint-2-static-splash"></script>
 <script src="assets/js/app-06.js?v=20261104-user-messages-1"></script>
 <link rel="stylesheet" href="assets/css/app-05.css" id="chat-hidden-overlay-fix">
 <link rel="stylesheet" href="assets/css/app-06.css" id="chat-hide-custom-emojis-mobile">
-<script id="settings-workspace-organizer" src="assets/js/app-07.js?v=20261104-user-messages-1"></script>
+<script id="settings-workspace-organizer" src="assets/js/app-07.js?v=20261208-settings-announcement-category-1"></script>
 <link rel="stylesheet" href="assets/css/app-07.css" id="settings-workspace-styles">
 <link rel="stylesheet" href="assets/css/app-08.css" id="modal-transparent-backdrops"><link rel="stylesheet" href="assets/css/app-09.css" id="settings-employees-shortcut-style"><link rel="stylesheet" href="assets/css/app-10.css" id="settings-admin-employees-shortcut-style"><link rel="stylesheet" href="assets/css/app-11.css" id="settings-contained-scroll"><link rel="stylesheet" href="assets/css/app-12.css" id="employee-edit-bubble-style">
 <link rel="stylesheet" href="assets/css/app-13.css" id="settings-category-cards-style">
@@ -1033,17 +1067,17 @@
 <script id="ios-chat-press-and-worker-admin-identity" src="assets/js/app-10.js"></script><script id="optimistic-chat-reaction-update" src="assets/js/app-11.js?v=20261104-user-messages-1"></script><link rel="stylesheet" href="assets/css/app-27.css" id="chat-header-admin-presence-card-sync">
 <script id="chat-header-admin-presence-card-sync" src="assets/js/app-12.js"></script><link rel="stylesheet" href="assets/css/app-28.css" id="chat-header-admin-identity-cleanup">
 <script id="chat-header-admin-identity-cleanup" src="assets/js/app-13.js"></script><link rel="stylesheet" href="assets/css/app-29.css" id="seasonal-chat-admin-card-and-unread-red-alert"><link rel="stylesheet" href="assets/css/app-30.css?v=20261109-free-assignee-green-1">
-<link rel="stylesheet" href="assets/css/app-31.css?v=20261109-paid-balance-zero-1" id="payments-login-compact-style">
+<link rel="stylesheet" href="assets/css/app-31.css?v=20261207-consolidated-tabs-1" id="payments-login-compact-style">
 <link rel="stylesheet" href="assets/css/app-32.css?v=20261028-mobile-header-single-row-1" id="mobile-contact-halloween-splash-fix">
-<script id="payment-document-control" src="assets/js/app-14.js?v=20261111-confirm-paid-reopen-1"></script>
+<script id="payment-document-control" src="assets/js/app-14.js?v=20261208-search-pending-paid-1"></script>
 <link rel="stylesheet" href="assets/css/app-33.css?v=20261028-presence-archive-details-2">
-<script id="announcement-mobile-chat-status-fix" src="assets/js/app-33.js?v=20261028-announcement-mobile-chat-status-1"></script>
+<script id="announcement-mobile-chat-status-fix" src="assets/js/app-33.js?v=20261208-announcement-order-top-after-credits-1"></script>
 <script id="archived-order-address-disclosure" src="assets/js/app-36.js?v=20261127-reports-only-route-1"></script>
 <script id="order-access-route-icons-fix" src="assets/js/app-37.js?v=20261109-worker-release-free-orders-1"></script>
-<script id="worker-order-report-permissions" src="assets/js/app-38.js?v=20261028-worker-order-report-2"></script>
+<script id="worker-order-report-permissions" src="assets/js/app-38.js?v=20261205-button-flow-restored-1"></script>
 <link rel="stylesheet" href="assets/css/app-34.css?v=20261028-admin-mobile-chat-profile-2" id="admin-mobile-chat-profile-fix">
 <link rel="stylesheet" href="assets/css/app-35.css?v=20261028-order-sheet-1" id="compact-order-sheet-style">
-<script id="unified-order-sheet-view" src="assets/js/app-39.js?v=20261109-order-deposit-detail-role-1"></script>
+<script id="unified-order-sheet-view" src="assets/js/app-39.js?v=20261205-button-flow-restored-1"></script>
 <link rel="stylesheet" href="assets/css/app-40.css?v=20261028-order-form-date-1" id="compact-order-form-date-style">
 <script id="task-date-toggle-fix" src="assets/js/app-40.js?v=20261028-order-form-date-1"></script>
 <link rel="stylesheet" href="assets/css/app-41.css?v=20261029-chat-brand-icon-white-close-15" id="premium-order-chat-style">
@@ -1051,18 +1085,18 @@
 <script id="premium-order-chat-presentation" src="assets/js/app-41.js?v=20261029-chat-minimized-toggle-13"></script>
 <link rel="stylesheet" href="assets/css/app-42.css?v=20261029-chat-mobile-keyboard-clean-1" id="chat-mobile-keyboard-clean-style">
 <script id="chat-mobile-keyboard-clean" src="assets/js/app-42.js?v=20261029-chat-mobile-keyboard-clean-1"></script>
-<link rel="stylesheet" href="assets/css/app-43.css?v=20261113-quote-images-clean-2" id="professional-quotes-module-style">
+<link rel="stylesheet" href="assets/css/app-43.css?v=20261208-quote-scrollbar-gutter-1" id="professional-quotes-module-style">
 <script id="professional-quotes-module" src="assets/js/app-43.js?v=20261118-single-order-quote-link-1"></script>
-<script id="professional-quotes-followup" src="assets/js/app-44.js?v=20261118-single-order-quote-link-1"></script>
+<script id="professional-quotes-followup" src="assets/js/app-44.js?v=20261208-incremental-quote-archive-1"></script>
 <link rel="stylesheet" href="assets/css/app-45.css?v=local-chat-stability-1" id="chat-reaction-overlay-fix">
 <script id="local-chat-quote-interaction-fix" src="assets/js/app-45.js?v=20261105-independent-chat-windows-2"></script>
 <link rel="stylesheet" href="assets/css/app-46.css?v=20261031-quote-equal-order-actions-1" id="quote-button-assign-tile-size">
-<script id="mobile-chat-client-directory" src="assets/js/app-47.js?v=20261127-client-directory-dedupe-1"></script>
+<script id="mobile-chat-client-directory" src="assets/js/app-47.js?v=20261208-client-modal-v2-glass-grid-3"></script>
 <link rel="stylesheet" href="assets/css/app-49.css?v=20261030-mobile-chat-keyboard-anchor-1" id="mobile-chat-keyboard-anchor-style">
 <link rel="stylesheet" href="assets/css/app-50.css?v=20261031-invoice-tab-visible-fix-1" id="mobile-ops-invoice-view-fix">
 <link rel="stylesheet" href="assets/css/app-51.css?v=20261102-emoji-mobile-hidden-2" id="chat-sticker-button-visible">
 <link rel="stylesheet" href="assets/css/app-52.css?v=20261030-client-search-stable-2" id="client-search-stable-style">
-<script id="client-search-stable" src="assets/js/app-52.js?v=20261127-client-directory-dedupe-1"></script>
+<script id="client-search-stable" src="assets/js/app-52.js?v=20261208-client-directory-actions-binding-4"></script>
 <script id="clean-invoice-navigation" src="assets/js/app-53.js?v=20261106-isolated-module-dom-2"></script>
 <link rel="stylesheet" href="assets/css/app-54.css?v=20261031-nav-uniform-5" id="orders-nav-artwork-style">
 <script id="orders-nav-artwork" src="assets/js/app-54.js?v=20261106-reports-active-nav-1"></script>
@@ -1072,27 +1106,27 @@
 <link rel="stylesheet" href="assets/css/app-59.css?v=20261102-mobile-nav-balanced-1">
 <link rel="stylesheet" href="assets/css/app-60.css?v=20261031-nav-hover-active-restored-3">
 <link rel="stylesheet" href="assets/css/app-55.css?v=20261031-all-accesses-same-size-7" id="quote-tile-uniform-style">
-<script id="independent-order-views" src="assets/js/app-55.js?v=20261110-presence-view-scope-1"></script>
+<script id="independent-order-views" src="assets/js/app-55.js?v=20261207-restore-context-after-quick-quote-1"></script>
 <link rel="stylesheet" href="assets/css/app-63.css?v=20261031-archived-orders-search-invoice-summary-1" id="archived-orders-search-invoice-summary-style">
 <script id="archived-orders-search-invoice-summary" src="assets/js/app-63.js?v=20261031-archived-orders-search-invoice-summary-1"></script>
 <link rel="stylesheet" href="assets/css/app-64.css?v=20261031-quotes-search-stable-summary-1" id="quotes-search-stable-summary-style">
 <link rel="stylesheet" href="assets/css/app-66.css?v=20261106-menu-canonical-order-1">
 <script id="mobile-dashboard-chat-fix" src="assets/js/app-66.js?v=20261105-report-action-group-1"></script>
-<link rel="stylesheet" href="assets/css/app-67.css?v=20261128-maintenance-confirmation-blue-1" id="system-dialogs-style">
-<script id="system-dialogs" src="assets/js/app-67.js?v=20261128-maintenance-confirmation-blue-1"></script>
+<link rel="stylesheet" href="assets/css/app-67.css?v=20261207-backdrop-unblocks-next-click-1" id="system-dialogs-style">
+<script id="system-dialogs" src="assets/js/app-67.js?v=20261208-system-modal-close-motion-1"></script>
 <script id="order-service-location" src="assets/js/app-68.js?v=20261109-order-deposit-history-1"></script>
 <script id="local-form-drafts" src="assets/js/app-69.js?v=20261203-lock-order-identity-1"></script>
 <link rel="stylesheet" href="assets/css/app-70.css?v=20261127-report-pdf-pagination-signature-5" id="technical-reports-style">
-<script id="technical-reports-module" src="assets/js/app-70.js?v=20261127-reports-only-route-2"></script>
+<script id="technical-reports-module" src="assets/js/app-70.js?v=20261208-audit-admin-actor-1"></script>
 <link rel="stylesheet" href="assets/css/app-80.css?v=20261109-worker-start-indicator-1" id="order-materials-style">
 <script id="order-materials-module" src="assets/js/app-80.js?v=20261118-preserve-free-order-status-1"></script>
 <link rel="stylesheet" href="assets/css/app-72.css?v=20261106-menu-canonical-order-1" id="mobile-nav-compact-style">
 <link rel="stylesheet" href="assets/css/app-73.css?v=20261106-consolidated-edit-order-1" id="payment-internal-notes-style">
 <link rel="stylesheet" href="assets/css/app-74.css?v=20261106-desktop-wide-dashboard-1" id="desktop-wide-dashboard-style">
-<script id="payment-internal-notes" src="assets/js/app-73.js?v=20261106-consolidated-edit-order-1"></script>
+  <script id="payment-internal-notes" src="assets/js/app-73.js?v=20261205-button-flow-restored-1"></script>
 <script id="unified-live-search" src="assets/js/app-75.js?v=20261106-isolated-module-dom-2"></script>
-<link rel="stylesheet" href="assets/css/app-76.css?v=20261107-active-order-warning-1" id="active-order-duplicate-warning-style">
-<script id="active-order-duplicate-warning" src="assets/js/app-76.js?v=20261203-active-order-id-match-1"></script>
+<link rel="stylesheet" href="assets/css/app-76.css?v=20261207-backdrop-unblocks-next-click-1" id="active-order-duplicate-warning-style">
+<script id="active-order-duplicate-warning" src="assets/js/app-76.js?v=20261207-backdrop-unblocks-next-click-1"></script>
 <link rel="stylesheet" href="assets/css/app-77.css?v=20261107-mobile-contact-suggestions-1">
 <script id="mobile-contact-suggestions" src="assets/js/app-77.js?v=20261107-mobile-contact-suggestions-1"></script>
 <link rel="stylesheet" href="assets/css/app-78.css?v=20261113-quote-images-clean-2" id="quote-fixed-a4-preview-style">
@@ -1103,8 +1137,31 @@
 <link rel="stylesheet" href="assets/css/app-82.css?v=20261112-dashboard-cleanup-1" id="dashboard-cleanup-style">
 <script id="dashboard-cleanup" src="assets/js/app-82.js?v=20261112-dashboard-cleanup-1"></script>
 <link rel="stylesheet" href="assets/css/app-83.css?v=20261128-maintenance-reminders-1" id="maintenance-reminders-style">
-<script id="maintenance-reminders" src="assets/js/app-83.js?v=20261128-maintenance-open-order-2"></script>
+<script id="maintenance-reminders" src="assets/js/app-83.js?v=20261205-actions-rebuilt-3"></script>
+<link rel="stylesheet" href="assets/css/next-gen-v2-local.css?v=20261208-scroll-render-optimization-4-clients-dark-pagination" id="next-gen-v2-local-style">
+<script id="next-gen-v2-local-experience" src="assets/js/next-gen-v2-local.js?v=20261207-kanban-idempotent-lanes-1"></script>
+  <script id="order-actions-stable-dispatch" src="assets/js/app-85.js?v=20261207-native-click-dispatch-1"></script>
+  <link rel="stylesheet" href="assets/css/app-86.css?v=20261207-clean-modal-backgrounds-18" id="clean-modal-backgrounds">
+  <script id="payment-action-selection-feedback" src="assets/js/app-87.js?v=20261207-action-selection-feedback-7"></script>
+  <link rel="stylesheet" href="assets/css/app-88.css?v=20261207-order-action-spacing-2" id="order-action-spacing-style">
+  <link rel="stylesheet" href="assets/css/app-89.css?v=20261207-payment-table-no-scroll-1" id="payment-table-fit-style">
+  <link rel="stylesheet" href="assets/css/app-90.css?v=20261207-maintenance-scheduled-blue-1" id="maintenance-scheduled-indicator-style">
+  <script id="global-context-restoration" src="assets/js/app-91.js?v=20261208-context-restoration-top-1"></script>
+  <link rel="stylesheet" href="assets/css/app-92.css?v=20261207-clean-settings-panel-1" id="clean-settings-panel-style">
+  <script id="quick-action-close-on-admin-navigation" src="assets/js/app-92.js?v=20261208-close-quick-actions-on-switch-6"></script>
+  <link rel="stylesheet" href="assets/css/app-93.css?v=20261207-sidebar-desktop-icon-1" id="sidebar-desktop-spem-icon-style">
+  <link rel="stylesheet" href="assets/css/app-94.css?v=20261207-agenda-today-clean-cards-1" id="agenda-today-clean-cards-style">
+  <link rel="stylesheet" href="assets/css/app-95.css?v=20261207-order-assignee-menu-6" id="order-assignee-menu-style">
+  <script id="order-assignee-menu" src="assets/js/app-95.js?v=20261207-order-assignee-menu-6"></script>
+  <link rel="stylesheet" href="assets/css/app-96.css?v=20261207-audit-log-source-reference-1" id="audit-log-source-reference-style">
+  <script id="audit-log-source-reference" src="assets/js/app-96.js?v=20261208-audit-admin-actor-1"></script>
+  <link rel="stylesheet" href="assets/css/app-97.css?v=20261207-order-status-row-grid-1" id="order-status-row-grid-style">
+  <link rel="stylesheet" href="assets/css/app-98.css?v=20261207-hide-quote-condo-filter-1" id="hide-quote-condo-filter-style">
+  <link rel="stylesheet" href="assets/css/app-99.css?v=20261208-login-approved-desktop-mobile-7" id="approved-login-design">
+  <link rel="stylesheet" href="assets/css/app-100.css?v=20261208-premium-dark-document-isolation-20" id="premium-dark-document-isolation-style">
+  <link rel="stylesheet" href="assets/css/app-101.css?v=20261208-system-modal-motion-8" id="system-modal-motion-style">
+  <script id="system-modal-origin-motion" src="assets/js/app-102.js?v=20261208-system-modal-origin-motion-4-scroll-unlock"></script>
+  <link rel="stylesheet" href="assets/css/app-103.css?v=20261208-client-editor-overlay-clear-4-scroll-lock-layout-stability-2" id="unified-premium-ui-surfaces-style">
+  <script id="worker-rail-scrollbar-stability" src="assets/js/app-104.js?v=20261208-modal-scrollbar-compensation-1"></script>
 </body>
 </html>
-
-

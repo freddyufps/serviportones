@@ -1,0 +1,15 @@
+/* Sustituye únicamente la casita del distintivo lateral por el icono SPEM de escritorio. */
+.ng-brand-mark {
+  overflow: hidden !important;
+  border: 0 !important;
+  border-radius: 9px !important;
+  background-color: transparent !important;
+  background-image: url('../img/pwa/serviportones-install-192-v3.png') !important;
+  background-position: center !important;
+  background-repeat: no-repeat !important;
+  background-size: 100% 100% !important;
+}
+
+.ng-brand-mark > .ng-icon {
+  display: none !important;
+}

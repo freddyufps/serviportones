@@ -11,6 +11,9 @@
     if (b.sequence !== null && a.sequence === null) return 1;
     return a.index - b.index;
   }).map(entry => entry.quote);
+  const quoteRenderSignature = quote => JSON.stringify([
+    quote?.number,quote?.client,quote?.condo,quote?.date,quote?.advisor,quote?.total
+  ]);
   const dbOpen = () => new Promise((resolve,reject) => { const r=indexedDB.open('serviportones_quote_handles',1); r.onupgradeneeded=()=>r.result.createObjectStore('handles'); r.onsuccess=()=>resolve(r.result); r.onerror=()=>reject(r.error); });
   const getDir = async () => { const db=await dbOpen(); return new Promise((resolve,reject)=>{ const r=db.transaction('handles').objectStore('handles').get('export'); r.onsuccess=()=>{db.close();resolve(r.result)}; r.onerror=()=>{db.close();reject(r.error)}; }); };
   const putDir = async h => { const db=await dbOpen(); return new Promise((resolve,reject)=>{ const tx=db.transaction('handles','readwrite'); tx.objectStore('handles').put(h,'export'); tx.oncomplete=()=>{db.close();resolve()}; tx.onerror=()=>{db.close();reject(tx.error)}; }); };
@@ -20,9 +23,52 @@
     async chooseQuoteDirectory(){ if(this.currentUser?.role!=='admin')return this.showToast('Acceso reservado al Administrador.','error');if(!window.isSecureContext||!window.showDirectoryPicker)return this.showToast('Este navegador no permite elegir carpetas. Los PDF se guardarán en la ubicación configurada en Descargas.','info'); try { const h=await window.showDirectoryPicker({id:'serviportones-quotes',mode:'readwrite'});this.quoteDirectoryHandle=h;this.quoteSettings=this.quoteSettings||{};this.quoteSettings.directoryName=h.name;localStorage.setItem('spem_quote_settings_v1',JSON.stringify(this.quoteSettings));const label=document.getElementById('quote-directory-label');if(label)label.textContent=h.name;try{await putDir(h);this.showToast('Carpeta guardada para futuras cotizaciones.','success')}catch(storageError){console.warn('[COTIZACIONES] Carpeta disponible en esta sesión, pero no se pudo persistir.',storageError);this.showToast('Carpeta seleccionada para esta sesión; no se pudo guardar la preferencia.','info')} } catch(e){if(e.name!=='AbortError')this.showToast('No se pudo elegir la carpeta. Revisa los permisos del navegador.','error');} },
     async resetQuoteDirectory(){ if(this.currentUser?.role!=='admin')return this.showToast('Acceso reservado al Administrador.','error');try { if(window.indexedDB)await clearDir();this.quoteDirectoryHandle=null;this.quoteSettings=this.quoteSettings||{};delete this.quoteSettings.directoryName;localStorage.setItem('spem_quote_settings_v1',JSON.stringify(this.quoteSettings));const label=document.getElementById('quote-directory-label');if(label)label.textContent='Usar ubicación de Descargas del navegador';this.showToast('Se restableció la carpeta de descargas.','success'); } catch(e){console.error('[COTIZACIONES] No se pudo restablecer la carpeta.',e);this.showToast('No se pudo restablecer la carpeta.','error');} },
     quoteSummaryMarkup(){ const quotes=this.quotes||[],value=quotes.reduce((sum,q)=>sum+(Number(q.total)||0),0),clients=new Set(quotes.map(q=>String(q.client||'').trim().toLocaleLowerCase('es')).filter(Boolean)).size,now=new Date(),month=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`,money=n=>new Intl.NumberFormat('es-CO',{style:'currency',currency:'COP',maximumFractionDigits:0}).format(Number(n)||0),stat=(label,amount)=>'<article><span>'+label+'</span><b>'+amount+'</b></article>'; return '<section class="payment-summary quotes-summary" aria-label="Resumen de cotizaciones">'+stat('Cotizaciones registradas',quotes.length)+stat('Valor total cotizado',money(value))+stat('Clientes con propuesta',clients)+stat('Promedio por propuesta',money(quotes.length?value/quotes.length:0))+stat('Cotizaciones de este mes',quotes.filter(q=>String(q.date||'').startsWith(month)).length)+'</section><div class="quotes-visible-count" id="quotes-visible-count"></div>'; },
-    quoteArchiveMarkup(){ const quotes=newestQuotes(this.quotes),values=k=>[...new Set(quotes.map(q=>q[k]).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'es')),opts=(a,label)=>'<option value="">'+label+'</option>'+a.map(x=>'<option value="'+esc(x)+'">'+esc(x)+'</option>').join(''),rows=quotes.map(q=>this.quoteRow(q).replace(/class=(['"])quote-archive-row\1/, 'class="quote-archive-row" data-quote-id="'+esc(q.id)+'"')).join(''),empty=rows?'':'<div class="quotes-empty" id="quotes-empty-state"><span>✦</span><b>Aún no hay cotizaciones</b><p>Las propuestas guardadas aparecerán aquí.</p></div>'; return '<div class="quotes-archive"><div class="quotes-archive-heading"><div><span class="quote-form-kicker">ARCHIVO COMERCIAL</span><h3>Cotizaciones Archivadas</h3><p>Consulta y administra tus propuestas.</p></div><button onclick="app.openQuoteForm()">＋ Nueva cotización</button></div>'+this.quoteSummaryMarkup()+'<div class="quotes-filters"><input id="quotes-search" type="search" name="quote-archive-search-query" role="searchbox" aria-autocomplete="none" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" inputmode="search" data-form-type="other" data-lpignore="true" data-1p-ignore="true" placeholder="Buscar cliente, número o condominio" aria-label="Buscar cotizaciones archivadas"><input id="quotes-month" type="month" onchange="app.filterQuotes()"><select id="quotes-client" onchange="app.filterQuotes()">'+opts(values('client'),'Todos los clientes')+'</select><select id="quotes-condo" onchange="app.filterQuotes()">'+opts(values('condo'),'Todos los condominios')+'</select><select id="quotes-advisor" onchange="app.filterQuotes()">'+opts(values('advisor'),'Todos los asesores')+'</select></div><div id="quotes-archive-list">'+rows+empty+'<div class="quotes-empty hidden" id="quotes-no-results"><span>⌕</span><b>Sin resultados para esos filtros</b><p>Prueba cambiando la búsqueda o los filtros.</p></div></div></div>'; },
+    quoteArchiveMarkup(){ const quotes=newestQuotes(this.quotes),values=k=>[...new Set(quotes.map(q=>q[k]).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'es')),opts=(a,label)=>'<option value="">'+label+'</option>'+a.map(x=>'<option value="'+esc(x)+'">'+esc(x)+'</option>').join(''),rows=quotes.map(q=>this.quoteRow(q).replace(/class=(['"])quote-archive-row\1/, 'class="quote-archive-row" data-quote-id="'+esc(q.id)+'" data-quote-render-signature="'+esc(quoteRenderSignature(q))+'"')).join(''),empty=rows?'':'<div class="quotes-empty" id="quotes-empty-state"><span>✦</span><b>Aún no hay cotizaciones</b><p>Las propuestas guardadas aparecerán aquí.</p></div>'; return '<div class="quotes-archive"><div class="quotes-archive-heading"><div><span class="quote-form-kicker">ARCHIVO COMERCIAL</span><h3>Cotizaciones Archivadas</h3><p>Consulta y administra tus propuestas.</p></div><button onclick="app.openQuoteForm()">＋ Nueva cotización</button></div>'+this.quoteSummaryMarkup()+'<div class="quotes-filters"><input id="quotes-search" type="search" name="quote-archive-search-query" role="searchbox" aria-autocomplete="none" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" inputmode="search" data-form-type="other" data-lpignore="true" data-1p-ignore="true" placeholder="Buscar cliente, número o condominio" aria-label="Buscar cotizaciones archivadas"><input id="quotes-month" type="month" onchange="app.filterQuotes()"><select id="quotes-client" onchange="app.filterQuotes()">'+opts(values('client'),'Todos los clientes')+'</select><select id="quotes-condo" onchange="app.filterQuotes()">'+opts(values('condo'),'Todos los condominios')+'</select><select id="quotes-advisor" onchange="app.filterQuotes()">'+opts(values('advisor'),'Todos los asesores')+'</select></div><div id="quotes-archive-list">'+rows+empty+'<div class="quotes-empty hidden" id="quotes-no-results"><span>⌕</span><b>Sin resultados para esos filtros</b><p>Prueba cambiando la búsqueda o los filtros.</p></div></div></div>'; },
     updateQuoteArchiveSummary(){ const root=document.querySelector('#quotes-view-container .quotes-archive, #quotes-shell:not(.hidden) .quotes-archive'); if(!root)return; const values=this.quoteSummaryMarkup().match(/<article>[\s\S]*?<\/article>/g)||[]; root.querySelector('.quotes-summary')?.replaceChildren(...values.map(html=>{const template=document.createElement('template');template.innerHTML=html;return template.content.firstElementChild})); },
-    refreshQuoteArchiveRows(force=false){ if(!this.quoteArchiveInlineOpen)return; const root=document.querySelector('#quotes-view-container .quotes-archive'); if(!root)return; const search=root.querySelector('#quotes-search'); if(!force&&search&&document.activeElement===search){this.quoteArchiveRowsRefreshPending=true;return} const list=root.querySelector('#quotes-archive-list'); if(!list)return; const rows=newestQuotes(this.quotes).map(q=>this.quoteRow(q).replace(/class=(['"])quote-archive-row\1/, 'class="quote-archive-row" data-quote-id="'+esc(q.id)+'"')).join(''),empty=rows?'':'<div class="quotes-empty" id="quotes-empty-state"><span>✦</span><b>Aún no hay cotizaciones</b><p>Las propuestas guardadas aparecerán aquí.</p></div>'; list.innerHTML=rows+empty+'<div class="quotes-empty hidden" id="quotes-no-results"><span>⌕</span><b>Sin resultados para esos filtros</b><p>Prueba cambiando la búsqueda o los filtros.</p></div>'; this.quoteArchiveRowsRefreshPending=false; this.updateQuoteArchiveSummary(); this.filterQuotes(); },
+    refreshQuoteArchiveRows(force=false){
+      if(!this.quoteArchiveInlineOpen)return;
+      const root=document.querySelector('#quotes-view-container .quotes-archive');
+      if(!root)return;
+      const search=root.querySelector('#quotes-search');
+      if(!force&&search&&document.activeElement===search){this.quoteArchiveRowsRefreshPending=true;return}
+      const list=root.querySelector('#quotes-archive-list');
+      if(!list)return;
+
+      const oldRows=[...list.querySelectorAll('.quote-archive-row[data-quote-id]')];
+      const existing=new Map(oldRows.map(row=>[row.dataset.quoteId,row]));
+      const nextRows=[];
+      for(const quote of newestQuotes(this.quotes)){
+        const id=String(quote?.id??'');
+        const signature=quoteRenderSignature(quote);
+        const current=existing.get(id);
+        if(current&&current.dataset.quoteRenderSignature===signature){
+          nextRows.push(current);
+        }else{
+          const markup=this.quoteRow(quote).replace(/class=(['"])quote-archive-row\1/, 'class="quote-archive-row" data-quote-id="'+esc(id)+'"');
+          const template=document.createElement('template');
+          template.innerHTML=markup;
+          const row=template.content.firstElementChild;
+          if(!row)continue;
+          row.dataset.quoteId=id;
+          row.dataset.quoteRenderSignature=signature;
+          nextRows.push(row);
+        }
+        existing.delete(id);
+      }
+
+      const sameOrder=oldRows.length===nextRows.length&&oldRows.every((row,index)=>row.dataset.quoteId===nextRows[index].dataset.quoteId);
+      if(sameOrder){
+        oldRows.forEach((row,index)=>{if(row!==nextRows[index])row.replaceWith(nextRows[index])});
+      }else{
+        const emptyNode=list.querySelector('#quotes-empty-state')||(()=>{const template=document.createElement('template');template.innerHTML='<div class="quotes-empty" id="quotes-empty-state"><span>✦</span><b>Aún no hay cotizaciones</b><p>Las propuestas guardadas aparecerán aquí.</p></div>';return template.content.firstElementChild})();
+        const noResultsNode=list.querySelector('#quotes-no-results')||(()=>{const template=document.createElement('template');template.innerHTML='<div class="quotes-empty hidden" id="quotes-no-results"><span>⌕</span><b>Sin resultados para esos filtros</b><p>Prueba cambiando la búsqueda o los filtros.</p></div>';return template.content.firstElementChild})();
+        list.replaceChildren(...nextRows,...(nextRows.length?[]:[emptyNode]),noResultsNode);
+      }
+
+      this.quoteArchiveRowsRefreshPending=false;
+      this.updateQuoteArchiveSummary();
+      this.filterQuotes();
+    },
     quoteArchiveInlineOpen:false,
     quoteArchiveCommittedSearch:'',
     quoteArchiveRowsRefreshPending:false,

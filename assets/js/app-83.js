@@ -152,83 +152,84 @@
     track.style.setProperty('--maintenance-scroll-start', `${viewportWidth}px`);
     track.style.setProperty('--maintenance-scroll-end', `${width}px`);
     track.style.setProperty('--maintenance-scroll-duration', `${Math.max(24, Math.min(70, (viewportWidth + width) / 30))}s`);
-    if (window.lucide) window.lucide.createIcons();
+    if (window.lucide) window.lucide.createIcons({ root:bar });
   }
 
   function buttonMarkup(task) {
     const active = task?.maintenanceReminder?.enabled !== false && Number(task?.maintenanceReminder?.dueAt) > 0;
     const due = active ? new Intl.DateTimeFormat('es-CO', { day:'2-digit', month:'short', year:'numeric' }).format(new Date(Number(task.maintenanceReminder.dueAt))) : '';
-    return `<div class="maintenance-reminder-action-wrap"><button type="button" class="maintenance-reminder-action${active ? ' is-scheduled' : ''}" data-maintenance-reminder-toggle="${safe(task.id)}" aria-label="${active ? 'Desactivar recordatorio de mantenimiento' : 'Activar recordatorio de mantenimiento por cuatro meses'}" aria-pressed="${active}" title="${active ? `Recordatorio de mantenimiento activo · ${safe(due)}` : 'Activar recordatorio de mantenimiento por cuatro meses'}"><i data-lucide="bell-ring" aria-hidden="true"></i></button></div>`;
+    const state = `${active ? 'active' : 'inactive'}:${active ? Number(task.maintenanceReminder.dueAt) : ''}`;
+    return `<div class="maintenance-reminder-action-wrap"><button type="button" class="maintenance-reminder-action${active ? ' is-scheduled' : ''}" data-maintenance-reminder-toggle="${safe(task.id)}" data-sp-action="payment-maintenance" data-sp-order-id="${safe(task.id)}" data-maintenance-reminder-state="${state}" aria-label="${active ? 'Desactivar recordatorio de mantenimiento' : 'Activar recordatorio de mantenimiento por cuatro meses'}" aria-pressed="${active}" title="${active ? `Recordatorio de mantenimiento activo · ${safe(due)}` : 'Activar recordatorio de mantenimiento por cuatro meses'}"><i data-lucide="bell-ring" aria-hidden="true"></i></button></div>`;
   }
 
   function renderActions(app) {
     const panel = document.getElementById('archived-documents-panel');
     if (!panel || panel.classList.contains('hidden') || !isAdmin(app)) return;
     const taskById = new Map((app.tasks || []).map(task => [String(task.id), task]));
+    const newIconRoots = [];
     panel.querySelectorAll('.payment-table tbody tr').forEach(row => {
       const id = row.cells?.[1]?.querySelector('small')?.textContent?.trim();
       const task = id && taskById.get(id);
       const actions = row.querySelector('.payment-order-actions');
       if (!task || !actions) return;
+      const active = task?.maintenanceReminder?.enabled !== false && Number(task?.maintenanceReminder?.dueAt) > 0;
+      const state = `${active ? 'active' : 'inactive'}:${active ? Number(task.maintenanceReminder.dueAt) : ''}`;
+      if (actions.querySelector('.maintenance-reminder-action')?.dataset.maintenanceReminderState === state) return;
       actions.querySelector('.maintenance-reminder-action-wrap')?.remove();
       actions.insertAdjacentHTML('beforeend', buttonMarkup(task));
+      newIconRoots.push(actions.lastElementChild);
     });
     panel.querySelectorAll('.payment-mobile-card').forEach(card => {
       const top = card.querySelector('.payment-mobile-top')?.textContent || '';
-      const id = [...taskById.keys()].find(key => top.endsWith(`· ${key}`));
+      const id = top.includes('·') ? top.slice(top.lastIndexOf('·') + 1).trim() : '';
       const task = id && taskById.get(id);
       const actions = card.querySelector('.payment-order-actions-mobile');
       if (!task || !actions) return;
+      const active = task?.maintenanceReminder?.enabled !== false && Number(task?.maintenanceReminder?.dueAt) > 0;
+      const state = `${active ? 'active' : 'inactive'}:${active ? Number(task.maintenanceReminder.dueAt) : ''}`;
+      if (actions.querySelector('.maintenance-reminder-action')?.dataset.maintenanceReminderState === state) return;
       actions.querySelector('.maintenance-reminder-action-wrap')?.remove();
       actions.insertAdjacentHTML('beforeend', buttonMarkup(task));
+      newIconRoots.push(actions.lastElementChild);
     });
-    if (window.lucide) window.lucide.createIcons({ root:panel });
+    if (window.lucide) newIconRoots.forEach(root => root && window.lucide.createIcons({ root }));
   }
 
-  function installPanelHandlers(panel) {
-    if (!panel || panel.dataset.maintenanceReminderReady === 'true') return;
-    panel.dataset.maintenanceReminderReady = 'true';
-    panel.addEventListener('click', async event => {
-      const toggle = event.target.closest('[data-maintenance-reminder-toggle]');
-      if (!toggle) return;
-      event.preventDefault();
-      if (toggle.disabled) return;
-      toggle.disabled = true;
+  async function toggleMaintenanceReminder(app, toggle) {
+    if (!toggle || toggle.dataset.maintenanceReminderPending === 'true') return;
+    toggle.dataset.maintenanceReminderPending = 'true';
+    toggle.disabled = true;
+    try {
       const id = toggle.dataset.maintenanceReminderToggle;
-      const task = (window.app?.tasks || []).find(item => String(item.id) === String(id));
-      if (!task || !isAdmin(window.app)) { toggle.disabled = false; return window.app?.showToast?.('Solo el administrador puede programar recordatorios.', 'error'); }
-      if (!window.db || !navigator.onLine) { toggle.disabled = false; return window.app?.showToast?.('Conéctate a internet para guardar el recordatorio.', 'error'); }
+      const task = (app?.tasks || []).find(item => String(item.id) === String(id));
+      if (!task || !isAdmin(app)) return app?.showToast?.('Solo el administrador puede programar recordatorios.', 'error');
+      if (!window.db || !navigator.onLine) return app?.showToast?.('Conéctate a internet para guardar el recordatorio.', 'error');
       const previous = task.maintenanceReminder;
       const active = previous?.enabled !== false && Number(previous?.dueAt) > 0;
       const activating = !active;
-      const confirmed = await askConfirmation(window.app,
+      const confirmed = await askConfirmation(app,
         activating
           ? 'Se activará un recordatorio de mantenimiento para esta orden. La primera alerta aparecerá cuatro meses después de la fecha del servicio y se repetirá cada cuatro meses.'
           : 'Se desactivará el recordatorio de mantenimiento de esta orden y dejarán de aparecer sus próximas alertas.',
         { title:activating ? 'Activar recordatorio' : 'Desactivar recordatorio', confirmText:activating ? 'Activar' : 'Desactivar', cancelText:'Cancelar', icon:activating ? 'success' : 'warning', variant:activating ? 'info' : 'danger' }
       );
-      if (!confirmed) { toggle.disabled = false; return; }
+      if (!confirmed) return;
       let nextReminder;
       if (activating) {
         const base = previous ? Date.now() : serviceTimestamp(task);
         nextReminder = { ...(previous || {}), enabled:true, intervalMonths:4, serviceAt:base, dueAt:addMonths(base, 4), createdAt:previous?.createdAt || Date.now(), updatedAt:Date.now() };
       } else nextReminder = { ...previous, enabled:false, disabledAt:Date.now(), updatedAt:Date.now() };
-      await persistReminder(window.app, task, nextReminder, activating ? 'Recordatorio activado; se repetirá cada cuatro meses.' : 'Recordatorio desactivado.');
-      toggle.disabled = false;
-    });
+      await persistReminder(app, task, nextReminder, activating ? 'Recordatorio activado; se repetirá cada cuatro meses.' : 'Recordatorio desactivado.');
+    } finally {
+      if (toggle.isConnected) {
+        delete toggle.dataset.maintenanceReminderPending;
+        toggle.disabled = false;
+      }
+    }
   }
 
   const proto = PortonProApp.prototype;
-  if (typeof proto.ensureDocumentControlPanel === 'function' && !proto.ensureDocumentControlPanel.__maintenanceReminders83) {
-    const original = proto.ensureDocumentControlPanel;
-    const wrapped = function (...args) {
-      const panel = original.apply(this, args);
-      installPanelHandlers(panel);
-      return panel;
-    };
-    wrapped.__maintenanceReminders83 = true;
-    proto.ensureDocumentControlPanel = wrapped;
-  }
+  proto.toggleMaintenanceReminder = toggleMaintenanceReminder;
   if (typeof proto.renderDocumentControlRecords === 'function' && !proto.renderDocumentControlRecords.__maintenanceReminders83) {
     const original = proto.renderDocumentControlRecords;
     const wrapped = function (...args) {

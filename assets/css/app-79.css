@@ -11,7 +11,7 @@
   background-color: #fff0f1 !important;
   border-color: #ef4444 !important;
   box-shadow: 0 0 0 1px rgba(220, 38, 38, 0.16), 0 4px 16px rgba(220, 38, 38, 0.12);
-  animation: urgentOrderPulse 3.2s ease-in-out infinite;
+  animation: none;
 }
 
 #tasks-container .order-urgent-badge {
