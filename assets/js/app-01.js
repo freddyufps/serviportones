@@ -7,18 +7,8 @@
           document.documentElement.dataset.seasonalTheme = theme;
         }
       } catch (error) {}
-      // Mantener la pantalla de carga hasta decidir si se restaura la sesión
-      // o se muestra el acceso.
       const root = document.documentElement;
-      root.classList.add('auth-session-pending');
-      window.setTimeout(() => {
-        if (!root.classList.contains('auth-session-pending')) return;
-        root.classList.remove('auth-session-pending');
-        document.getElementById('view-login')?.classList.remove('hidden');
-        document.getElementById('view-dashboard')?.classList.add('hidden');
-      }, 18000);
-
-      // La restauración de sesión conserva la misma pantalla de carga.
+      // Mostrar el splash solo si existe una sesión válida que debe restaurarse.
       const sessionKey = 'portonpro_session_v4';
       const activeSessionKey = 'portonpro_active_auth_session_v1';
       let savedSession = null;
@@ -33,9 +23,18 @@
         } catch (error) { savedSession = null; }
       }
       if (!savedSession) {
+        root.classList.remove('auth-session-pending');
         // Clear pre-tab-scoped state so an old administrator identity cannot
         // be restored into a worker tab after the session upgrade.
         try { localStorage.removeItem(sessionKey); } catch (error) {}
+      } else {
+        root.classList.add('auth-session-pending');
+        window.setTimeout(() => {
+          if (!root.classList.contains('auth-session-pending')) return;
+          root.classList.remove('auth-session-pending');
+          document.getElementById('view-login')?.classList.remove('hidden');
+          document.getElementById('view-dashboard')?.classList.add('hidden');
+        }, 18000);
       }
     })();
   

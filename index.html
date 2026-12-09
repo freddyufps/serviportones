@@ -2,7 +2,6 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <script>document.documentElement.classList.add('auth-session-pending');</script>
   <script>
     /* Pintar también la pantalla de carga con el tema guardado, antes del primer frame. */
     try {
@@ -37,8 +36,15 @@
   <script>window.SPEM_CHAT_ENABLED = false; if (!window.SPEM_CHAT_ENABLED) document.documentElement.classList.add('chat-feature-disabled');</script>
   <script>
     try {
+      const savedSession = sessionStorage.getItem('portonpro_session_v4');
+      let validSession = false;
+      if (savedSession) {
+        const user = JSON.parse(savedSession);
+        const activeId = localStorage.getItem('portonpro_active_auth_session_v1');
+        validSession = !activeId || activeId === String(user?.authSessionId || '');
+      }
       const context = JSON.parse(sessionStorage.getItem('serviportones.context.v1') || 'null');
-      if (context && context.version === 1) {
+      if (validSession && context && context.version === 1) {
         document.documentElement.classList.add('context-restore-pending');
         window.setTimeout(() => document.documentElement.classList.remove('context-restore-pending'), 30000);
       }
@@ -68,7 +74,7 @@
     /* Mantener la carga con logo y ocultar el diseño antiguo hasta que Next Gen esté listo. */
     #view-dashboard:not(.hidden):not(.ng-nextgen-ready) main{visibility:hidden!important}
   </style>
-  <script src="assets/js/app-01.js?v=20261208-login-first-paint-1"></script>
+  <script src="assets/js/app-01.js?v=20261209-login-only-session-splash-1"></script>
   <link rel="stylesheet" href="assets/css/app-01.css?v=20261208-static-splash-centering-1">
 
   <!-- Configuración PWA Nativa -->
@@ -148,7 +154,7 @@
   <!-- VISTA DE LOGIN -->
   <div id="view-login" class="flex-1 flex items-center justify-center p-3 sm:p-6 min-h-screen bg-gradient-to-br from-slate-950 via-brand-dark to-slate-900 relative z-10">
     <div id="login-brand-logo">
-      <video class="login-animated-logo" autoplay loop playsinline preload="auto" poster="assets/media/media-3.jpg" aria-label="Logo animado ServiPortones">
+      <video class="login-animated-logo" autoplay loop playsinline preload="auto" aria-label="Logo animado ServiPortones">
         <source src="assets/media/media-4.mp4" type="video/mp4">
       </video>
       <button id="login-video-audio-toggle" type="button" aria-label="Activar sonido del video" aria-pressed="true" title="Activar sonido" style="display:none"></button>
