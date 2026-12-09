@@ -1,0 +1,35 @@
+@media (max-width: 760px) {
+  html.admin-mobile-modal-scroll-locked,
+  body.admin-mobile-modal-scroll-locked {
+    overscroll-behavior: none !important;
+  }
+
+  body.admin-mobile-modal-scroll-locked :is(
+    #modal-voice-call, #modal-photo-zoom, #chat-window-modal, #modal-settings,
+    #modal-task-form, #modal-service-manager, #modal-managed-item, #modal-report,
+    #modal-view-order, #client-editor, #technical-report-form-modal,
+    .technical-report-modal, #technical-report-preview-modal, #quotes-shell,
+    #quote-preview-shell, .payment-internal-note-dialog, .payment-invoice-dialog,
+    #payment-value-dialog, #payment-deposit-dialog, #payment-order-preview,
+    #credits-module-root, .credits-child-modal, #employee-create-card,
+    #employee-edit-bubble, .spem-dialog-backdrop, .spem-pdf-preview,
+    .maintenance-reminder-modal, [role="dialog"][aria-modal="true"]
+  ) {
+    overscroll-behavior: contain !important;
+  }
+
+  body.admin-mobile-modal-scroll-locked :is(
+    #modal-voice-call, #modal-photo-zoom, #chat-window-modal, #modal-settings,
+    #modal-task-form, #modal-service-manager, #modal-managed-item, #modal-report,
+    #modal-view-order, #client-editor, #technical-report-form-modal,
+    .technical-report-modal, #technical-report-preview-modal, #quotes-shell,
+    #quote-preview-shell, .payment-internal-note-dialog, .payment-invoice-dialog,
+    #payment-value-dialog, #payment-deposit-dialog, #payment-order-preview,
+    #credits-module-root, .credits-child-modal, #employee-create-card,
+    #employee-edit-bubble, .spem-dialog-backdrop, .spem-pdf-preview,
+    .maintenance-reminder-modal, [role="dialog"][aria-modal="true"]
+  ) :is([class*="overflow-y-auto"], [class*="overflow-auto"], [style*="overflow: auto"], [style*="overflow-y: auto"]) {
+    overscroll-behavior: contain !important;
+    -webkit-overflow-scrolling: touch;
+  }
+}
