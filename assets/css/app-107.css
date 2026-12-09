@@ -5,6 +5,10 @@
     touch-action: pan-x !important;
     overscroll-behavior-x: contain !important;
     -webkit-overflow-scrolling: touch;
+    position: relative !important;
+    padding-bottom: 12px !important;
+    margin-bottom: -12px !important;
+    clip-path: inset(0 0 12px 0) !important;
     scrollbar-width: none !important;
     -ms-overflow-style: none !important;
   }
@@ -13,6 +17,16 @@
     display: none !important;
     width: 0 !important;
     height: 0 !important;
+  }
+  @media (hover: none) and (pointer: coarse) {
+    .ng-sidebar #orders-view-navigation button:not(.is-current):hover,
+    .ng-sidebar #orders-view-navigation button:not(.is-current):active {
+      border-color: transparent !important;
+      background: transparent !important;
+      color: inherit !important;
+      box-shadow: none !important;
+      transform: none !important;
+    }
   }
   html.admin-mobile-modal-scroll-locked,
   body.admin-mobile-modal-scroll-locked {
@@ -46,5 +60,9 @@
   ) :is([class*="overflow-y-auto"], [class*="overflow-auto"], [style*="overflow: auto"], [style*="overflow-y: auto"]) {
     overscroll-behavior: contain !important;
     -webkit-overflow-scrolling: touch;
+    position: relative !important;
+    padding-bottom: 12px !important;
+    margin-bottom: -12px !important;
+    clip-path: inset(0 0 12px 0) !important;
   }
 }
