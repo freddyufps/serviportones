@@ -1,9 +1,18 @@
 @media (max-width: 760px) {
-  .ng-sidebar .ng-nav-host {
+  .ng-sidebar .ng-nav-host,
+  .ng-sidebar #orders-view-navigation {
     overflow-x: auto !important;
     touch-action: pan-x !important;
     overscroll-behavior-x: contain !important;
     -webkit-overflow-scrolling: touch;
+    scrollbar-width: none !important;
+    -ms-overflow-style: none !important;
+  }
+  .ng-sidebar .ng-nav-host::-webkit-scrollbar,
+  .ng-sidebar #orders-view-navigation::-webkit-scrollbar {
+    display: none !important;
+    width: 0 !important;
+    height: 0 !important;
   }
   html.admin-mobile-modal-scroll-locked,
   body.admin-mobile-modal-scroll-locked {
