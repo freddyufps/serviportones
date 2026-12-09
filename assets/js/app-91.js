@@ -55,7 +55,8 @@
       view: currentView(instance),
       overlay,
       settingsCategory,
-      paymentTab: instance.paymentActiveTab === 'PAGADA' ? 'PAGADA' : 'PENDIENTE',
+      // Al restaurar la aplicación, Consolidado siempre inicia en la vista general.
+      paymentTab: 'TODO',
       creditsTab
     };
   }

@@ -225,6 +225,176 @@ body.theme-dark .payment-order-preview-section p,body.theme-halloween .payment-o
 body.theme-dark .payment-order-preview-observations,body.theme-halloween .payment-order-preview-observations{border-color:#85b858!important;background:rgba(73,103,55,.18)!important}
 @media(max-width:700px){.payment-order-preview-body{gap:8px!important;padding:12px!important}.payment-order-preview-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}.payment-order-preview-field{min-height:60px!important;padding:9px 7px 8px 30px!important}.payment-order-preview-field:before{top:10px!important;left:6px!important;width:16px!important;height:16px!important}.payment-order-preview-section,.payment-order-preview-evidence{padding:10px 3px!important}}
 
+/* Un solo borde envuelve el título y el contenido de cada sección. */
+.payment-order-preview-body>.payment-order-preview-section.is-service,
+.payment-order-preview-body>.payment-order-preview-section.is-work-done{
+  display:block!important;
+  height:auto!important;
+  min-height:0!important;
+  padding:0!important;
+  overflow:visible!important;
+  border:0!important;
+  border-radius:16px!important;
+  background:transparent!important;
+  box-shadow:none!important;
+}
+.payment-order-preview-body>.payment-order-preview-section.is-service>.payment-order-preview-section-card,
+.payment-order-preview-body>.payment-order-preview-section.is-work-done>.payment-order-preview-section-card{
+  display:block!important;
+  position:relative!important;
+  box-sizing:border-box!important;
+  width:100%!important;
+  min-width:0!important;
+  max-width:100%!important;
+  height:auto!important;
+  min-height:0!important;
+  max-height:none!important;
+  padding:14px 16px!important;
+  overflow:visible!important;
+  border:1px solid #e2e9ef!important;
+  border-left:3px solid #78ad3e!important;
+  border-radius:16px!important;
+  background:linear-gradient(145deg,#fff,#f8fafb)!important;
+  box-shadow:0 3px 12px rgba(25,45,65,.035)!important;
+  text-align:left!important;
+}
+.payment-order-preview-body>.payment-order-preview-section.is-service>.payment-order-preview-section-card h3,
+.payment-order-preview-body>.payment-order-preview-section.is-work-done>.payment-order-preview-section-card h3{
+  display:block!important;
+  position:static!important;
+  width:100%!important;
+  height:auto!important;
+  margin:0 0 7px!important;
+  padding:0!important;
+  text-align:left!important;
+  line-height:1.35!important;
+}
+.payment-order-preview-body>.payment-order-preview-section.is-service .payment-order-preview-service-values{
+  display:flex!important;
+  position:static!important;
+  flex-direction:column!important;
+  align-items:stretch!important;
+  justify-content:flex-start!important;
+  gap:6px!important;
+  width:100%!important;
+  min-width:0!important;
+  max-width:100%!important;
+  height:auto!important;
+}
+.payment-order-preview-body>.payment-order-preview-section.is-service .payment-order-preview-service-primary,
+.payment-order-preview-body>.payment-order-preview-section.is-service .payment-order-preview-field{
+  display:block!important;
+  position:static!important;
+  box-sizing:border-box!important;
+  flex:none!important;
+  width:100%!important;
+  min-width:0!important;
+  max-width:100%!important;
+  min-height:0!important;
+  height:auto!important;
+  margin:0!important;
+  padding:0!important;
+  overflow:visible!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  text-align:left!important;
+}
+.payment-order-preview-body>.payment-order-preview-section.is-service .payment-order-preview-service-primary b,
+.payment-order-preview-body>.payment-order-preview-section.is-service .payment-order-preview-field b,
+.payment-order-preview-body>.payment-order-preview-section.is-work-done>.payment-order-preview-section-card>p{
+  display:block!important;
+  position:static!important;
+  box-sizing:border-box!important;
+  width:100%!important;
+  min-width:0!important;
+  max-width:100%!important;
+  min-height:0!important;
+  height:auto!important;
+  max-height:none!important;
+  margin:0!important;
+  padding:0!important;
+  overflow:visible!important;
+  white-space:pre-wrap!important;
+  overflow-wrap:anywhere!important;
+  word-break:normal!important;
+  text-align:left!important;
+  line-height:1.55!important;
+}
+body.theme-dark .payment-order-preview-body>.payment-order-preview-section.is-service>.payment-order-preview-section-card,
+body.theme-halloween .payment-order-preview-body>.payment-order-preview-section.is-service>.payment-order-preview-section-card,
+body.theme-dark .payment-order-preview-body>.payment-order-preview-section.is-work-done>.payment-order-preview-section-card,
+body.theme-halloween .payment-order-preview-body>.payment-order-preview-section.is-work-done>.payment-order-preview-section-card{
+  border-color:#405362!important;
+  border-left-color:#78ad3e!important;
+  background:rgba(31,47,60,.78)!important;
+}
+
+/* El detalle fluye en una columna: cada tarjeta ocupa su altura real y empuja la siguiente. */
+.payment-order-preview-body{
+  display:flex!important;
+  flex-direction:column!important;
+  flex-wrap:nowrap!important;
+  align-items:stretch!important;
+  justify-content:flex-start!important;
+  grid-template-rows:none!important;
+  grid-auto-rows:auto!important;
+  height:auto!important;
+  min-height:0!important;
+}
+.payment-order-preview-body>*{
+  position:relative!important;
+  inset:auto!important;
+  float:none!important;
+  clear:both!important;
+  flex:0 0 auto!important;
+  align-self:stretch!important;
+  box-sizing:border-box!important;
+  width:100%!important;
+  min-width:0!important;
+  max-width:100%!important;
+  height:auto!important;
+  min-height:0!important;
+  max-height:none!important;
+  overflow:visible!important;
+  transform:none!important;
+}
+.payment-order-preview-body>.payment-order-preview-finance{
+  box-sizing:border-box!important;
+  border-left:3px solid #78ad3e!important;
+}
+.payment-order-preview-body>.payment-order-preview-client .payment-order-preview-payment.is-paid{
+  border-color:#b9dda2!important;
+  background:linear-gradient(135deg,#f0f9e9,#deefcf)!important;
+  color:#427d2c!important;
+}
+.payment-order-preview-body>.payment-order-preview-client .payment-order-preview-payment.is-pending{
+  border-color:#ead39a!important;
+  background:linear-gradient(135deg,#fff9e8,#f9edc9)!important;
+  color:#95600b!important;
+}
+body.theme-dark .payment-order-preview-body>.payment-order-preview-client .payment-order-preview-payment.is-paid,
+body.theme-halloween .payment-order-preview-body>.payment-order-preview-client .payment-order-preview-payment.is-paid{
+  border-color:#55764a!important;
+  background:rgba(91,153,57,.24)!important;
+  color:#c5e8ad!important;
+}
+.payment-order-preview-body>.payment-order-preview-finance .payment-order-preview-group-heading{
+  border-left:0!important;
+}
+body.theme-dark .payment-order-preview-body>.payment-order-preview-finance,
+body.theme-halloween .payment-order-preview-body>.payment-order-preview-finance{
+  border-left-color:#78ad3e!important;
+}
+.payment-order-preview-body>.payment-order-preview-section.is-service>.payment-order-preview-section-card,
+.payment-order-preview-body>.payment-order-preview-section.is-work-done>.payment-order-preview-section-card{
+  flex:none!important;
+  align-self:stretch!important;
+  contain:none!important;
+  content-visibility:visible!important;
+}
+
 
 /* Correcciones del chat: contraste estable, sin parpadeos y launcher circular también en móvil. */
 #chat-window-modal,
