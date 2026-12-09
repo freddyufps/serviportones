@@ -11,7 +11,7 @@
     '#payment-value-dialog', '#payment-deposit-dialog', '#payment-order-preview',
     '#credits-module-root', '.credits-child-modal', '#employee-create-card',
     '#employee-edit-bubble', '.spem-dialog-backdrop', '.spem-pdf-preview.is-open',
-    '.maintenance-reminder-modal', '[role="dialog"][aria-modal="true"]'
+    '#chat-attachment-preview-overlay', '#chat-image-viewer'
   ].join(',');
   const LOCK_CLASS = 'admin-mobile-modal-scroll-locked';
   const INLINE_PROPS = ['position', 'top', 'left', 'right', 'width'];
@@ -23,9 +23,13 @@
     window.app?.currentUser?.role === 'admin';
 
   function isVisible(node) {
-    if (!node?.isConnected || node.hidden || node.classList.contains('hidden')) return false;
-    const style = getComputedStyle(node);
-    return style.display !== 'none' && style.visibility !== 'hidden';
+    if (!node?.isConnected) return false;
+    for (let current = node; current && current !== document.documentElement; current = current.parentElement) {
+      if (current.hidden || current.getAttribute('aria-hidden') === 'true' || current.classList.contains('hidden')) return false;
+      const style = getComputedStyle(current);
+      if (style.display === 'none' || style.visibility === 'hidden') return false;
+    }
+    return true;
   }
 
   function visibleRoots() {
