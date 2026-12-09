@@ -1,0 +1,37 @@
+/* Keep long audit entries readable on phones: scroll the table sideways instead of crushing its columns. */
+@media(max-width:760px){
+  #section-admin-audit-log .overflow-x-auto{
+    display:block!important;
+    width:100%!important;
+    max-width:100%!important;
+    overflow-x:auto!important;
+    overflow-y:hidden!important;
+    overscroll-behavior-x:contain!important;
+    -webkit-overflow-scrolling:touch!important;
+    touch-action:pan-x pan-y!important;
+  }
+  #section-admin-audit-log .overflow-x-auto>table{
+    width:1150px!important;
+    min-width:1150px!important;
+    max-width:none!important;
+    table-layout:fixed!important;
+  }
+  #section-admin-audit-log .overflow-x-auto>table th:nth-child(1),
+  #section-admin-audit-log .overflow-x-auto>table td:nth-child(1){width:130px!important;min-width:130px!important}
+  #section-admin-audit-log .overflow-x-auto>table th:nth-child(2),
+  #section-admin-audit-log .overflow-x-auto>table td:nth-child(2){width:140px!important;min-width:140px!important}
+  #section-admin-audit-log .overflow-x-auto>table th:nth-child(3),
+  #section-admin-audit-log .overflow-x-auto>table td:nth-child(3){width:185px!important;min-width:185px!important}
+  #section-admin-audit-log .overflow-x-auto>table th:nth-child(4),
+  #section-admin-audit-log .overflow-x-auto>table td:nth-child(4){width:110px!important;min-width:110px!important}
+  #section-admin-audit-log .overflow-x-auto>table th:nth-child(5),
+  #section-admin-audit-log .overflow-x-auto>table td:nth-child(5){width:470px!important;min-width:470px!important}
+  #section-admin-audit-log .overflow-x-auto>table th:nth-child(6),
+  #section-admin-audit-log .overflow-x-auto>table td:nth-child(6){width:115px!important;min-width:115px!important}
+  #section-admin-audit-log .overflow-x-auto>table td:nth-child(5){white-space:normal!important;overflow-wrap:anywhere!important;word-break:normal!important;line-height:1.45!important}
+  #section-admin-audit-log .overflow-x-auto>table td:nth-child(1),
+  #section-admin-audit-log .overflow-x-auto>table td:nth-child(2),
+  #section-admin-audit-log .overflow-x-auto>table td:nth-child(3),
+  #section-admin-audit-log .overflow-x-auto>table td:nth-child(4),
+  #section-admin-audit-log .overflow-x-auto>table td:nth-child(6){overflow-wrap:anywhere!important}
+}
