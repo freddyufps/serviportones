@@ -106,13 +106,6 @@
     return false;
   }
 
-  function gestureCanScrollPageHorizontally(target, delta) {
-    for (let node = target; node instanceof Element; node = node.parentElement) {
-      if (canScroll(node, 'x', delta)) return true;
-      if (node === document.documentElement) break;
-    }
-    return false;
-  }
 
   function refresh() {
     refreshQueued = false;
@@ -149,9 +142,9 @@
     const axis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
     const delta = axis === 'x' ? dx : dy;
 
-    // Keep horizontal navigation strips usable while a modal locks the page.
-    // This scrolls only the strip itself; the page behind the modal stays fixed.
-    if (axis === 'x' && gestureCanScrollPageHorizontally(touchStart.target, delta)) return;
+    // Never cancel horizontal gestures that start on the module navigation.
+    // The nav strip may scroll; vertical background movement stays blocked.
+    if (axis === 'x' && touchStart.target.closest?.('.ng-nav-host, #orders-view-navigation')) return;
 
     const currentRoot = topmostRoot();
     if (!currentRoot || currentRoot !== touchStart.root || !touchStart.target?.closest) {
