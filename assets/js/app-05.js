@@ -494,6 +494,10 @@
         this.adminIdentityNames = ['Lisbeth', 'Gabriela'];
         this.adminIdentityPhotos = {};
         this.activeAdminName = '';
+        this.adminIdentityScheduleTimer = null;
+        this.adminIdentityScheduleSession = '';
+        this.adminIdentityScheduleRunning = false;
+        this.adminIdentityScheduleWakeHandler = null;
         try { const cache = JSON.parse(SafeStorage.getItem('portonpro_admin_identity_cache_v1') || '{}'); if (Array.isArray(cache.names) && cache.names.length === 2) this.adminIdentityNames = cache.names; if (cache.photos && typeof cache.photos === 'object') this.adminIdentityPhotos = { ...cache.photos }; if (cache.activeName) this.activeAdminName = String(cache.activeName); } catch (_) {}
         this.adminIdentityEditingIndex = null;
 
@@ -1540,6 +1544,7 @@
       logout(options = {}) {
         const current = this.currentUser;
         const preserveSharedSession = options?.preserveSharedSession === true;
+        this.stopAdminIdentityAutoSchedule();
         this.releasePresenceSession();
 
         this.currentUser = null;
@@ -1691,6 +1696,7 @@
 
       setupDashboardUI() {
         const isAdmin = this.currentUser.role === 'admin';
+        this.startAdminIdentityAutoSchedule();
 
         document.getElementById('header-user-name').textContent = this.getCurrentDisplayName();
         document.getElementById('header-role-badge').textContent = isAdmin ? 'Admin' : 'Técnico';
@@ -1757,6 +1763,116 @@
         if (window.lucide) lucide.createIcons();
       }
 
+      getAdminIdentityScheduleClock(date = new Date()) {
+        const parts = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Bogota', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' }).formatToParts(date);
+        const values = Object.fromEntries(parts.map(part => [part.type, part.value]));
+        return { date: `${values.year}-${values.month}-${values.day}`, year: Number(values.year), month: Number(values.month), day: Number(values.day), minutes: Number(values.hour) * 60 + Number(values.minute) };
+      }
+
+      stopAdminIdentityAutoSchedule() {
+        clearTimeout(this.adminIdentityScheduleTimer);
+        this.adminIdentityScheduleTimer = null;
+        if (this.adminIdentityScheduleWakeHandler) {
+          window.removeEventListener('focus', this.adminIdentityScheduleWakeHandler);
+          document.removeEventListener('visibilitychange', this.adminIdentityScheduleWakeHandler);
+        }
+        this.adminIdentityScheduleWakeHandler = null;
+        this.adminIdentityScheduleSession = '';
+      }
+
+      startAdminIdentityAutoSchedule() {
+        if (this.currentUser?.role !== 'admin' || !window.db || !this.currentUser?.username) {
+          this.stopAdminIdentityAutoSchedule();
+          return;
+        }
+        const session = String(this.currentUser.authSessionId || this.currentUser.username);
+        if (this.adminIdentityScheduleSession === session && this.adminIdentityScheduleWakeHandler) return;
+        this.stopAdminIdentityAutoSchedule();
+        this.adminIdentityScheduleSession = session;
+        const evaluate = async () => {
+          if (this.currentUser?.role !== 'admin' || String(this.currentUser.authSessionId || this.currentUser.username) !== session || this.adminIdentityScheduleRunning) return;
+          this.adminIdentityScheduleRunning = true;
+          try { await this.applyAdminIdentitySchedule(); }
+          catch (error) { console.warn('[IDENTIDAD] No se pudo aplicar el horario automático:', error?.message || error); }
+          finally {
+            this.adminIdentityScheduleRunning = false;
+            if (this.currentUser?.role === 'admin' && String(this.currentUser.authSessionId || this.currentUser.username) === session) this.scheduleNextAdminIdentityCheck(evaluate);
+          }
+        };
+        this.adminIdentityScheduleWakeHandler = () => {
+          if (document.visibilityState === 'hidden') return;
+          clearTimeout(this.adminIdentityScheduleTimer);
+          this.adminIdentityScheduleTimer = null;
+          evaluate();
+        };
+        window.addEventListener('focus', this.adminIdentityScheduleWakeHandler);
+        document.addEventListener('visibilitychange', this.adminIdentityScheduleWakeHandler);
+        evaluate();
+      }
+
+      scheduleNextAdminIdentityCheck(evaluate) {
+        clearTimeout(this.adminIdentityScheduleTimer);
+        const now = new Date();
+        const clock = this.getAdminIdentityScheduleClock(now);
+        let targetMinutes;
+        let targetDay = new Date(Date.UTC(clock.year, clock.month - 1, clock.day));
+        if (clock.minutes < 7 * 60) targetMinutes = 7 * 60;
+        else if (clock.minutes < 14 * 60) targetMinutes = 14 * 60;
+        else { targetDay.setUTCDate(targetDay.getUTCDate() + 1); targetMinutes = 7 * 60; }
+        const localParts = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Bogota', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' }).formatToParts(now);
+        const local = Object.fromEntries(localParts.map(part => [part.type, Number(part.value)]));
+        const localAsUtc = Date.UTC(local.year, local.month - 1, local.day, local.hour, local.minute, local.second);
+        const utcNowRounded = now.getTime() - now.getMilliseconds();
+        const offsetMinutes = Math.round((localAsUtc - utcNowRounded) / 60000);
+        const targetUtc = Date.UTC(targetDay.getUTCFullYear(), targetDay.getUTCMonth(), targetDay.getUTCDate(), Math.floor(targetMinutes / 60), targetMinutes % 60) - offsetMinutes * 60000;
+        const delay = Math.max(1000, targetUtc - Date.now() + 500);
+        this.adminIdentityScheduleTimer = setTimeout(evaluate, delay);
+      }
+
+      async applyAdminIdentitySchedule() {
+        const username = String(this.currentUser?.username || '').trim().toLowerCase();
+        if (!username || !window.db?.runTransaction) return;
+        const sessionId = this.currentUser.authSessionId;
+        const clock = this.getAdminIdentityScheduleClock();
+        if (clock.minutes < 7 * 60) return;
+        const isAfternoon = clock.minutes >= 14 * 60;
+        const presenceRef = db.collection('presencia').doc(username);
+        const result = await db.runTransaction(async transaction => {
+          const snapshot = await transaction.get(presenceRef);
+          const record = snapshot.exists ? snapshot.data() || {} : {};
+          const storedNames = Array.isArray(record.adminIdentityNames) && record.adminIdentityNames.length === 2 ? record.adminIdentityNames.map(name => String(name || '').trim()) : this.adminIdentityNames;
+          const names = storedNames.every(Boolean) ? storedNames : this.adminIdentityNames;
+          const targetName = names[isAfternoon ? 1 : 0];
+          if (!targetName) return { processed: false };
+          const sameDay = record.adminIdentityAutoScheduleDate === clock.date;
+          const done = sameDay && record.adminIdentityAutoScheduleDone && typeof record.adminIdentityAutoScheduleDone === 'object' ? { ...record.adminIdentityAutoScheduleDone } : {};
+          if (isAfternoon ? done.afternoon : done.morning) return { processed: false };
+          done.morning = true;
+          if (isAfternoon) done.afternoon = true;
+          transaction.set(presenceRef, {
+            username: this.currentUser.username,
+            role: 'admin',
+            fullName: targetName,
+            activeAdminName: targetName,
+            adminIdentityAutoScheduleDate: clock.date,
+            adminIdentityAutoScheduleDone: done
+          }, { merge: true });
+          return { processed: true, changed: String(record.activeAdminName || this.activeAdminName || '') !== targetName, targetName, done, date: clock.date };
+        });
+        if (!result?.processed || this.currentUser?.authSessionId !== sessionId) return;
+        this.activeAdminName = result.targetName;
+        this.currentUser.activeAdminName = result.targetName;
+        AuthSessionStore.setItem(JSON.stringify(this.currentUser));
+        SafeStorage.setItem('portonpro_admin_identity_cache_v1', JSON.stringify({ names: this.adminIdentityNames, photos: this.adminIdentityPhotos, activeName: result.targetName }));
+        this.presenceRecords[username] = { ...(this.presenceRecords[username] || {}), activeAdminName: result.targetName, fullName: result.targetName, adminIdentityAutoScheduleDate: result.date, adminIdentityAutoScheduleDone: result.done };
+        this.setupDashboardUI();
+        this.renderAdminIdentities();
+        this.renderAdminPresence();
+        this.renderMySettingsPhotoPreview();
+        if (this.activeChatWorker) this.renderConversationsSidebar();
+        if (result.changed) this.showToast(`Cambio automático: ahora aparece ${result.targetName}.`, 'success');
+      }
+
       getCurrentDisplayPhoto(user = this.currentUser) {
         if (!user) return '';
         if (String(user.role || '').toLowerCase() === 'admin') return this.adminIdentityPhotos[this.activeAdminName] || user.photo || '';
@@ -1805,8 +1921,18 @@
       applyAdminIdentityPresence(record = {}) {
         if (Array.isArray(record.adminIdentityNames) && record.adminIdentityNames.length === 2) { const names = record.adminIdentityNames.map(name => String(name || '').trim()); if (names.every(Boolean)) this.adminIdentityNames = names; }
         if (record.adminIdentityPhotos && typeof record.adminIdentityPhotos === 'object') this.adminIdentityPhotos = { ...record.adminIdentityPhotos };
+        const previousActiveName = this.activeAdminName;
         if (record.activeAdminName) this.activeAdminName = String(record.activeAdminName);
-        if (this.currentUser?.role === 'admin' && record.activeAdminName) { this.currentUser.activeAdminName = this.activeAdminName; AuthSessionStore.setItem(JSON.stringify(this.currentUser)); }
+        if (this.currentUser?.role === 'admin' && record.activeAdminName) {
+          this.currentUser.activeAdminName = this.activeAdminName;
+          AuthSessionStore.setItem(JSON.stringify(this.currentUser));
+          if (previousActiveName && previousActiveName !== this.activeAdminName) {
+            this.setupDashboardUI();
+            this.renderAdminIdentities();
+            this.renderMySettingsPhotoPreview();
+            if (this.activeChatWorker) this.renderConversationsSidebar();
+          }
+        }
         if (this.activeAdminName) SafeStorage.setItem('portonpro_admin_identity_cache_v1', JSON.stringify({ names: this.adminIdentityNames, photos: this.adminIdentityPhotos, activeName: this.activeAdminName }));
       }
 
