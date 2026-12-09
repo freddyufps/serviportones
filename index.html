@@ -3,6 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <script>
+    document.documentElement.classList.add('login-style-pending');
+    window.setTimeout(() => document.documentElement.classList.remove('login-style-pending'), 8000);
+  </script>
+  <script>
     /* Pintar también la pantalla de carga con el tema guardado, antes del primer frame. */
     try {
       if (localStorage.getItem('serviportones_dark_mode') === '1') {
@@ -31,6 +35,10 @@
     html.theme-dark #session-restore-splash .restore-status{color:#d0d9dd}
     html.theme-dark #session-restore-splash .restore-spinner{border-color:#46544d;border-top-color:#91bd5a}
     @keyframes sessionRestoreSpin{to{transform:rotate(360deg)}}
+  </style>
+  <style id="login-first-paint-style">
+    html.login-style-pending body{background:#091d2d!important}
+    html.login-style-pending #view-login{display:none!important;visibility:hidden!important}
   </style>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <script>window.SPEM_CHAT_ENABLED = false; if (!window.SPEM_CHAT_ENABLED) document.documentElement.classList.add('chat-feature-disabled');</script>
@@ -1163,7 +1171,7 @@
   <script id="audit-log-source-reference" src="assets/js/app-96.js?v=20261208-audit-admin-actor-1"></script>
   <link rel="stylesheet" href="assets/css/app-97.css?v=20261207-order-status-row-grid-1" id="order-status-row-grid-style">
   <link rel="stylesheet" href="assets/css/app-98.css?v=20261207-hide-quote-condo-filter-1" id="hide-quote-condo-filter-style">
-  <link rel="stylesheet" href="assets/css/app-99.css?v=20261208-login-approved-desktop-mobile-7" id="approved-login-design">
+  <link rel="stylesheet" href="assets/css/app-99.css?v=20261208-login-approved-desktop-mobile-7" id="approved-login-design" onload="document.documentElement.classList.remove('login-style-pending')">
   <link rel="stylesheet" href="assets/css/app-100.css?v=20261208-premium-dark-document-isolation-20" id="premium-dark-document-isolation-style">
   <link rel="stylesheet" href="assets/css/app-101.css?v=20261208-system-modal-motion-8" id="system-modal-motion-style">
   <script id="system-modal-origin-motion" src="assets/js/app-102.js?v=20261208-system-modal-origin-motion-4-scroll-unlock"></script>
