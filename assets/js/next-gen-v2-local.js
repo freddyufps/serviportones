@@ -227,6 +227,7 @@
   function ensureCreationModalCoordination(app) {
     if (!app || app.__ngCreationModalCoordination) return;
     app.__ngCreationModalCoordination = true;
+    ensureWorkerReportScrollLock(app);
     document.addEventListener('click', event => {
       const closeButton = event.target instanceof Element
         ? event.target.closest('#modal-task-form .task-modal-header > button')
@@ -259,6 +260,78 @@
     coordinate('openQuoteForm',() => { closeTask(); closeReport(); });
     coordinate('openTechnicalReportForm',() => { closeQuotes(); closeTask(); });
     coordinate('openNewTaskModal',() => { closeQuotes(); closeReport(); });
+  }
+
+  function ensureWorkerReportScrollLock(app) {
+    if (!app || app.__ngWorkerReportScrollLock) return;
+    app.__ngWorkerReportScrollLock = true;
+    const modal = document.getElementById('modal-report');
+    if (!modal) return;
+
+    let savedScroll = null;
+    let savedStyles = null;
+    const captureStyle = (element, property) => ({
+      value: element.style.getPropertyValue(property),
+      priority: element.style.getPropertyPriority(property)
+    });
+    const restoreStyle = (element, property, saved) => {
+      if (!saved?.value) element.style.removeProperty(property);
+      else element.style.setProperty(property, saved.value, saved.priority);
+    };
+    const unlock = () => {
+      if (!savedScroll) return;
+      const body = document.body;
+      document.documentElement.classList.remove('ng-worker-report-scroll-locked');
+      body.classList.remove('ng-worker-report-scroll-locked');
+      ['position','top','left','right','width','overflow','overscroll-behavior'].forEach(property => {
+        restoreStyle(body, property, savedStyles.body[property]);
+      });
+      restoreStyle(document.documentElement, 'overflow', savedStyles.html.overflow);
+      const { x, y } = savedScroll;
+      savedScroll = null;
+      savedStyles = null;
+      window.scrollTo(x, y);
+    };
+    const sync = () => {
+      const shouldLock = window.matchMedia('(max-width: 760px)').matches &&
+        app.currentUser?.role !== 'admin' && !modal.classList.contains('hidden');
+      if (!shouldLock) { unlock(); return; }
+      if (savedScroll) return;
+
+      const body = document.body;
+      savedScroll = { x: window.scrollX, y: window.scrollY };
+      savedStyles = {
+        body: Object.fromEntries(['position','top','left','right','width','overflow','overscroll-behavior'].map(property => [property, captureStyle(body, property)])),
+        html: { overflow: captureStyle(document.documentElement, 'overflow') }
+      };
+      document.documentElement.classList.add('ng-worker-report-scroll-locked');
+      body.classList.add('ng-worker-report-scroll-locked');
+      body.style.setProperty('position', 'fixed', 'important');
+      body.style.setProperty('top', `${-savedScroll.y}px`, 'important');
+      body.style.setProperty('left', '0', 'important');
+      body.style.setProperty('right', '0', 'important');
+      body.style.setProperty('width', '100%', 'important');
+      body.style.setProperty('overflow', 'hidden', 'important');
+      body.style.setProperty('overscroll-behavior', 'none', 'important');
+      document.documentElement.style.setProperty('overflow', 'hidden', 'important');
+    };
+
+    const wrap = (method, after) => {
+      const original = app[method];
+      if (typeof original !== 'function' || original.__ngWorkerReportScrollLockWrapped) return;
+      const wrapped = function (...args) {
+        const result = original.apply(this, args);
+        after();
+        return result;
+      };
+      wrapped.__ngWorkerReportScrollLockWrapped = true;
+      app[method] = wrapped;
+    };
+    wrap('openReportModal', sync);
+    wrap('closeReportModal', unlock);
+    new MutationObserver(sync).observe(modal, { attributes: true, attributeFilter: ['class'] });
+    window.addEventListener('resize', sync, { passive: true });
+    window.visualViewport?.addEventListener('resize', sync, { passive: true });
   }
 
   function placeDashboardElements(main, workspace) {
@@ -330,16 +403,50 @@
       const laneCards = lists[laneFor(card)];
       if (laneCards && card.parentElement !== laneCards) laneCards.appendChild(card);
     });
+    const admin = window.app?.currentUser?.role === 'admin';
+    const mobileWorker = !admin && window.matchMedia('(max-width: 760px)').matches;
     ['pending','progress','free','done'].forEach(key => {
       const lane = board.querySelector(`[data-lane="${key}"]`);
-      const n = lane?.querySelector('[data-lane-count]'); const laneCount = String(lane?.querySelectorAll('.order-card').length || 0); if (n && n.textContent !== laneCount) n.textContent = laneCount;
+      const laneCards = lane?.querySelectorAll('.order-card').length || 0;
+      const n = lane?.querySelector('[data-lane-count]'); const laneCount = String(laneCards); if (n && n.textContent !== laneCount) n.textContent = laneCount;
+      lane?.classList.toggle('ng-worker-lane-hidden', mobileWorker && (key === 'done' || laneCards === 0));
     });
     const boardCount = String(board.querySelectorAll('.order-card').length); if (count && count.textContent !== boardCount) count.textContent = boardCount;
-    const admin = window.app?.currentUser?.role === 'admin';
     board.classList.toggle('is-worker-board',!admin);
     const activeAlternative = Boolean(app?.clientsDirectoryOpen || app?.quoteArchiveInlineOpen || app?.technicalReportsArchiveOpen || app?.showDocumentControl);
     board.hidden = activeAlternative || Boolean(window.app?.showArchivedTasks);
     workspace.classList.toggle('ng-alt-view',activeAlternative || Boolean(window.app?.showArchivedTasks));
+  }
+
+  function ensureWorkerReportTouchGuard(app) {
+    if (!app || app.__ngWorkerReportTouchGuard) return;
+    app.__ngWorkerReportTouchGuard = true;
+    let touchStart = null;
+    const active = () => window.matchMedia('(max-width: 760px)').matches &&
+      app.currentUser?.role !== 'admin' &&
+      !document.getElementById('modal-report')?.classList.contains('hidden');
+    document.addEventListener('touchstart', event => {
+      if (!active() || event.touches.length !== 1) { touchStart = null; return; }
+      const touch = event.touches[0];
+      touchStart = { x: touch.clientX, y: touch.clientY, scrollable: event.target instanceof Element ? event.target.closest('#modal-report>div:first-child>div.overflow-y-auto') : null };
+    }, { capture: true, passive: true });
+    document.addEventListener('touchmove', event => {
+      if (!active() || !touchStart || event.touches.length !== 1) return;
+      const touch = event.touches[0];
+      const dx = touch.clientX - touchStart.x;
+      const dy = touch.clientY - touchStart.y;
+      if (Math.abs(dx) > Math.abs(dy) && touchStart.scrollable) return;
+      if (!touchStart.scrollable) {
+        event.preventDefault();
+        return;
+      }
+      const scrollable = touchStart.scrollable;
+      const atTop = scrollable.scrollTop <= 0;
+      const atBottom = scrollable.scrollTop + scrollable.clientHeight >= scrollable.scrollHeight - 1;
+      if ((atTop && dy > 0) || (atBottom && dy < 0)) event.preventDefault();
+    }, { capture: true, passive: false });
+    document.addEventListener('touchend', () => { touchStart = null; }, { capture: true, passive: true });
+    document.addEventListener('touchcancel', () => { touchStart = null; }, { capture: true, passive: true });
   }
 
   function renderAgenda(workspace) {
@@ -497,6 +604,7 @@
     // that final method so a Firestore refresh cannot restore the legacy list.
     ensureRenderTasksHook(window.app);
     ensureModuleScrollReset();
+    ensureWorkerReportTouchGuard(window.app);
     const dashboard = document.getElementById('view-dashboard');
     // Keep authentication completely on the published path. The local layout
     // must not wrap renderTasks or attach observers until login has succeeded.

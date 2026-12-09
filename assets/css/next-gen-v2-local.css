@@ -260,6 +260,18 @@ body.theme-dark #clients-directory .clients-pagination button:disabled{color:#84
   #section-technicians-monitor>div{padding:9px!important}
   #technicians-status-grid>*{flex-basis:190px!important}
 }
+/* Worker phone layout: hide unused order buckets and the worker-only daily agenda. */
+@media(max-width:760px){
+  .ng-workspace.ng-worker-view .ng-agenda{display:none!important}
+  #tasks-container>.ng-kanban.is-worker-board>.ng-lane.ng-worker-lane-hidden{display:none!important}
+}
+/* The report modal must contain touch gestures; the page behind it stays fixed on worker phones. */
+@media(max-width:760px){
+  html.ng-worker-report-scroll-locked,body.ng-worker-report-scroll-locked{overscroll-behavior:none!important}
+  #modal-report{touch-action:pan-y!important;overscroll-behavior:none!important}
+  #modal-report>div:first-child{touch-action:pan-y!important;overscroll-behavior:contain!important}
+  #modal-report>div:first-child>div.overflow-y-auto{touch-action:pan-y!important;overscroll-behavior:contain!important;-webkit-overflow-scrolling:touch!important}
+}
 @media(max-width:540px){#clients-directory{padding:14px!important}#clients-directory .clients-list{grid-template-columns:minmax(0,1fr)!important;gap:9px!important}#clients-directory .client-card{padding:12px!important}}
 @media(max-width:520px){#orders-view-navigation .orders-action-tile{display:flex!important;width:auto!important;min-width:max-content!important;min-height:34px!important;max-height:none!important;padding:0 8px!important}#tasks-container>.ng-kanban{min-width:610px!important;grid-template-columns:repeat(2,minmax(0,1fr))!important}.ng-lane-cards{gap:5px!important}.ng-lane .order-card{padding:6px!important}.ng-lane .order-card h3{font-size:10px!important}}
 @media(max-width:1050px) and (min-width:761px){#tasks-container>.ng-kanban{grid-template-columns:repeat(2,minmax(0,1fr))!important}.ng-lane-free .ng-lane-cards,.ng-lane-done .ng-lane-cards{display:flex!important;flex-direction:column!important}}
