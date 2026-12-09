@@ -146,6 +146,13 @@
   }
 
   async function restoreForm(kind, id, versionAtOpen) {
+    // A new record must always start from the form's own defaults. Recovery drafts
+    // are reserved for editing an existing task or quote, never reused as the next
+    // creation's initial values.
+    if (!id) {
+      await removeDraft(draftKey(kind, ''));
+      return;
+    }
     if (interactionVersion !== versionAtOpen) return;
     const key = draftKey(kind, id);
     let draft = null;
