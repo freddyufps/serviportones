@@ -66,6 +66,16 @@
     const styles = getComputedStyle(content);
     const availableWidth = Math.max(1, content.clientWidth -
       parseFloat(styles.paddingLeft || 0) - parseFloat(styles.paddingRight || 0));
+    if (window.matchMedia?.('(max-width: 700px)').matches) {
+      // Keep the preview legible on phones; the PDF/print path still uses the
+      // fixed A4 dimensions below and in the print stylesheet.
+      frame.style.width = `${availableWidth}px`;
+      frame.style.height = 'auto';
+      documentNode.style.transform = 'none';
+      documentNode.dataset.quoteA4Scale = '1';
+      drawQuoteBanner(documentNode);
+      return;
+    }
     const scale = Math.min(1, availableWidth / PAGE_WIDTH);
     const pageHeight = Math.max(PAGE_HEIGHT, documentNode.scrollHeight);
 
