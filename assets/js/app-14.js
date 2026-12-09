@@ -110,7 +110,7 @@
       const panel = document.getElementById('archived-documents-panel');
       try {
         if (trigger.matches('[data-payment-tab]')) {
-          const nextTab = trigger.dataset.paymentTab === 'PAGADA' ? 'PAGADA' : 'PENDIENTE';
+          const nextTab = ['TODO', 'PAGADA'].includes(trigger.dataset.paymentTab) ? trigger.dataset.paymentTab : 'PENDIENTE';
           app.paymentActiveTab = nextTab;
           const dueFilter = panel?.querySelector('#payment-status-filter');
           if (dueFilter) { dueFilter.disabled = nextTab === 'PAGADA'; if (nextTab === 'PAGADA') dueFilter.value = 'TODAS'; }
@@ -153,7 +153,7 @@
             }
             saved = await app.saveOrderPaymentStatus(taskId, nextStatus);
             if (saved) {
-              app.paymentActiveTab = nextStatus === 'PAGADA' ? 'PAGADA' : 'PENDIENTE';
+              if (app.paymentActiveTab !== 'TODO') app.paymentActiveTab = nextStatus === 'PAGADA' ? 'PAGADA' : 'PENDIENTE';
               const dueFilter = panel?.querySelector('#payment-status-filter');
               if (dueFilter) { dueFilter.value = 'TODAS'; dueFilter.disabled = app.paymentActiveTab === 'PAGADA'; }
               app.renderDocumentControlRecords();
@@ -199,7 +199,8 @@
           </div>
           <section id="payment-alerts" class="payment-alerts" aria-live="polite"></section>
           <div class="payment-tabs" role="tablist" aria-label="Estado del pago">
-            <button type="button" class="payment-tab is-active" role="tab" aria-selected="true" aria-controls="payment-table-area" data-payment-tab="PENDIENTE"><span>Pendientes</span><b id="payment-tab-pending-count">0</b></button>
+            <button type="button" class="payment-tab is-active" role="tab" aria-selected="true" aria-controls="payment-table-area" data-payment-tab="TODO"><span>Todo</span><b id="payment-tab-all-count">0</b></button>
+            <button type="button" class="payment-tab" role="tab" aria-selected="false" aria-controls="payment-table-area" data-payment-tab="PENDIENTE"><span>Pendientes</span><b id="payment-tab-pending-count">0</b></button>
             <button type="button" class="payment-tab" role="tab" aria-selected="false" aria-controls="payment-table-area" data-payment-tab="PAGADA"><span>Pagadas</span><b id="payment-tab-paid-count">0</b></button>
           </div>
           <div class="payment-tools">
@@ -214,7 +215,7 @@
     panel.addEventListener('click', async event => {
       const paymentTab = event.target.closest('[data-payment-tab]');
       if (paymentTab) {
-        const nextTab = paymentTab.dataset.paymentTab === 'PAGADA' ? 'PAGADA' : 'PENDIENTE';
+        const nextTab = ['TODO', 'PAGADA'].includes(paymentTab.dataset.paymentTab) ? paymentTab.dataset.paymentTab : 'PENDIENTE';
         if (this.paymentActiveTab !== nextTab) {
           this.paymentActiveTab = nextTab;
           const overdueFilter = panel.querySelector('#payment-status-filter');
@@ -268,7 +269,7 @@
           saved = await this.saveOrderPaymentStatus(taskId, nextStatus);
           if (saved) {
             // Follow the order to the tab that now owns its payment status.
-            this.paymentActiveTab = nextStatus === 'PAGADA' ? 'PAGADA' : 'PENDIENTE';
+            if (this.paymentActiveTab !== 'TODO') this.paymentActiveTab = nextStatus === 'PAGADA' ? 'PAGADA' : 'PENDIENTE';
             const dueFilter = panel.querySelector('#payment-status-filter');
             if (dueFilter) { dueFilter.value = 'TODAS'; dueFilter.disabled = this.paymentActiveTab === 'PAGADA'; }
             this.renderDocumentControlRecords();
@@ -312,7 +313,7 @@
     if (this.currentUser?.role !== 'admin') return this.showToast('Esta sección está disponible para el administrador.', 'error');
     this.showArchivedTasks = true;
     this.showDocumentControl = true;
-    this.paymentActiveTab = 'PENDIENTE';
+    this.paymentActiveTab = 'TODO';
     const panel = this.ensureDocumentControlPanel();
     const overdueFilter = panel?.querySelector('#payment-status-filter');
     if (overdueFilter) { overdueFilter.value = 'TODAS'; overdueFilter.disabled = false; }
@@ -337,7 +338,7 @@
     // sin obligar a archivar la orden de trabajo.
     const now = Date.now();
     const isMobile = window.matchMedia?.('(max-width: 700px)')?.matches === true;
-    const activeTab = this.paymentActiveTab === 'PAGADA' ? 'PAGADA' : 'PENDIENTE';
+    const activeTab = ['TODO', 'PAGADA'].includes(this.paymentActiveTab) ? this.paymentActiveTab : 'PENDIENTE';
     const paymentDateFormatter = new Intl.DateTimeFormat('es-CO', { day: '2-digit', month: '2-digit', year: 'numeric' });
     const completed = (this.tasks || [])
       .filter(task => task?.status === 'REALIZADA' && (Boolean(task.archivedAt) || task.invoiceInConsolidated === true))
@@ -363,13 +364,14 @@
     const month = panel.querySelector('#payment-month-filter')?.value || '';
     const tableArea = panel.querySelector('#payment-table-area');
     const overdueFilter = panel.querySelector('#payment-status-filter');
-    if (overdueFilter) overdueFilter.disabled = activeTab === 'PAGADA' && !search;
+    if (overdueFilter) overdueFilter.disabled = activeTab === 'PAGADA';
     panel.querySelectorAll('[data-payment-tab]').forEach(button => {
       const selected = button.dataset.paymentTab === activeTab;
       button.classList.toggle('is-active', selected);
       button.setAttribute('aria-selected', String(selected));
     });
     const set = (id, value) => { const el = panel.querySelector('#' + id); if (el) el.textContent = String(value); };
+    set('payment-tab-all-count', completed.length);
     set('payment-tab-pending-count', pending.length);
     set('payment-tab-paid-count', paid.length);
     // Keep only the active tab and the current viewport's layout in the DOM.
@@ -395,15 +397,16 @@
     alerts.innerHTML = overdue.length
       ? `<div class="payment-alert-heading"><span class="payment-alert-icon"><i data-lucide="bell-ring"></i></span><div><b>Pagos · ${overdue.length} pago${overdue.length === 1 ? '' : 's'} vencido${overdue.length === 1 ? '' : 's'}</b><p>Órdenes realizadas hace 30 días o más pendientes de pago.</p></div></div><div class="payment-alert-list">${overdue.map(({ task, date }) => `<button type="button" data-payment-order="${safe(task.id)}" data-sp-action="payment-overdue-invoice" data-sp-order-id="${safe(task.id)}"><b>${safe(task.client || 'Cliente')}</b><span>${safe(task.id)} · ${safe(date)}</span></button>`).join('')}</div>`
       : `<div class="payment-alert-heading is-clear"><span class="payment-alert-icon"><i data-lucide="badge-check"></i></span><div><b>Pagos al día</b><p>No hay órdenes vencidas pendientes de pago.</p></div></div>`;
-    const tabRecords = search ? completed : completed.filter(record => record.status === activeTab);
+    const tabRecords = activeTab === 'TODO' ? completed : completed.filter(record => record.status === activeTab);
     const filtered = tabRecords.filter(({ searchText, overdue: isOverdue, month: recordMonth }) => {
       return (!search || searchText.includes(search)) && (!month || recordMonth === month) && (dueFilter !== 'VENCIDA' || isOverdue);
     }).sort((a, b) => b.finishedAt - a.finishedAt);
-    set('payment-results-count', search
-      ? `${filtered.length} de ${tabRecords.length} registros · Pendientes y pagadas`
-      : `${filtered.length} de ${tabRecords.length} ${activeTab === 'PAGADA' ? 'pagadas' : 'pendientes'}`);
+    const resultLabel = activeTab === 'TODO' ? 'registros' : activeTab === 'PAGADA' ? 'pagadas' : 'pendientes';
+    set('payment-results-count', `${filtered.length} de ${tabRecords.length} ${resultLabel}`);
     if (!filtered.length) {
-      tableArea.innerHTML = `<div class="payment-empty-state"><i data-lucide="file-check-2"></i><b>${tabRecords.length ? 'No hay órdenes con esos filtros' : activeTab === 'PAGADA' ? 'No hay órdenes pagadas' : 'No hay pagos pendientes'}</b><span>${tabRecords.length ? 'Prueba cambiando la búsqueda o los filtros.' : activeTab === 'PAGADA' ? 'Las órdenes aparecerán aquí cuando su pago sea marcado como pagado.' : 'Las órdenes pendientes aparecerán aquí para su seguimiento.'}</span></div>`;
+      const emptyTitle = tabRecords.length ? 'No hay órdenes con esos filtros' : activeTab === 'TODO' ? 'No hay registros en el consolidado' : activeTab === 'PAGADA' ? 'No hay órdenes pagadas' : 'No hay pagos pendientes';
+      const emptyDescription = tabRecords.length ? 'Prueba cambiando la búsqueda o los filtros.' : activeTab === 'TODO' ? 'Las órdenes realizadas aparecerán aquí cuando se agreguen al consolidado.' : activeTab === 'PAGADA' ? 'Las órdenes aparecerán aquí cuando su pago sea marcado como pagado.' : 'Las órdenes pendientes aparecerán aquí para su seguimiento.';
+      tableArea.innerHTML = `<div class="payment-empty-state"><i data-lucide="file-check-2"></i><b>${emptyTitle}</b><span>${emptyDescription}</span></div>`;
       tableArea.dataset.consolidatedRenderSignature = renderSignature;
       if (window.lucide) lucide.createIcons({ root: tableArea });
       return;
