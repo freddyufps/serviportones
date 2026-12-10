@@ -465,7 +465,6 @@
       ]),
       notes: Object.entries(this.paymentInternalNotesByTask || {}).map(([id, note]) => [id, note?.status, note?.title, note?.body])
     });
-    if (tableArea?.dataset.consolidatedRenderSignature === renderSignature) return;
     set('payment-total', completed.length);
     set('payment-pending', pending.length);
     set('payment-paid', paid.length);
@@ -473,9 +472,18 @@
     set('payment-deposit-total', currencyLabel(completed.reduce((sum, record) => sum + record.deposit, 0)));
     set('payment-overdue-count', overdue.length);
     const alerts = panel.querySelector('#payment-alerts');
-    alerts.innerHTML = overdue.length
-      ? `<div class="payment-alert-heading"><span class="payment-alert-icon"><i data-lucide="bell-ring"></i></span><div><b>Pagos · ${overdue.length} pago${overdue.length === 1 ? '' : 's'} vencido${overdue.length === 1 ? '' : 's'}</b><p>Órdenes realizadas hace 30 días o más pendientes de pago.</p></div></div><div class="payment-alert-list">${overdue.map(({ task, date }) => `<button type="button" data-payment-order="${safe(task.id)}" data-sp-action="payment-overdue-invoice" data-sp-order-id="${safe(task.id)}"><b>${safe(task.client || 'Cliente')}</b><span>${safe(task.id)} · ${safe(date)}</span></button>`).join('')}</div>`
-      : `<div class="payment-alert-heading is-clear"><span class="payment-alert-icon"><i data-lucide="badge-check"></i></span><div><b>Pagos al día</b><p>No hay órdenes vencidas pendientes de pago.</p></div></div>`;
+    if (alerts) {
+      const alertSignature = JSON.stringify(overdue.map(({ task, date }) => [task.id, task.client, date]));
+      const alertMarkupMissing = !alerts.querySelector('.payment-alert-heading') || (overdue.length > 0 && !alerts.querySelector('.payment-alert-list'));
+      if (alerts.dataset.paymentAlertSignature !== alertSignature || alertMarkupMissing) {
+        alerts.innerHTML = overdue.length
+          ? `<div class="payment-alert-heading"><span class="payment-alert-icon"><i data-lucide="bell-ring"></i></span><div><b>Pagos · ${overdue.length} pago${overdue.length === 1 ? '' : 's'} vencido${overdue.length === 1 ? '' : 's'}</b><p>Órdenes realizadas hace 30 días o más pendientes de pago.</p></div></div><div class="payment-alert-list">${overdue.map(({ task, date }) => `<button type="button" data-payment-order="${safe(task.id)}" data-sp-action="payment-overdue-invoice" data-sp-order-id="${safe(task.id)}"><b>${safe(task.client || 'Cliente')}</b><span>${safe(task.id)} · ${safe(date)}</span></button>`).join('')}</div>`
+          : `<div class="payment-alert-heading is-clear"><span class="payment-alert-icon"><i data-lucide="badge-check"></i></span><div><b>Pagos al día</b><p>No hay órdenes vencidas pendientes de pago.</p></div></div>`;
+        alerts.dataset.paymentAlertSignature = alertSignature;
+        if (window.lucide) lucide.createIcons({ root: alerts });
+      }
+    }
+    if (tableArea?.dataset.consolidatedRenderSignature === renderSignature) return;
     const tabRecords = activeTab === 'TODO' ? completed : completed.filter(record => record.status === activeTab);
     const filtered = tabRecords.filter(({ searchText, overdue: isOverdue, month: recordMonth }) => {
       return (!search || searchText.includes(search)) && (!month || recordMonth === month) && (dueFilter !== 'VENCIDA' || isOverdue);
