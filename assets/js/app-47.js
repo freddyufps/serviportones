@@ -33,11 +33,17 @@
     });
     return records.sort((a, b) => a.name.localeCompare(b.name, 'es', { sensitivity: 'base' }));
   };
+  const confirmedDirectoryCache = new WeakMap();
   const collectClientDirectoryRecords = (app, serverRecords = []) => {
     // Once Firestore has responded, its documents are the directory of record.
     // Merge duplicate representations for display without deleting Firestore docs.
     if (app?.clientDirectoryServerLoaded) {
-      return mergeDirectoryRecords(Array.isArray(serverRecords) ? serverRecords : []);
+      const source = Array.isArray(serverRecords) ? serverRecords : [];
+      const cached = app && confirmedDirectoryCache.get(app);
+      if (cached?.source === source && cached.version === app.clientDirectorySnapshotVersion) return cached.records;
+      const records = mergeDirectoryRecords(source);
+      if (app) confirmedDirectoryCache.set(app, { source, version: app.clientDirectorySnapshotVersion, records });
+      return records;
     }
     const sources = [];
     try {

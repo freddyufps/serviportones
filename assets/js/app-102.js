@@ -157,14 +157,6 @@
     }
   }
 
-  function findRoots(node) {
-    if (!(node instanceof Element)) return;
-    if (node.matches(rootsSelector)) syncRoot(node);
-    node.querySelectorAll(rootsSelector).forEach(root => syncRoot(root));
-    const parentRoot = node.closest(rootsSelector);
-    if (parentRoot) syncRoot(parentRoot);
-  }
-
   function isCloseControl(target) {
     if (target.closest('[aria-label*="cerrar" i], [data-report-close], [data-signature-close], [data-report-preview-close], [data-technical-report-preview-close], [data-credits-close], [data-editor-close], [data-payment-close], [data-close-create-worker-card], [data-payment-view-close], [data-note-close], [data-invoice-close], [data-value-close], [data-deposit-close]')) return true;
     const button = target.closest('button');
@@ -207,6 +199,7 @@
     return false;
   };
   const observer = new MutationObserver(records => {
+    const insertedRoots = new Set();
     for (const record of records) {
       if (record.type === 'attributes') {
         const target = record.target;
@@ -218,8 +211,17 @@
           target.querySelectorAll(rootsSelector).forEach(root => syncRoot(root));
         }
       }
-      else record.addedNodes.forEach(findRoots);
+      else {
+        record.addedNodes.forEach(node => {
+          if (!(node instanceof Element)) return;
+          const parentRoot = node.closest(rootsSelector);
+          if (parentRoot) insertedRoots.add(parentRoot);
+          if (node.matches(rootsSelector)) insertedRoots.add(node);
+          node.querySelectorAll(rootsSelector).forEach(root => insertedRoots.add(root));
+        });
+      }
     }
+    insertedRoots.forEach(root => syncRoot(root));
   });
   observer.observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeOldValue: true, attributeFilter: ['class', 'hidden', 'style'] });
 
