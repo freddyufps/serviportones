@@ -333,3 +333,30 @@ body.theme-dark .payment-tab,body.theme-halloween .payment-tab{border-color:#405
 body.theme-dark .payment-tab.is-active,body.theme-halloween .payment-tab.is-active{border-color:#78ad3b;background:#263b2a;color:#b6df8f}
 body.theme-dark .payment-tab>b,body.theme-halloween .payment-tab>b{background:#26364c;color:#c5d0de}
 @media(max-width:520px){.payment-tabs{gap:6px}.payment-tab{flex:1;min-height:38px;padding-inline:10px}}
+/* Estado especial Garantía en el Consolidado. */
+.payment-console .payment-tab-guarantee:hover{border-color:#b59adf;background:#f8f4ff;color:#6941a5}
+.payment-console .payment-tab-guarantee.is-active{border-color:#8b63c7;background:#f0e9fb;color:#60399a;box-shadow:0 0 0 2px #8b63c71c}
+.payment-console .payment-tab-guarantee.is-active>b{background:#dfd1f4;color:#60399a}
+.payment-console .payment-status-select.is-garantia{border-color:#b59adf;background:#f0e9fb;color:#60399a;animation:none}
+.payment-order-preview-payment.is-guarantee{background:#f0e9fb;color:#60399a}
+body.theme-dark .payment-console .payment-tab-guarantee:hover,body.theme-halloween .payment-console .payment-tab-guarantee:hover{border-color:#8062ad;background:#302544;color:#e1d1ff}
+body.theme-dark .payment-console .payment-tab-guarantee.is-active,body.theme-halloween .payment-console .payment-tab-guarantee.is-active{border-color:#9b7bd0;background:#34264b;color:#e4d6ff;box-shadow:0 0 0 2px #9b7bd01c}
+body.theme-dark .payment-console .payment-tab-guarantee.is-active>b,body.theme-halloween .payment-console .payment-tab-guarantee.is-active>b{background:#51406e;color:#eee3ff}
+body.theme-dark .payment-console .payment-status-select.is-garantia,body.theme-halloween .payment-console .payment-status-select.is-garantia{border-color:#8062ad;background:#302544;color:#e1d1ff}
+
+/* Refinamiento visual del resumen del Consolidado: jerarquía más clara y menos peso de tarjetas. */
+.payment-console{border-color:#e2e8ef;box-shadow:0 4px 16px rgba(20,38,58,.045)}
+.payment-console-content{padding:16px}
+.payment-summary{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.payment-summary article{gap:5px;min-height:60px;padding:10px 12px;border-color:#e7edf3;border-radius:11px;box-shadow:0 1px 3px rgba(20,38,58,.025)}
+.payment-summary article span{font-size:9px;letter-spacing:.01em}
+.payment-summary article b{font-size:17px;line-height:1.1}
+.payment-summary .payment-guarantee-stat b{color:#7650ad}
+.payment-tabs{gap:7px;margin-bottom:10px}
+.payment-tab{border-radius:10px;box-shadow:none}
+.payment-tools{gap:9px;padding:9px;border-color:#e7edf3;border-radius:11px;box-shadow:none}
+.payment-table-wrap{border-color:#e5ebf1;border-radius:11px;box-shadow:0 2px 8px rgba(20,38,58,.025)}
+body.theme-dark .payment-summary .payment-guarantee-stat b,body.theme-halloween .payment-summary .payment-guarantee-stat b{color:#c9a9f2}
+body.theme-dark .payment-console,body.theme-halloween .payment-console{box-shadow:0 4px 18px rgba(0,0,0,.12)}
+@media(max-width:700px){.payment-console-content{padding:10px}.payment-summary{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.payment-summary article{min-height:54px;padding:9px 10px}.payment-summary article span{font-size:9px}.payment-summary article b{font-size:16px}.payment-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.payment-tab{justify-content:space-between;min-width:0;padding-inline:10px}}
+body.theme-dark .payment-order-preview-payment.is-guarantee,body.theme-halloween .payment-order-preview-payment.is-guarantee{background:#302544;color:#e1d1ff}

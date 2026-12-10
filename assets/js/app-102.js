@@ -188,13 +188,40 @@
 
   document.querySelectorAll(rootsSelector).forEach(root => syncRoot(root, true));
   releaseStaleScrollLocks();
+  const visibilityWasHidden = (name, value) => {
+    if (name === 'hidden') return value !== null;
+    if (name === 'class') return String(value || '').split(/\s+/).includes('hidden');
+    if (name === 'style') return /(?:^|;)\s*(?:display\s*:\s*none|visibility\s*:\s*hidden)\b/i.test(String(value || ''));
+    return false;
+  };
+  const mayChangeDescendantVisibility = record => {
+    const target = record.target;
+    if (!(target instanceof Element)) return false;
+    const before = visibilityWasHidden(record.attributeName, record.oldValue);
+    if (before) return true;
+    if (record.attributeName === 'hidden') return target.hasAttribute('hidden');
+    if (record.attributeName === 'class') return target.classList.contains('hidden');
+    if (record.attributeName === 'style') {
+      return /(?:^|;)\s*(?:display\s*:\s*none|visibility\s*:\s*hidden)\b/i.test(target.getAttribute('style') || '');
+    }
+    return false;
+  };
   const observer = new MutationObserver(records => {
     for (const record of records) {
-      if (record.type === 'attributes') findRoots(record.target);
+      if (record.type === 'attributes') {
+        const target = record.target;
+        if (!(target instanceof Element)) continue;
+        if (target.matches(rootsSelector)) {
+          syncRoot(target);
+          if (mayChangeDescendantVisibility(record)) target.querySelectorAll(rootsSelector).forEach(root => syncRoot(root));
+        } else if (mayChangeDescendantVisibility(record)) {
+          target.querySelectorAll(rootsSelector).forEach(root => syncRoot(root));
+        }
+      }
       else record.addedNodes.forEach(findRoots);
     }
   });
-  observer.observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ['class', 'hidden', 'style'] });
+  observer.observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeOldValue: true, attributeFilter: ['class', 'hidden', 'style'] });
 
   function wrapRemovalClose(app, name, selector) {
     const original = app?.[name];

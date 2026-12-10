@@ -16,6 +16,9 @@
 .payment-order-preview-client h3{margin:0;color:#233950;font-size:13px;font-weight:850;overflow-wrap:anywhere}
 .payment-order-preview-payment{padding:5px 8px;border-radius:8px;background:#fff2cd;color:#95600b;font-size:9px;font-weight:850;white-space:nowrap}
 .payment-order-preview-payment.is-paid{background:#e8f6e8;color:#397737}
+#payment-order-preview .payment-order-preview-client .payment-order-preview-payment.is-guarantee{background:#f0e9fb!important;border:1px solid #b59adf!important;color:#60399a!important}
+body.theme-dark #payment-order-preview .payment-order-preview-client .payment-order-preview-payment.is-guarantee,
+body.theme-halloween #payment-order-preview .payment-order-preview-client .payment-order-preview-payment.is-guarantee{background:#302544!important;border-color:#8062ad!important;color:#e1d1ff!important}
 .payment-order-preview-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid #e7edf2;border-bottom:1px solid #e7edf2}
 .payment-order-preview-field{min-width:0;padding:8px 10px;border-bottom:1px solid #edf1f4;background:transparent}
 .payment-order-preview-field>span{display:block;margin-bottom:3px;color:#8694a4;font-size:8px;font-weight:900;letter-spacing:.08em;text-transform:uppercase}

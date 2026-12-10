@@ -1,6 +1,11 @@
 (() => {
   'use strict';
 
+  // PRUEBA LOCAL TEMPORAL: desactiva el bloqueo global de scroll de burbujas.
+  // Cambiar a false para restaurar el comportamiento anterior.
+  const LOCAL_DISABLE_MODAL_SCROLL_LOCK_FOR_PERF_TEST = true;
+  if (LOCAL_DISABLE_MODAL_SCROLL_LOCK_FOR_PERF_TEST) return;
+
   const MOBILE_QUERY = '(max-width: 760px)';
   const ROOT_SELECTOR = [
     '#modal-voice-call', '#modal-photo-zoom', '#chat-window-modal', '#modal-settings',

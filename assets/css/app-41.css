@@ -59,6 +59,10 @@ body.theme-dark #chat-window-modal .chat-message-row:not(.is-mine) .chat-message
 @media(max-width:390px){.payment-order-preview-brand img{width:78px!important}.payment-order-preview-client{gap:8px!important}.payment-order-preview-client h3{font-size:12px!important}.payment-order-preview-grid{gap:5px!important}.payment-order-preview-field b{font-size:10px!important}.payment-order-preview-status{font-size:9px!important;padding:6px 8px!important}}
 @media(prefers-reduced-motion:reduce){.payment-order-preview-card,#chat-window-modal,.messenger-chat-window{animation:none!important}#chat-launcher-button,#chat-window-modal *{scroll-behavior:auto!important;transition:none!important}}
 
+/* PRUEBA LOCAL TEMPORAL DE FLUIDEZ: neutraliza blur, filtros, animaciones y sombras del ojo. */
+#payment-order-preview,.payment-order-preview{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+#payment-order-preview .payment-order-preview-card,#payment-order-preview .payment-order-preview-card *{animation:none!important;filter:none!important;box-shadow:none!important}
+
 /* Order detail: a cleaner, more spacious v2 presentation. */
 .payment-order-preview-card{width:min(840px,100%)!important;border-color:rgba(203,216,228,.72)!important;border-radius:24px!important;background:linear-gradient(155deg,#fff,#f7f9fb)!important;box-shadow:0 28px 76px rgba(13,31,49,.24),0 4px 14px rgba(13,31,49,.08)!important}
 .payment-order-preview-header{background:linear-gradient(112deg,#142d45,#23455d)!important;border-bottom:2px solid #76ae3d!important;color:#f8fbff!important}

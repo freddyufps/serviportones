@@ -52,8 +52,8 @@
     if (stamp) { const d = new Date(stamp); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`; }
     return String(task?.date || '').slice(0, 7);
   };
-  const statusOf = task => { const saved = String(task?.paymentStatus || '').toUpperCase(); return saved === 'PAGADA' || saved === 'PENDIENTE' ? saved : hasInvoice(task) ? 'PAGADA' : 'PENDIENTE'; };
-  const balanceOf = task => statusOf(task) === 'PAGADA' ? 0 : Math.max(0, (Number(task?.workValue) || 0) - depositOf(task));
+  const statusOf = task => { const saved = String(task?.paymentStatus || '').toUpperCase(); return ['PAGADA', 'PENDIENTE', 'GARANTIA'].includes(saved) ? saved : hasInvoice(task) ? 'PAGADA' : 'PENDIENTE'; };
+  const balanceOf = task => statusOf(task) !== 'PENDIENTE' ? 0 : Math.max(0, (Number(task?.workValue) || 0) - depositOf(task));
   const currencyLabel = value => value === null || value === undefined || value === '' ? '—' : new Intl.NumberFormat('es-CO',{style:'currency',currency:'COP',maximumFractionDigits:0}).format(Number(value) || 0);
   const depositRecordValue = value => {
     if (value && typeof value === 'object') {
@@ -77,6 +77,20 @@
     const direct = Math.max(...['depositAmount', 'deposit', 'advanceAmount', 'abono'].map(key => depositRecordValue(task?.[key])));
     if (direct > 0) return direct;
     return depositHistoryOf(task).reduce((sum, entry) => sum + depositRecordValue(entry), 0);
+  };
+  const isZeroAmount = value => {
+    if (value === null || value === undefined || String(value).trim() === '') return true;
+    const direct = Number(value);
+    if (Number.isFinite(direct)) return direct === 0;
+    const normalized = String(value).replace(/[^\d-]/g, '');
+    return normalized !== '' && Number(normalized) === 0;
+  };
+  const hasZeroFinancials = task => {
+    // El dato determinante es el valor total guardado. El campo de factura puede
+    // contener notas como “No se hizo factura”, que no representan un cobro.
+    const savedBalance = ['balance', 'pendingBalance', 'balanceDue', 'saldo', 'saldoPendiente'].every(key => isZeroAmount(task?.[key]));
+    const workValueIsSet = task?.workValue !== null && task?.workValue !== undefined && String(task.workValue).trim() !== '';
+    return workValueIsSet && isZeroAmount(task.workValue) && depositOf(task) === 0 && balanceOf(task) === 0 && savedBalance;
   };
   const depositDateLabel = task => {
     const history = depositHistoryOf(task);
@@ -110,10 +124,10 @@
       const panel = document.getElementById('archived-documents-panel');
       try {
         if (trigger.matches('[data-payment-tab]')) {
-          const nextTab = ['TODO', 'PAGADA'].includes(trigger.dataset.paymentTab) ? trigger.dataset.paymentTab : 'PENDIENTE';
+          const nextTab = ['TODO', 'PAGADA', 'GARANTIA'].includes(trigger.dataset.paymentTab) ? trigger.dataset.paymentTab : 'PENDIENTE';
           app.paymentActiveTab = nextTab;
           const dueFilter = panel?.querySelector('#payment-status-filter');
-          if (dueFilter) { dueFilter.disabled = nextTab === 'PAGADA'; if (nextTab === 'PAGADA') dueFilter.value = 'TODAS'; }
+          if (dueFilter) { dueFilter.disabled = nextTab === 'PAGADA' || nextTab === 'GARANTIA'; if (dueFilter.disabled) dueFilter.value = 'TODAS'; }
           app.renderDocumentControlRecords();
           return;
         }
@@ -131,21 +145,37 @@
           let saved = false;
           try {
             const taskId = trigger.closest('.payment-status-editor')?.dataset.taskId;
-            const nextStatus = trigger.dataset.nextStatus;
+            let nextStatus = trigger.dataset.nextStatus;
             const task = (app.tasks || []).find(item => String(item.id) === String(taskId));
             const currentStatus = task ? statusOf(task) : null;
             const markingAsPaid = currentStatus === 'PENDIENTE' && nextStatus === 'PAGADA';
+            const qualifyingForGuarantee = markingAsPaid && task && hasZeroFinancials(task);
             const reopeningPaidAccount = currentStatus === 'PAGADA' && nextStatus === 'PENDIENTE';
-            if (markingAsPaid || reopeningPaidAccount) {
+            const reopeningGuarantee = currentStatus === 'GARANTIA' && nextStatus === 'PENDIENTE';
+            if (qualifyingForGuarantee) {
+              if (typeof app.showSystemConfirm !== 'function') {
+                app.showToast('No se pudo abrir la confirmación. Inténtalo nuevamente.', 'error');
+                return;
+              }
+              const moveToGuarantee = await app.showSystemConfirm(
+                'Esta orden no presenta valores financieros asociados. ¿Desea moverla al área de garantía para futuros seguimientos de mantenimiento y servicio?',
+                { title: 'Ingreso a Garantía', confirmText: 'Sí, mover a Garantía', cancelText: 'No, dejar Pagada', icon: 'warning', variant: 'info' }
+              );
+              nextStatus = moveToGuarantee ? 'GARANTIA' : 'PAGADA';
+            } else if (markingAsPaid || reopeningPaidAccount || reopeningGuarantee) {
               if (typeof app.showSystemConfirm !== 'function') {
                 app.showToast('No se pudo abrir la confirmación. Inténtalo nuevamente.', 'error');
                 return;
               }
               const confirmed = await app.showSystemConfirm(
-                markingAsPaid
+                reopeningGuarantee
+                  ? '¿Desea regresar esta orden del área de Garantía a Pendiente?'
+                  : markingAsPaid
                   ? 'Está a punto de marcar esta cuenta como PAGADA. El saldo pendiente pasará automáticamente a $0. ¿Desea continuar?'
                   : 'Esta cuenta se encuentra marcada como PAGADA. Está a punto de reactivar una deuda pendiente. ¿Está seguro de continuar?',
-                markingAsPaid
+                reopeningGuarantee
+                  ? { title: 'Regresar a Pendiente', confirmText: 'Sí, volver a Pendiente', cancelText: 'No', icon: 'warning', variant: 'danger' }
+                  : markingAsPaid
                   ? { title: 'Confirmar pago', confirmText: 'Confirmar pago', cancelText: 'Cancelar', icon: 'success', variant: 'success' }
                   : { title: 'Confirmar reapertura', confirmText: 'Volver a Pendiente', cancelText: 'Cancelar', icon: 'warning', variant: 'danger' }
               );
@@ -153,9 +183,9 @@
             }
             saved = await app.saveOrderPaymentStatus(taskId, nextStatus);
             if (saved) {
-              if (app.paymentActiveTab !== 'TODO') app.paymentActiveTab = nextStatus === 'PAGADA' ? 'PAGADA' : 'PENDIENTE';
+              if (app.paymentActiveTab !== 'TODO') app.paymentActiveTab = nextStatus === 'PAGADA' ? 'PAGADA' : nextStatus === 'GARANTIA' ? 'GARANTIA' : 'PENDIENTE';
               const dueFilter = panel?.querySelector('#payment-status-filter');
-              if (dueFilter) { dueFilter.value = 'TODAS'; dueFilter.disabled = app.paymentActiveTab === 'PAGADA'; }
+              if (dueFilter) { dueFilter.value = 'TODAS'; dueFilter.disabled = app.paymentActiveTab === 'PAGADA' || app.paymentActiveTab === 'GARANTIA'; }
               app.renderDocumentControlRecords();
             }
           } finally {
@@ -193,6 +223,7 @@
             <article><span>Órdenes realizadas</span><b id="payment-total">0</b></article>
             <article><span>Pendientes de pago</span><b id="payment-pending">0</b></article>
             <article><span>Pagadas</span><b id="payment-paid">0</b></article>
+            <article class="payment-guarantee-stat"><span>En garantía</span><b id="payment-guarantee-total">0</b></article>
             <article><span>Valor registrado</span><b id="payment-value-total">$ 0</b></article>
             <article><span>💰 Abonos registrados</span><b id="payment-deposit-total">$ 0</b></article>
             <article class="payment-overdue-stat"><span>Vencidas · +30 días</span><b id="payment-overdue-count">0</b></article>
@@ -202,6 +233,7 @@
             <button type="button" class="payment-tab is-active" role="tab" aria-selected="true" aria-controls="payment-table-area" data-payment-tab="TODO"><span>Todo</span><b id="payment-tab-all-count">0</b></button>
             <button type="button" class="payment-tab" role="tab" aria-selected="false" aria-controls="payment-table-area" data-payment-tab="PENDIENTE"><span>Pendientes</span><b id="payment-tab-pending-count">0</b></button>
             <button type="button" class="payment-tab" role="tab" aria-selected="false" aria-controls="payment-table-area" data-payment-tab="PAGADA"><span>Pagadas</span><b id="payment-tab-paid-count">0</b></button>
+            <button type="button" class="payment-tab payment-tab-guarantee" role="tab" aria-selected="false" aria-controls="payment-table-area" data-payment-tab="GARANTIA"><span>Garantía</span><b id="payment-tab-guarantee-count">0</b></button>
           </div>
           <div class="payment-tools">
             <label class="payment-search"><i data-lucide="search"></i><input id="payment-search" type="search" placeholder="Buscar cliente, orden o factura FE…" autocomplete="off"></label>
@@ -215,13 +247,13 @@
     panel.addEventListener('click', async event => {
       const paymentTab = event.target.closest('[data-payment-tab]');
       if (paymentTab) {
-        const nextTab = ['TODO', 'PAGADA'].includes(paymentTab.dataset.paymentTab) ? paymentTab.dataset.paymentTab : 'PENDIENTE';
+        const nextTab = ['TODO', 'PAGADA', 'GARANTIA'].includes(paymentTab.dataset.paymentTab) ? paymentTab.dataset.paymentTab : 'PENDIENTE';
         if (this.paymentActiveTab !== nextTab) {
           this.paymentActiveTab = nextTab;
           const overdueFilter = panel.querySelector('#payment-status-filter');
           if (overdueFilter) {
-            overdueFilter.disabled = nextTab === 'PAGADA';
-            if (nextTab === 'PAGADA') overdueFilter.value = 'TODAS';
+            overdueFilter.disabled = nextTab === 'PAGADA' || nextTab === 'GARANTIA';
+            if (overdueFilter.disabled) overdueFilter.value = 'TODAS';
           }
           this.renderDocumentControlRecords();
         }
@@ -269,9 +301,9 @@
           saved = await this.saveOrderPaymentStatus(taskId, nextStatus);
           if (saved) {
             // Follow the order to the tab that now owns its payment status.
-            if (this.paymentActiveTab !== 'TODO') this.paymentActiveTab = nextStatus === 'PAGADA' ? 'PAGADA' : 'PENDIENTE';
+            if (this.paymentActiveTab !== 'TODO') this.paymentActiveTab = nextStatus === 'PAGADA' ? 'PAGADA' : nextStatus === 'GARANTIA' ? 'GARANTIA' : 'PENDIENTE';
             const dueFilter = panel.querySelector('#payment-status-filter');
-            if (dueFilter) { dueFilter.value = 'TODAS'; dueFilter.disabled = this.paymentActiveTab === 'PAGADA'; }
+            if (dueFilter) { dueFilter.value = 'TODAS'; dueFilter.disabled = this.paymentActiveTab === 'PAGADA' || this.paymentActiveTab === 'GARANTIA'; }
             this.renderDocumentControlRecords();
           }
         } catch (error) {
@@ -338,7 +370,51 @@
     // sin obligar a archivar la orden de trabajo.
     const now = Date.now();
     const isMobile = window.matchMedia?.('(max-width: 700px)')?.matches === true;
-    const activeTab = ['TODO', 'PAGADA'].includes(this.paymentActiveTab) ? this.paymentActiveTab : 'PENDIENTE';
+    const activeTab = ['TODO', 'PAGADA', 'GARANTIA'].includes(this.paymentActiveTab) ? this.paymentActiveTab : 'PENDIENTE';
+    const consolidatedTasks = (this.tasks || []).filter(task => task?.status === 'REALIZADA' && (Boolean(task.archivedAt) || task.invoiceInConsolidated === true));
+    const waitingForInitialTasks = Boolean(window.db) && this.isTasksInitialLoad === true;
+    if (this.currentUser?.role === 'admin' && !waitingForInitialTasks && consolidatedTasks.length && !this.zeroValueGuaranteeMigrationDone && !this.zeroValueGuaranteeMigrationFailed && !this.zeroValueGuaranteeMigrationScheduled && !this.zeroValueGuaranteeMigrationInFlight) {
+      const legacyZeroRows = consolidatedTasks.filter(task => statusOf(task) !== 'GARANTIA' && hasZeroFinancials(task));
+      if (!legacyZeroRows.length) this.zeroValueGuaranteeMigrationDone = true;
+      else {
+        const legacyIds = new Set(legacyZeroRows.map(task => String(task.id)));
+        this.zeroValueGuaranteeMigrationScheduled = true;
+        const migrateLegacyRows = () => {
+          this.zeroValueGuaranteeMigrationScheduled = false;
+          if (this.currentUser?.role !== 'admin' || this.zeroValueGuaranteeMigrationFailed) return;
+          const rowsToMigrate = (this.tasks || []).filter(task => legacyIds.has(String(task?.id)) && statusOf(task) !== 'GARANTIA' && hasZeroFinancials(task));
+          if (!rowsToMigrate.length) { this.zeroValueGuaranteeMigrationDone = true; return; }
+          const previous = rowsToMigrate.map(task => ({ task, paymentStatus: task.paymentStatus, paymentDate: task.paymentDate }));
+          rowsToMigrate.forEach(task => { task.paymentStatus = 'GARANTIA'; delete task.paymentDate; });
+          this.zeroValueGuaranteeMigrationInFlight = true;
+          Promise.resolve().then(() => this.saveTasks(true)).then(result => {
+          if (!result?.ok) {
+            previous.forEach(({ task, paymentStatus, paymentDate }) => {
+              if (paymentStatus === undefined) delete task.paymentStatus; else task.paymentStatus = paymentStatus;
+              if (paymentDate === undefined) delete task.paymentDate; else task.paymentDate = paymentDate;
+            });
+            this.zeroValueGuaranteeMigrationFailed = true;
+          } else {
+            this.zeroValueGuaranteeMigrationDone = true;
+            if (this.paymentActiveTab === 'PENDIENTE') this.paymentActiveTab = 'GARANTIA';
+            this.showToast?.(`${rowsToMigrate.length} orden${rowsToMigrate.length === 1 ? '' : 'es'} sin valores financieros ${rowsToMigrate.length === 1 ? 'pasó' : 'pasaron'} a Garantía.`, 'success');
+          }
+        }).catch(error => {
+          console.error('[CONSOLIDADO] No se pudo guardar la migración a Garantía', error);
+          previous.forEach(({ task, paymentStatus, paymentDate }) => {
+            if (paymentStatus === undefined) delete task.paymentStatus; else task.paymentStatus = paymentStatus;
+            if (paymentDate === undefined) delete task.paymentDate; else task.paymentDate = paymentDate;
+          });
+          this.zeroValueGuaranteeMigrationFailed = true;
+        }).finally(() => {
+          this.zeroValueGuaranteeMigrationInFlight = false;
+          this.renderDocumentControlRecords();
+        });
+        };
+        if (typeof window.requestIdleCallback === 'function') window.requestIdleCallback(migrateLegacyRows, { timeout: 2500 });
+        else window.setTimeout(migrateLegacyRows, 300);
+      }
+    }
     const paymentDateFormatter = new Intl.DateTimeFormat('es-CO', { day: '2-digit', month: '2-digit', year: 'numeric' });
     const completed = (this.tasks || [])
       .filter(task => task?.status === 'REALIZADA' && (Boolean(task.archivedAt) || task.invoiceInConsolidated === true))
@@ -348,23 +424,24 @@
         const deposit = depositOf(task);
         return {
           task, status, finishedAt, deposit,
-          balance: status === 'PAGADA' ? 0 : Math.max(0, (Number(task.workValue) || 0) - deposit),
+          balance: status !== 'PENDIENTE' ? 0 : Math.max(0, (Number(task.workValue) || 0) - deposit),
           overdue: status === 'PENDIENTE' && finishedAt > 0 && now >= finishedAt + 30 * DAY,
           month: dateMonth(task),
           date: finishedAt ? paymentDateFormatter.format(new Date(finishedAt)) : '—',
           depositDate: deposit > 0 ? depositDateLabel(task) : '—',
-          searchText: `${task.id || ''} ${task.client || ''} ${task.invoiceNumber || ''} ${status === 'PAGADA' ? 'pagada pagadas' : 'pendiente pendientes'}`.toLocaleLowerCase('es')
+          searchText: `${task.id || ''} ${task.client || ''} ${task.invoiceNumber || ''} ${status === 'PAGADA' ? 'pagada pagadas' : status === 'GARANTIA' ? 'garantia garantía garantias garantías' : 'pendiente pendientes'}`.toLocaleLowerCase('es')
         };
       });
     const pending = completed.filter(record => record.status === 'PENDIENTE');
     const paid = completed.filter(record => record.status === 'PAGADA');
+    const guaranteed = completed.filter(record => record.status === 'GARANTIA');
     const overdue = completed.filter(record => record.overdue);
     const search = (panel.querySelector('#payment-search')?.value || '').trim().toLocaleLowerCase('es');
     const dueFilter = panel.querySelector('#payment-status-filter')?.value || 'TODAS';
     const month = panel.querySelector('#payment-month-filter')?.value || '';
     const tableArea = panel.querySelector('#payment-table-area');
     const overdueFilter = panel.querySelector('#payment-status-filter');
-    if (overdueFilter) overdueFilter.disabled = activeTab === 'PAGADA';
+    if (overdueFilter) overdueFilter.disabled = activeTab === 'PAGADA' || activeTab === 'GARANTIA';
     panel.querySelectorAll('[data-payment-tab]').forEach(button => {
       const selected = button.dataset.paymentTab === activeTab;
       button.classList.toggle('is-active', selected);
@@ -374,6 +451,8 @@
     set('payment-tab-all-count', completed.length);
     set('payment-tab-pending-count', pending.length);
     set('payment-tab-paid-count', paid.length);
+    set('payment-tab-guarantee-count', guaranteed.length);
+    set('payment-guarantee-total', guaranteed.length);
     // Keep only the active tab and the current viewport's layout in the DOM.
     // Reuse that DOM when its visible data and filters have not changed.
     const renderSignature = JSON.stringify({
@@ -401,11 +480,11 @@
     const filtered = tabRecords.filter(({ searchText, overdue: isOverdue, month: recordMonth }) => {
       return (!search || searchText.includes(search)) && (!month || recordMonth === month) && (dueFilter !== 'VENCIDA' || isOverdue);
     }).sort((a, b) => b.finishedAt - a.finishedAt);
-    const resultLabel = activeTab === 'TODO' ? 'registros' : activeTab === 'PAGADA' ? 'pagadas' : 'pendientes';
+    const resultLabel = activeTab === 'TODO' ? 'registros' : activeTab === 'PAGADA' ? 'pagadas' : activeTab === 'GARANTIA' ? 'en garantía' : 'pendientes';
     set('payment-results-count', `${filtered.length} de ${tabRecords.length} ${resultLabel}`);
     if (!filtered.length) {
-      const emptyTitle = tabRecords.length ? 'No hay órdenes con esos filtros' : activeTab === 'TODO' ? 'No hay registros en el consolidado' : activeTab === 'PAGADA' ? 'No hay órdenes pagadas' : 'No hay pagos pendientes';
-      const emptyDescription = tabRecords.length ? 'Prueba cambiando la búsqueda o los filtros.' : activeTab === 'TODO' ? 'Las órdenes realizadas aparecerán aquí cuando se agreguen al consolidado.' : activeTab === 'PAGADA' ? 'Las órdenes aparecerán aquí cuando su pago sea marcado como pagado.' : 'Las órdenes pendientes aparecerán aquí para su seguimiento.';
+      const emptyTitle = tabRecords.length ? 'No hay órdenes con esos filtros' : activeTab === 'TODO' ? 'No hay registros en el consolidado' : activeTab === 'PAGADA' ? 'No hay órdenes pagadas' : activeTab === 'GARANTIA' ? 'No hay órdenes en garantía' : 'No hay pagos pendientes';
+      const emptyDescription = tabRecords.length ? 'Prueba cambiando la búsqueda o los filtros.' : activeTab === 'TODO' ? 'Las órdenes realizadas aparecerán aquí cuando se agreguen al consolidado.' : activeTab === 'PAGADA' ? 'Las órdenes aparecerán aquí cuando su pago sea marcado como pagado.' : activeTab === 'GARANTIA' ? 'Las órdenes sin valores financieros aparecerán aquí para futuros seguimientos.' : 'Las órdenes pendientes aparecerán aquí para su seguimiento.';
       tableArea.innerHTML = `<div class="payment-empty-state"><i data-lucide="file-check-2"></i><b>${emptyTitle}</b><span>${emptyDescription}</span></div>`;
       tableArea.dataset.consolidatedRenderSignature = renderSignature;
       if (window.lucide) lucide.createIcons({ root: tableArea });
@@ -413,7 +492,11 @@
     }
     const statusEditor = record => {
       const { task, status: current, overdue: overdueNow } = record;
-      return `<div class="payment-status-editor" data-task-id="${safe(task.id)}"><button type="button" class="payment-status-select payment-status-toggle ${current === 'PAGADA' ? 'is-pagada' : 'is-pendiente'}" data-payment-status-toggle data-sp-action="payment-status" data-sp-order-id="${safe(task.id)}" data-next-status="${current === 'PAGADA' ? 'PENDIENTE' : 'PAGADA'}" aria-label="Cambiar estado de pago a ${current === 'PAGADA' ? 'pendiente' : 'pagada'}">${current === 'PAGADA' ? 'Pagada' : 'Pendiente'}</button>${overdueNow ? '<small>+30 días</small>' : ''}</div>`;
+      const guarantee = current === 'GARANTIA';
+      const label = guarantee ? 'Garantía' : current === 'PAGADA' ? 'Pagada' : 'Pendiente';
+      const next = current === 'PAGADA' || guarantee ? 'PENDIENTE' : 'PAGADA';
+      const nextLabel = guarantee ? 'regresar a pendiente' : current === 'PAGADA' ? 'pendiente' : 'pagada';
+      return `<div class="payment-status-editor" data-task-id="${safe(task.id)}"><button type="button" class="payment-status-select payment-status-toggle ${guarantee ? 'is-garantia' : current === 'PAGADA' ? 'is-pagada' : 'is-pendiente'}" data-payment-status-toggle data-sp-action="payment-status" data-sp-order-id="${safe(task.id)}" data-next-status="${next}" aria-label="${guarantee ? 'Regresar orden de Garantía a Pendiente' : `Cambiar estado de pago a ${nextLabel}`}">${label}</button>${overdueNow ? '<small>+30 días</small>' : ''}</div>`;
     };
     const rows = isMobile ? '' : filtered.map(record => {
       const { task, status, deposit, balance, date, depositDate } = record;
@@ -506,7 +589,7 @@
       : '';
     dialog.innerHTML = '<article class="payment-order-preview-card" role="dialog" aria-modal="true" aria-labelledby="payment-order-preview-title">' +
       '<header class="payment-order-preview-header"><div class="payment-order-preview-brand"><img src="assets/media/media-3.jpg" alt="ServiPortones Eléctricos Martínez"><div><span>ORDEN DE SERVICIO</span><h2 id="payment-order-preview-title">' + safe(task.id) + '</h2></div></div><div class="payment-order-preview-header-actions"><span class="payment-order-preview-status">' + safe(statusNames[task.status] || task.status || 'Pendiente') + '</span><button type="button" data-order-preview-close aria-label="Cerrar">×</button></div></header>' +
-      '<div class="payment-order-preview-body"><section class="payment-order-preview-client' + (phoneField ? '' : ' is-no-phone') + '"><div class="payment-order-preview-client-main"><small>CLIENTE / PREDIO</small><h3>' + safe(task.client || 'Cliente') + '</h3></div>' + phoneField + '<span class="payment-order-preview-payment ' + (payStatus === 'PAGADA' ? 'is-paid' : 'is-pending') + '">' + (payStatus === 'PAGADA' ? 'Pagada' : 'Pendiente de pago') + '</span></section>' +
+      '<div class="payment-order-preview-body"><section class="payment-order-preview-client' + (phoneField ? '' : ' is-no-phone') + '"><div class="payment-order-preview-client-main"><small>CLIENTE / PREDIO</small><h3>' + safe(task.client || 'Cliente') + '</h3></div>' + phoneField + '<span class="payment-order-preview-payment ' + (payStatus === 'GARANTIA' ? 'is-guarantee' : payStatus === 'PAGADA' ? 'is-paid' : 'is-pending') + '">' + (payStatus === 'GARANTIA' ? 'Garantía' : payStatus === 'PAGADA' ? 'Pagada' : 'Pendiente de pago') + '</span></section>' +
       '<div class="' + overviewClass + '">' + technicianField + (trackingFields ? '<section class="payment-order-preview-date-group"><div class="payment-order-preview-group-heading"><span>SEGUIMIENTO DE LA ORDEN</span></div><div class="payment-order-preview-date-values">' + trackingFields + '</div></section>' : '') + '</div>' + adminContactCard +
       (hasFinancialInfo ? '<section class="payment-order-preview-finance"><div class="payment-order-preview-group-heading"><span>RESUMEN FINANCIERO</span></div><div class="payment-order-preview-finance-values">' + financeFields + '</div></section>' : '') +
       (depositHistory.length ? '<section class="payment-order-preview-section payment-order-preview-deposit-history"><h3>Historial de abonos</h3><ul>' + depositHistory.map((entry,index) => { const amountValue=depositRecordValue(entry); const dateValue=entry&&typeof entry==='object'?(entry.date||entry.depositDate||entry.paymentDate||entry.fecha||''):''; return '<li>Abono '+(index+1)+': '+(amountValue > 0 ? safe(currencyLabel(amountValue)) : '')+(dateValue ? (amountValue > 0 ? ' · ' : '')+safe(dateValue) : '')+'</li>'; }).join('') + '</ul></section>' : '') +
@@ -712,7 +795,7 @@
     if (!window.db || !navigator.onLine) { this.showToast('Conéctate a internet para guardar el estado del pago.', 'error'); return false; }
     const task = (this.tasks || []).find(item => String(item.id) === String(id));
     if (!task || task.status !== 'REALIZADA') { this.showToast('Solo puedes actualizar pagos de órdenes realizadas.', 'error'); return false; }
-    const status = nextStatus === 'PAGADA' ? 'PAGADA' : 'PENDIENTE';
+    const status = ['PAGADA', 'GARANTIA'].includes(String(nextStatus).toUpperCase()) ? String(nextStatus).toUpperCase() : 'PENDIENTE';
     const previous = { paymentStatus:task.paymentStatus, paymentDate:task.paymentDate };
     task.paymentStatus = status;
     if (status === 'PAGADA') task.paymentDate = Date.now();
@@ -724,14 +807,14 @@
       return false;
     }
     const alertRef = window.db.collection('notificaciones').doc(paymentId(task));
-    if (status === 'PAGADA') {
+    if (status !== 'PENDIENTE') {
       alertRef.set({ resolved:true, resolvedAt:Date.now() }, { merge:true }).catch(error => console.warn('[PAGOS] No se pudo cerrar el aviso', error));
     } else if (completionTime(task) && Date.now() >= completionTime(task) + 30 * DAY) {
       alertRef.set({ category:'Pagos', type:'payment_overdue', title:'Pagos', taskId:String(task.id), client:String(task.client || ''), details:`${task.client || 'Cliente'} · ${task.id} sigue pendiente de pago.`, timestamp:Date.now(), time:this.formatTime(new Date()), read:false, resolved:false }, { merge:true }).catch(error => console.warn('[PAGOS] No se pudo reactivar el aviso', error));
     }
     this.updateStats?.();
     this.renderTasks();
-    this.showToast(status === 'PAGADA' ? 'Pago marcado como pagado.' : 'Pago marcado como pendiente.', 'success');
+    this.showToast(status === 'PAGADA' ? 'Pago marcado como pagado.' : status === 'GARANTIA' ? 'Orden movida a Garantía.' : 'Pago marcado como pendiente.', 'success');
     return true;
   };
 
