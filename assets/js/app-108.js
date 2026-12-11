@@ -1,14 +1,8 @@
 (() => {
   'use strict';
 
-  const advances = [
-    {id:'demo-1',day:0,date:'07 dic',year:'2026',worker:'Alexis',amount:15000,note:'Transporte',status:'Pendiente'},
-    {id:'demo-2',day:1,date:'08 dic',year:'2026',worker:'JP',amount:15000,note:'Anticipo personal',status:'Pendiente'},
-    {id:'demo-3',day:2,date:'09 dic',year:'2026',worker:'Luis',amount:10000,note:'Apoyo de transporte',status:'Pendiente'},
-    {id:'demo-4',day:3,date:'10 dic',year:'2026',worker:'Alexis',amount:8000,note:'Anticipo anterior',status:'Descontado'},
-    {id:'demo-5',day:4,date:'11 dic',year:'2026',worker:'Alexis',amount:10000,note:'Repuesto menor',status:'Pendiente'}
-  ];
-  let advanceSequence=6;
+  const advances = [];
+  let advanceSequence=1;
   const weekdays=[['Lunes','07 dic'],['Martes','08 dic'],['Miércoles','09 dic'],['Jueves','10 dic'],['Viernes','11 dic'],['Sábado','12 dic']];
   const pesos=value=>'$ '+new Intl.NumberFormat('es-CO',{maximumFractionDigits:0}).format(value);
   const esc=value=>String(value).replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
@@ -57,7 +51,7 @@
     const financeEntry=document.getElementById('admin-finance-entry'),settings=document.getElementById('btn-nav-settings');
     if(!financeEntry||!settings||document.getElementById('btn-nav-advances'))return false;
     const button=document.createElement('button');
-    button.id='btn-nav-advances';button.type='button';button.className='advances-nav-button has-pending';button.setAttribute('aria-label','Anticipos');button.title='Anticipos';button.innerHTML='<i data-lucide="hand-coins" aria-hidden="true"></i><span>Anticipos</span><b>4</b>';
+    button.id='btn-nav-advances';button.type='button';button.className='advances-nav-button';button.setAttribute('aria-label','Anticipos');button.title='Anticipos';button.innerHTML='<i data-lucide="hand-coins" aria-hidden="true"></i><span>Anticipos</span><b hidden>0</b>';
     financeEntry.prepend(button);
     const root=document.createElement('div');root.id='advances-preview-root';root.className='advances-preview-root';root.hidden=true;
     root.innerHTML=`<div class="adv-backdrop" data-adv-close></div><section class="adv-window" role="dialog" aria-modal="true" aria-labelledby="adv-title">
