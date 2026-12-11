@@ -42,5 +42,11 @@
       try { input.showPicker?.(); setOpen(true); } catch (_) { input.click(); setOpen(true); }
     }
   };
+  proto.openTaskDatePicker = function () {
+    const input = document.getElementById('task-date');
+    if (!input) return;
+    this.taskDatePickerOpen = false;
+    this.toggleTaskDatePicker();
+  };
   if (typeof originalToggle !== 'function') console.warn('Se instaló el control unificado de fecha.');
 })();

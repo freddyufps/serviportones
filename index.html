@@ -787,9 +787,9 @@
           </div>
           <div id="task-work-date-field">
             <label for="task-date" class="block text-[11px] font-semibold text-slate-700 mb-1">Fecha del trabajo *</label>
-            <div class="task-date-control">
+            <div class="task-date-control" onclick="if (!event.target.closest('.task-date-toggle')) { event.preventDefault(); app.openTaskDatePicker(); }">
               <i data-lucide="calendar-days" class="task-date-icon" aria-hidden="true"></i>
-              <input type="date" id="task-date" required class="task-date-input" aria-label="Fecha del trabajo" onclick="app.taskDatePickerOpen=true" oninput="app.taskDatePickerOpen=false">
+              <input type="date" id="task-date" required class="task-date-input" aria-label="Fecha del trabajo" oninput="app.taskDatePickerOpen=false">
               <button type="button" class="task-date-toggle" aria-label="Abrir o cerrar calendario" title="Abrir o cerrar calendario" onclick="app.toggleTaskDatePicker()"><i data-lucide="calendar-days" aria-hidden="true"></i></button>
             </div>
           </div>
@@ -1093,7 +1093,7 @@
 <link rel="stylesheet" href="assets/css/app-35.css?v=20261210-guarantee-detail-purple-1" id="compact-order-sheet-style">
 <script id="unified-order-sheet-view" src="assets/js/app-39.js?v=20261209-order-location-label-1"></script>
 <link rel="stylesheet" href="assets/css/app-40.css?v=20261028-order-form-date-1" id="compact-order-form-date-style">
-<script id="task-date-toggle-fix" src="assets/js/app-40.js?v=20261028-order-form-date-1"></script>
+<script id="task-date-toggle-fix" src="assets/js/app-40.js?v=20261211-full-field-date-picker-1"></script>
 <link rel="stylesheet" href="assets/css/app-41.css?v=20261210-local-scroll-perf-test-1" id="premium-order-chat-style">
 <link rel="stylesheet" href="assets/css/app-48.css?v=20261030-hide-chat-attachments-1" id="hide-chat-attachments">
 <script id="premium-order-chat-presentation" src="assets/js/app-41.js?v=20261029-chat-minimized-toggle-13"></script>
