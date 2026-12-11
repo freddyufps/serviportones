@@ -38,7 +38,7 @@
       credits.querySelector('.credits-close-button')?.click();
     }
     if (!target.closest(
-      '#btn-nav-settings, #btn-nav-credits, .ng-quick-action, ' +
+      '#btn-nav-settings, #btn-nav-credits, #btn-nav-advances, .ng-quick-action, ' +
       '#orders-view-navigation [data-order-view], ' +
       '#orders-view-navigation #btn-archived-quotes'
     )) return;

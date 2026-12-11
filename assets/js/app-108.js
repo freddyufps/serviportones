@@ -67,6 +67,10 @@
     document.body.appendChild(root);
     let selectedWorker='',selectedDeleteId='';
     const closeModal=selector=>{const modal=root.querySelector(selector);if(modal)modal.hidden=true;};
+    document.addEventListener('pointerdown',event=>{
+      if(root.hidden||event.target.closest?.('#advances-preview-root .adv-window')||root.querySelector('.adv-child-modal:not([hidden])'))return;
+      root.hidden=true;document.body.classList.remove('advances-preview-open');
+    },true);
     button.addEventListener('click',()=>{root.hidden=false;document.body.classList.add('advances-preview-open');if(window.lucide)lucide.createIcons({root});});
     root.addEventListener('click',event=>{
       if(event.target.closest('[data-adv-close]')){root.hidden=true;root.querySelectorAll('.adv-child-modal').forEach(modal=>modal.hidden=true);document.body.classList.remove('advances-preview-open');return;}
