@@ -50,6 +50,31 @@ body.theme-dark .adv-history-row{border-color:#35485e;background:#1b2a3d}body.th
 .adv-child-card input[type="date"]{cursor:pointer}
 @media(max-width:760px){.adv-history{padding:10px}.adv-history-row{grid-template-columns:74px minmax(0,1fr) auto;gap:6px 8px;padding:8px}.adv-history-row>strong{grid-column:2;grid-row:2}.adv-history-row>em{grid-column:3;grid-row:1/3;white-space:nowrap}}
 
+/* Column labels for the payment and discount ledger. */
+.adv-history-table{overflow-x:auto}.adv-history-head,.adv-history-row{grid-template-columns:100px 115px minmax(160px,1.5fr) 125px 105px 110px;min-width:715px}.adv-history-head{display:grid}.adv-history-row>.adv-history-worker{color:#2b4157;font-size:9px;font-weight:850}.adv-history-row>.adv-history-note{overflow:hidden;color:#84919d;font-size:8px;text-overflow:ellipsis;white-space:nowrap}.adv-history-row>.adv-history-remaining{color:#66798b;font-size:9px}.adv-history-empty{grid-column:1/-1}body.theme-dark .adv-history-row>.adv-history-worker{color:#dce6f0}body.theme-dark .adv-history-row>.adv-history-note{color:#aebdcd}body.theme-dark .adv-history-row>.adv-history-remaining{color:#aebdcd}
+@media(max-width:760px){.adv-history-head,.adv-history-row{grid-template-columns:88px 100px minmax(150px,1fr) 110px 100px 100px;min-width:648px}.adv-history-head{display:grid}}
+.adv-history-head>span{text-align:center}.adv-history-row>.adv-history-amount{color:#4d8c39;font-size:10px;font-weight:500;text-align:center}.adv-history-row>.adv-history-remaining{justify-self:center;padding:4px 11px;border:1px solid #efb2b6;border-radius:999px;background:#fff0f1;box-shadow:0 0 0 3px rgba(225,70,82,.09),0 0 12px rgba(225,70,82,.17);color:#c73543;font-size:9px;font-weight:800;line-height:1.2;white-space:nowrap;text-align:center}.adv-history-row>em.is-abono{font-weight:600}body.theme-dark .adv-history-row>.adv-history-amount{color:#9bd07d}body.theme-dark .adv-history-row>.adv-history-remaining{border-color:#8b454d;background:#392329;box-shadow:0 0 0 3px rgba(226,86,99,.12),0 0 12px rgba(226,86,99,.2);color:#ff9ba3}
+.adv-history-head>span{width:100%;text-align:center}.adv-history-row>time,.adv-history-row>.adv-history-worker,.adv-history-row>.adv-history-note,.adv-history-row>.adv-history-amount,.adv-history-row>.adv-history-remaining{justify-self:stretch;width:100%;box-sizing:border-box;text-align:center}.adv-history-row>.adv-history-note{overflow:visible;overflow-wrap:anywhere;white-space:normal;line-height:1.35}.adv-history-row>.adv-history-worker{overflow-wrap:anywhere}.adv-history-row>em{justify-self:center;text-align:center}
+.adv-history-row>.adv-history-remaining.is-settled{border-color:#b8dba5;background:#edf8e8;box-shadow:0 0 0 3px rgba(102,166,62,.1),0 0 12px rgba(102,166,62,.2);color:#4b8b32}body.theme-dark .adv-history-row>.adv-history-remaining.is-settled{border-color:#527946;background:#263b2c;box-shadow:0 0 0 3px rgba(132,190,101,.12),0 0 12px rgba(132,190,101,.2);color:#b6e098}
+
+/* Partial loan payments and overdue age. */
+.adv-pending-actions{grid-column:3;grid-row:1/3;display:grid;gap:4px;min-width:74px}
+.adv-pending-actions .adv-discount-button,.adv-payment-button{grid-column:auto;grid-row:auto;min-height:25px;padding:0 7px;border-radius:8px;font:inherit;font-size:8px;font-weight:850;cursor:pointer}
+.adv-payment-button{border:1px solid #d6e6c9;background:#f3f8ef;color:#4e7d38}
+.adv-payment-button:hover{background:#eaf4e2}
+.adv-age-badge{display:inline-flex;width:max-content;max-width:100%;margin-top:4px;padding:3px 7px;border:1px solid #efd1a0;border-radius:999px;background:#fff7e8;color:#9a6716;font-size:7px;font-weight:800}
+.adv-abono-form{display:grid;gap:10px}
+.adv-abono-form>label{display:grid;gap:5px;color:#536a7e;font-size:10px;font-weight:800}
+.adv-abono-form input{width:100%;min-height:38px;padding:0 10px;border:1px solid #d7e1eb;border-radius:10px;background:#fbfcfd;color:#263d52;font:inherit;font-size:11px}
+.adv-abono-form input:focus{outline:2px solid rgba(105,166,48,.25);border-color:#70ad39}
+.adv-abono-form>footer{display:flex;justify-content:flex-end;gap:8px;margin-top:2px}
+body.theme-dark .adv-payment-button{border-color:#42583c;background:#263329;color:#c2dfa9}
+body.theme-dark .adv-payment-button:hover{background:#304132}
+body.theme-dark .adv-age-badge{border-color:#695538;background:#342d20;color:#f1cf86}
+body.theme-dark .adv-abono-form>label{color:#b9c7d5}
+body.theme-dark .adv-abono-form input{border-color:#40536a;background:#152338;color:#e1eaf3}
+@media(max-width:760px){.adv-pending-actions{min-width:66px}.adv-pending-actions .adv-discount-button,.adv-payment-button{font-size:7px;padding:0 5px}}
+
 /* Per-advance actions in the weekly agenda. */
 .adv-entry{position:relative;padding:8px 36px 38px 8px}
 .adv-entry .adv-delete-button{position:absolute!important;inset:auto 7px 7px auto!important;display:grid;place-items:center;width:24px;height:24px;padding:0;border:1px solid #ead8d7;border-radius:8px;background:#fff;color:#bd514b;cursor:pointer;transition:background .15s,border-color .15s,color .15s}
@@ -71,3 +96,11 @@ body.theme-dark #admin-finance-entry .advances-nav-button{color:#c5d0dd}
 body.theme-dark #admin-finance-entry .advances-nav-button:hover{border-color:#34483d;background:#1b2a2d;color:#e9f3e4}
 body.theme-dark #admin-finance-entry .advances-nav-button>i,body.theme-dark #admin-finance-entry .advances-nav-button>svg{color:#9aabba}
 @media(prefers-reduced-motion:reduce){#admin-finance-entry .advances-nav-button.has-pending{animation:none;border-color:#c94b52;box-shadow:0 0 0 2px rgba(201,75,82,.13)}}
+.adv-history-row>em.is-abono{background:#edf6e7;color:#4d8537}
+body.theme-dark .adv-history-row>em.is-abono{background:#263b2c;color:#b9dda6}
+
+/* Keep the worker name readable on narrow agenda cards. */
+.adv-entry-top{display:grid;grid-template-columns:23px minmax(0,1fr);grid-template-rows:auto auto;align-items:center;gap:3px 6px}
+.adv-entry-top>.adv-avatar{grid-column:1;grid-row:1/3}
+.adv-entry-top>b{grid-column:2;grid-row:1;min-width:0;overflow:visible;text-overflow:clip;white-space:normal;overflow-wrap:anywhere;line-height:1.2}
+.adv-entry-status{grid-column:2;grid-row:2;justify-self:start;margin-left:0;white-space:nowrap}
