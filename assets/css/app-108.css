@@ -62,11 +62,11 @@ body.theme-dark .adv-delete-button:hover{background:#3b292f}
 /* Only signal a pending balance; keep the navigation item unselected. */
 #admin-finance-entry .advances-nav-button{border-color:transparent;background:transparent;box-shadow:none;color:#556879}
 #admin-finance-entry .advances-nav-button:hover{border-color:#e4eee2;background:#f3f8f1;color:#285b37;box-shadow:none}
-#admin-finance-entry .advances-nav-button>i{color:#728594}
+#admin-finance-entry .advances-nav-button>i,#admin-finance-entry .advances-nav-button>svg{color:#728594}
 #admin-finance-entry .advances-nav-button.has-pending{border-color:transparent;background:transparent;animation:advances-pending-alert 1.8s ease-in-out infinite}
-#admin-finance-entry .advances-nav-button.has-pending>i{color:#c94b52}
+#admin-finance-entry .advances-nav-button.has-pending>i,#admin-finance-entry .advances-nav-button.has-pending>svg{color:#c94b52}
 @keyframes advances-pending-alert{0%,100%{border-color:rgba(201,75,82,.35);box-shadow:0 0 0 0 rgba(201,75,82,0)}50%{border-color:#c94b52;box-shadow:0 0 0 3px rgba(201,75,82,.16)}}
 body.theme-dark #admin-finance-entry .advances-nav-button{color:#c5d0dd}
 body.theme-dark #admin-finance-entry .advances-nav-button:hover{border-color:#34483d;background:#1b2a2d;color:#e9f3e4}
-body.theme-dark #admin-finance-entry .advances-nav-button>i{color:#9aabba}
+body.theme-dark #admin-finance-entry .advances-nav-button>i,body.theme-dark #admin-finance-entry .advances-nav-button>svg{color:#9aabba}
 @media(prefers-reduced-motion:reduce){#admin-finance-entry .advances-nav-button.has-pending{animation:none;border-color:#c94b52;box-shadow:0 0 0 2px rgba(201,75,82,.13)}}
