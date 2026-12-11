@@ -53,6 +53,38 @@
     if (!clientsButton) clientsGroup.replaceChildren();
     if (nav.children.length !== 2 || nav.children[0] !== mainGroup || nav.children[1] !== clientsGroup) nav.replaceChildren(mainGroup, clientsGroup);
   };
+  const ensureNavigationCounters = nav => {
+    if (!nav) return;
+    const counters = [
+      ['active', 'orders-nav-orders-count'],
+      ['reports', 'orders-nav-reports-count'],
+      ['invoices', 'orders-nav-consolidated-count']
+    ];
+    counters.forEach(([view, id]) => {
+      const button = nav.querySelector(`[data-order-view="${view}"]`);
+      if (!button || button.querySelector(`#${id}`)) return;
+      const badge = document.createElement('span');
+      badge.id = id;
+      badge.className = 'orders-nav-count';
+      badge.setAttribute('aria-label', 'Cantidad de registros');
+      badge.textContent = '0';
+      button.append(badge);
+    });
+  };
+  const updateNavigationCounters = app => {
+    const nav = document.getElementById('orders-view-navigation');
+    if (!nav || !app) return;
+    ensureNavigationCounters(nav);
+    const tasks = Array.isArray(app.tasks) ? app.tasks : [];
+    const orders = tasks.filter(task => !task?.archivedAt && task?.invoiceInConsolidated !== true).length;
+    const consolidated = tasks.filter(task => task?.status === 'REALIZADA' && (Boolean(task.archivedAt) || task.invoiceInConsolidated === true)).length;
+    const reports = Array.isArray(app.technicalReports) ? app.technicalReports.length : 0;
+    [['orders-nav-orders-count', orders], ['orders-nav-reports-count', reports], ['orders-nav-consolidated-count', consolidated]].forEach(([id, value]) => {
+      const badge = nav.querySelector(`#${id}`);
+      if (badge) badge.textContent = String(value);
+    });
+  };
+  window.syncServiPortonesNavCounters = updateNavigationCounters;
   const ensureOrdersNavigation = app => {
     const tasks = document.getElementById('tasks-container');
     const section = tasks?.closest('section');
@@ -75,6 +107,7 @@
       header.parentElement.insertBefore(nav, header);
     }
     ensureNavigationGroups(nav);
+    ensureNavigationCounters(nav);
     if (typeof app.renderQuotesCount === 'function') app.renderQuotesCount();
     return nav;
   };
@@ -87,6 +120,7 @@
       const archivedCount = (app.tasks || []).filter(task => !!task.archivedAt).length;
       const counter = nav.querySelector('#orders-nav-archive-count');
       if (counter) counter.textContent = String(archivedCount);
+      updateNavigationCounters(app);
       const view = app.technicalReportsArchiveOpen ? 'reports' : app.showDocumentControl ? 'invoices' : app.clientsDirectoryOpen ? 'clients' : app.quoteArchiveInlineOpen ? 'quotes' : app.showArchivedTasks ? 'archived' : 'active';
       nav.querySelectorAll('[data-order-view]').forEach(button => {
         const key = button.dataset.orderView;

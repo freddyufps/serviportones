@@ -1,10 +1,10 @@
 (() => {
   'use strict';
   const artworks = {
-    active: ['Órdenes', 'assets/media/boton-ordenes-transparent.png?v=20261105-menu-icons-transparent-1', 'assets/media/boton-ordenes-transparent.png'],
-    archived: ['Informes Realizados', 'assets/img/nav/ordenes-archivadas-transparent.png?v=20261105-menu-icons-transparent-1', 'assets/img/nav/ordenes-archivadas-transparent.png'],
+    active: ['Órdenes', 'assets/media/boton-ordenes-transparent.png?v=20261105-menu-icons-transparent-1', 'assets/media/boton-ordenes-transparent.png', '#orders-nav-orders-count'],
+    archived: ['Informes Realizados', 'assets/img/nav/ordenes-archivadas-transparent.png?v=20261105-menu-icons-transparent-1', 'assets/img/nav/ordenes-archivadas-transparent.png', '#orders-nav-reports-count'],
     quotes: ['Cotizaciones archivadas', 'assets/img/nav/cotizaciones-archivadas-transparent.png?v=20261105-menu-icons-transparent-1', 'assets/img/nav/cotizaciones-archivadas-transparent.png'],
-    invoices: ['Consolidado', 'assets/img/nav/consolidado-facturas-transparent.png?v=20261105-menu-icons-consolidado-2', 'assets/img/nav/consolidado-facturas-transparent.png'],
+    invoices: ['Consolidado', 'assets/img/nav/consolidado-facturas-transparent.png?v=20261105-menu-icons-consolidado-2', 'assets/img/nav/consolidado-facturas-transparent.png', '#orders-nav-consolidated-count'],
     clients: ['Clientes', 'assets/img/nav/clientes-transparent.webp?v=20261102-icons-webp-1', 'assets/img/nav/clientes-transparent.png']
   };
   const addArtwork = (button, label, src, fallbackSrc, countSelector) => {

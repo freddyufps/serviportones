@@ -352,6 +352,7 @@
       const report = (app.technicalReports || []).find(item => String(item.id) === button.dataset.reportDelete);
       if (!report || !await app.showSystemConfirm?.(`¿Eliminar el informe ${report.number}?`, { title:'Eliminar informe', confirmText:'Eliminar', icon:'trash' })) return;
       app.technicalReports = app.technicalReports.filter(item => String(item.id) !== String(report.id));
+      window.syncServiPortonesNavCounters?.(app);
       localWrite(app.technicalReports);
       const tombstones = [...new Set([...deletedRead(), String(report.id)])];
       try { localStorage.setItem(DELETED_KEY, JSON.stringify(tombstones)); } catch {}
@@ -399,6 +400,7 @@
     // Avoid creating a second full collection read from this module: it used
     // to race the listener and overwrite the same in-memory directory.
     app.technicalReports = localRead();
+    window.syncServiPortonesNavCounters?.(app);
     app.technicalReportsArchiveOpen = false;
     app.technicalReportsDirectoryHandle = null;
     let reportsNavButton = null;
@@ -466,6 +468,7 @@
       const merged = new Map(remote.filter(item => !deleted.has(String(item.id))).map(item => [String(item.id), item]));
       local.forEach(item => { const key = String(item.id); if (deleted.has(key)) return; const saved = merged.get(key); if (!saved || Number(item.updatedAt || 0) > Number(saved.updatedAt || 0)) merged.set(key, item); });
       this.technicalReports = [...merged.values()].sort(byCreated);
+      window.syncServiPortonesNavCounters?.(this);
       persist.call(this);
       if (reportsViewIsCurrent(this)) this.renderTechnicalReportsArchive();
       else if (this.currentUser?.role === 'admin') this.renderAdminAuditLog?.();
@@ -473,6 +476,7 @@
 
     proto.loadTechnicalReports = async function () {
       this.technicalReports = localRead();
+      window.syncServiPortonesNavCounters?.(this);
       if (window.db && navigator.onLine) {
         try {
           const snapshot = await db.collection(COLLECTION).get();
@@ -659,6 +663,7 @@
       const index = rows.findIndex(item => String(item.id) === String(report.id));
       if (index < 0) rows.unshift(report); else rows[index] = report;
       this.technicalReports = rows.sort(byCreated);
+      window.syncServiPortonesNavCounters?.(this);
       if (!localWrite(this.technicalReports)) return this.showToast?.('No hay espacio disponible para guardar el informe en este dispositivo.', 'error');
       modal.classList.add('hidden');
       this.showToast?.('Informe guardado.', 'success');
