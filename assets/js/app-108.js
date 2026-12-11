@@ -10,8 +10,8 @@
 
   function renderAgenda(){
     return weekdays.map(([name,date],day)=>{
-      const records=advances.filter(item=>item.day===day);
-      return `<section class="adv-day${day===4?' is-today':''}"><header><div><b>${name}</b><span>${date}</span></div><small>${records.length} ${records.length===1?'anticipo':'anticipos'}</small></header>${records.length?records.map(item=>`<article class="adv-entry${item.status==='Descontado'?' is-discounted':''}"><div class="adv-entry-top"><span class="adv-avatar">${esc(employeeAvatar(item.worker))}</span><b>${esc(item.worker)}</b><span class="adv-entry-status">${esc(item.status)}</span></div>${item.status==='Pendiente'?`<button type="button" class="adv-delete-button" data-delete-advance="${esc(item.id)}" title="Eliminar anticipo" aria-label="Eliminar anticipo de ${esc(item.worker)} por ${pesos(item.amount)}"><i data-lucide="trash-2" aria-hidden="true"></i></button>`:''}<strong>${pesos(item.amount)}</strong><p>${esc(item.note)}</p></article>`).join(''):'<div class="adv-day-empty"><span>—</span><small>Sin anticipos</small></div>'}</section>`;
+      const records=advances.filter(item=>item.day===day&&item.status==='Pendiente');
+      return `<section class="adv-day"><header><div><b>${name}</b><span>${date}</span></div><small>${records.length} ${records.length===1?'anticipo':'anticipos'}</small></header>${records.length?records.map(item=>`<article class="adv-entry"><div class="adv-entry-top"><span class="adv-avatar">${esc(employeeAvatar(item.worker))}</span><b>${esc(item.worker)}</b><span class="adv-entry-status">${esc(item.status)}</span></div><button type="button" class="adv-delete-button" data-delete-advance="${esc(item.id)}" title="Eliminar anticipo" aria-label="Eliminar anticipo de ${esc(item.worker)} por ${pesos(item.amount)}"><i data-lucide="trash-2" aria-hidden="true"></i></button><strong>${pesos(item.amount)}</strong><p>${esc(item.note)}</p></article>`).join(''):'<div class="adv-day-empty"><span>—</span><small>Sin anticipos</small></div>'}</section>`;
     }).join('');
   }
 
