@@ -83,10 +83,11 @@
     let selectedWorker='',selectedDeleteId='';
     const closeModal=selector=>{const modal=root.querySelector(selector);if(modal)modal.hidden=true;};
     document.addEventListener('pointerdown',event=>{
+      if(button.contains(event.target))return;
       if(root.hidden||event.target.closest?.('#advances-preview-root .adv-window')||root.querySelector('.adv-child-modal:not([hidden])'))return;
       root.hidden=true;document.body.classList.remove('advances-preview-open');
     },true);
-    button.addEventListener('click',()=>{root.hidden=false;document.body.classList.add('advances-preview-open');if(window.lucide)lucide.createIcons({root});});
+    button.addEventListener('click',()=>{if(!root.hidden){root.hidden=true;root.querySelectorAll('.adv-child-modal').forEach(modal=>modal.hidden=true);document.body.classList.remove('advances-preview-open');return;}root.hidden=false;document.body.classList.add('advances-preview-open');if(window.lucide)lucide.createIcons({root});});
     root.addEventListener('click',async event=>{
       if(event.target.closest('[data-adv-close]')){root.hidden=true;root.querySelectorAll('.adv-child-modal').forEach(modal=>modal.hidden=true);document.body.classList.remove('advances-preview-open');return;}
       if(event.target.closest('[data-adv-new]')){root.querySelector('[data-adv-form-modal]').hidden=false;if(window.lucide)lucide.createIcons({root:root.querySelector('[data-adv-form-modal]')});root.querySelector('[name="worker"]')?.focus({preventScroll:true});return;}
