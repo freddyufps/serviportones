@@ -2,12 +2,12 @@
 (function(){
   const excluded='#header-presence-profile,#admin-presence-control,#admin-presence-toggle,#admin-presence-menu,#worker-admin-presence-card,#admin-identities-list,#settings-admin-identities-section';
   const iconNames={pencil:'Editar',edit:'Editar','edit-2':'Editar','file-edit':'Editar informe',trash:'Eliminar','trash-2':'Eliminar',map:'Ver mapa','map-pin':'GPS',navigation:'Navegar',printer:'Imprimir',eye:'Ver',archive:'Archivar','archive-restore':'Desarchivar',plus:'Agregar','plus-circle':'Nueva orden',settings:'Configuración','log-out':'Cerrar sesión',minus:'Minimizar',x:'Cerrar',save:'Guardar',check:'Confirmar','rotate-ccw':'Actualizar'};
-  const labelFor=el=>String(el.getAttribute('title')||el.getAttribute('aria-label')||el.innerText||el.textContent||iconNames[el.querySelector('[data-lucide]')?.getAttribute('data-lucide')]||'').replace(/\s+/g,' ').trim().slice(0,70);
+  const labelFor=el=>{const label=String(el.getAttribute('title')||el.getAttribute('aria-label')||el.innerText||el.textContent||iconNames[el.querySelector('[data-lucide]')?.getAttribute('data-lucide')]||'').replace(/\s+/g,' ').trim();return el.matches('.payment-internal-note-indicator')?label:label.slice(0,70)};
   let tip;
   const hide=()=>{if(tip){tip.hidden=true;tip.textContent=''}};
   const show=el=>{
     if(!tip||!el||el.closest(excluded)||!el.dataset.tooltipLabel)return hide();
-    tip.textContent=el.dataset.tooltipLabel;tip.hidden=false;
+    tip.textContent=el.dataset.tooltipLabel;tip.classList.toggle('professional-tooltip-full-note',el.matches('.payment-internal-note-indicator'));tip.hidden=false;
     const r=el.getBoundingClientRect(),w=tip.offsetWidth,h=tip.offsetHeight;
     const left=Math.max(8,Math.min(innerWidth-w-8,r.left+r.width/2-w/2));
     let top=r.bottom+7;
@@ -20,7 +20,7 @@
     if(root.querySelectorAll)nodes.push(...root.querySelectorAll('button,a,[role="button"]'));
     for(const el of nodes){
       if(el.closest(excluded)){delete el.dataset.professionalTooltip;delete el.dataset.tooltipLabel;continue}
-      const label=labelFor(el);if(!label)continue;
+      const label=el.dataset.tooltipLabel||labelFor(el);if(!label)continue;
       el.dataset.tooltipLabel=label;el.dataset.professionalTooltip='true';el.removeAttribute('title');
     }
   };

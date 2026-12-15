@@ -1,0 +1,8 @@
+/* Las notas de seguimiento conservan su texto completo dentro del tooltip oscuro existente. */
+#professional-tooltip-float.professional-tooltip-full-note {
+  max-width: min(420px, calc(100vw - 24px));
+  white-space: normal;
+  text-align: left;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}

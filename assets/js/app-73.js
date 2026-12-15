@@ -203,7 +203,7 @@
   const noteIndicator = (id, note) => {
     const active = activeNote(note), status = noteStatus(note);
     const message = active ? `${active.title ? `${active.title}: ` : ''}${active.body}` : 'Sin nota interna. Clic para agregar un seguimiento.';
-    return `<button type="button" class="payment-internal-note-indicator is-${status}" data-payment-note-open="${safe(id)}" title="${safe(message)}" aria-label="${safe(active ? `Ver seguimiento de ${id}: ${message}` : `Agregar seguimiento a ${id}`)}"><i data-lucide="pin"></i></button>`;
+    return `<button type="button" class="payment-internal-note-indicator is-${status}" data-payment-note-open="${safe(id)}" data-professional-tooltip="true" data-tooltip-label="${safe(message)}" aria-label="${safe(active ? `Ver seguimiento de ${id}: ${message}` : `Agregar seguimiento a ${id}`)}"><i data-lucide="pin"></i></button>`;
   };
   const noteAction = (id, note) => {
     const status = noteStatus(note);
