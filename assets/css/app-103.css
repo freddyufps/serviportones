@@ -65,16 +65,36 @@
   -webkit-backdrop-filter: blur(18px) saturate(1.08) !important;
 }
 
-/* Body scroll locks hide the classic scrollbar; compensate the fixed worker rail. */
-body.settings-modal-open .ng-rail,
-body:has(#credits-module-root:not([hidden])) .ng-rail {
-  right: var(--ui-modal-scrollbar-gutter, 0px) !important;
+/* Reserve the viewport scrollbar lane instead of adding padding to body.
+   Body padding changed the dashboard's content width while dialogs were open. */
+@supports (scrollbar-gutter: stable) {
+  html:has(body.settings-modal-open),
+  html:has(#credits-module-root:not([hidden])) {
+    scrollbar-gutter: stable;
+  }
+
+  body.settings-modal-open,
+  body:has(#credits-module-root:not([hidden])) {
+    padding-right: 0 !important;
+  }
+
+  body.settings-modal-open .ng-rail,
+  body:has(#credits-module-root:not([hidden])) .ng-rail {
+    right: 0 !important;
+  }
 }
 
-/* Keep the dashboard's layout width unchanged while those same dialogs lock body scroll. */
-body.settings-modal-open,
-body:has(#credits-module-root:not([hidden])) {
-  padding-right: var(--ui-modal-scrollbar-gutter, 0px) !important;
+/* Older embedded browsers keep the previous measured-gutter compensation. */
+@supports not (scrollbar-gutter: stable) {
+  body.settings-modal-open,
+  body:has(#credits-module-root:not([hidden])) {
+    padding-right: var(--ui-modal-scrollbar-gutter, 0px) !important;
+  }
+
+  body.settings-modal-open .ng-rail,
+  body:has(#credits-module-root:not([hidden])) .ng-rail {
+    right: var(--ui-modal-scrollbar-gutter, 0px) !important;
+  }
 }
 
 .ng-team-rail,
