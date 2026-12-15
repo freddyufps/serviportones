@@ -71,3 +71,7 @@ body.theme-dark .noaccess-dialog form{border-color:#40536b;background:linear-gra
 body.theme-dark .noaccess-dialog label{color:#c1ceda;}
 body.theme-dark .noaccess-dialog input:not([type=file]),body.theme-dark .noaccess-dialog input[type=file]{border-color:#40536b;background:#111b2a;color:#e6edf6;}
 @media(max-width:700px){.noaccess-dialog{border-radius:16px}.noaccess-dialog form{margin:10px;padding:10px;border-radius:13px}.noaccess-dialog>header{padding:12px 14px}.noaccess-dialog form footer{position:static;margin:0;padding:4px 0 0;background:transparent}}
+/* Jhonny: avatar con marco fijo y recorte circular. */
+#settings-noaccess-list .noaccess-avatar{box-sizing:border-box!important;display:grid!important;place-items:center;width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important;max-width:40px!important;max-height:40px!important;flex:0 0 40px!important;aspect-ratio:1/1!important;padding:0!important;overflow:hidden!important;border-radius:50%!important;}
+#settings-noaccess-list .noaccess-avatar>img{display:block!important;width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important;object-fit:cover!important;object-position:center!important;border-radius:50%!important;clip-path:circle(50% at 50% 50%);}
+@media(max-width:700px){#settings-noaccess-list .noaccess-avatar{width:36px!important;height:36px!important;min-width:36px!important;min-height:36px!important;max-width:36px!important;max-height:36px!important;flex-basis:36px!important;}}
