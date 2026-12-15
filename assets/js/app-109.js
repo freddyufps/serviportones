@@ -13,7 +13,7 @@
     const name = normalize(record.fullName) || '?';
     const parts = name.split(' ').filter(Boolean);
     const initials = (parts.length > 1 ? parts[0][0] + parts[parts.length - 1][0] : name.slice(0, 2)).toLocaleUpperCase('es');
-    return `<span class="noaccess-avatar">${record.photo ? `<img src="${esc(record.photo)}" alt="" loading="lazy">` : esc(initials)}</span>`;
+    return `<button type="button" class="noaccess-avatar" data-noaccess-photo="${esc(record.id)}" aria-label="Ampliar foto de ${esc(name)}" title="Ampliar foto">${record.photo ? `<img src="${esc(record.photo)}" alt="" loading="lazy">` : esc(initials)}</button>`;
   }
   function toast(message, kind = 'info') {
     if (typeof window.app?.showToast === 'function') window.app.showToast(message, kind);
@@ -49,7 +49,12 @@
     modal.hidden = true;
     modal.innerHTML = '<div class="noaccess-backdrop" data-noaccess-close></div><section class="noaccess-dialog" role="dialog" aria-modal="true" aria-labelledby="noaccess-form-title"><header><span class="noaccess-modal-icon"><i data-lucide="user-round-plus" aria-hidden="true"></i></span><div><h3 id="noaccess-form-title">Agregar empleado</h3><p>Sin usuario, contraseña ni acceso a la aplicación.</p></div><button type="button" class="noaccess-modal-close" data-noaccess-close aria-label="Cerrar">×</button></header><form id="noaccess-employee-form"><label>Nombre del empleado<input name="fullName" maxlength="100" autocomplete="name" required placeholder="Nombre completo"></label><div class="noaccess-form-grid"><label>Documento (opcional)<input name="nationalId" maxlength="40" placeholder="Número de documento"></label><label>Teléfono (opcional)<input name="phone" maxlength="30" autocomplete="tel" placeholder="Número de contacto"></label></div><label>Fotografía (opcional)<input name="photoFile" type="file" accept="image/*"><small>Si no agregas foto, se mostrará un avatar con sus iniciales.</small></label><img class="noaccess-photo-preview" alt="Vista previa" hidden><footer><button type="button" class="noaccess-cancel" data-noaccess-close>Cancelar</button><button type="submit" class="noaccess-save"><i data-lucide="check" aria-hidden="true"></i> Guardar empleado</button></footer></form></section>';
     document.body.appendChild(modal);
-    section.addEventListener('click', event => {
+    section.addEventListener('click', event => {      const photo = event.target.closest('[data-noaccess-photo]');
+      if (photo) {
+        const record = employees.find(item => item.id === photo.dataset.noaccessPhoto);
+        if (record) window.app?.zoomWorkerPhoto?.(record.photo || '', record.fullName || 'Empleado');
+        return;
+      }
       const add = event.target.closest('[data-noaccess-add]');
       if (add) { openForm(); return; }
       const edit = event.target.closest('[data-noaccess-edit]');

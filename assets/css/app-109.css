@@ -11,6 +11,8 @@
 .noaccess-row{display:grid;grid-template-columns:42px minmax(0,1fr) auto auto;align-items:center;gap:10px;padding:9px 11px;border:1px solid #e0e8ef;border-radius:12px;background:#fff;}
 .noaccess-row.is-inactive{background:#f7f8fa;opacity:.78;}
 .noaccess-avatar{width:40px;height:40px;display:grid;place-items:center;overflow:hidden;border:1px solid #78ad3a;border-radius:50%;background:#eef6e7;color:#426b27;font-size:13px;font-weight:850;}
+.noaccess-avatar{padding:0;font-family:inherit;cursor:pointer;}
+#modal-photo-zoom{z-index:100010!important;}
 .noaccess-avatar img{width:100%;height:100%;object-fit:cover;}
 .noaccess-copy{display:grid;gap:3px;min-width:0;}
 .noaccess-copy b{overflow:hidden;color:#20364b;font-size:13px;text-overflow:ellipsis;white-space:nowrap;}
