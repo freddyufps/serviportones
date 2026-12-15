@@ -7,6 +7,7 @@
   let restoring = false;
   let restoreStarted = false;
   let restoreMonitor = null;
+  let restoreGeneration = 0;
   const revealRestoredPage = () => document.documentElement.classList.remove('context-restore-pending');
 
   const visible = element => Boolean(element && !element.hidden && !element.classList.contains('hidden') && getComputedStyle(element).display !== 'none');
@@ -66,6 +67,18 @@
     const context = readContext();
     if (context) writeSaved(context);
   }
+
+  function cancelPendingSettingsRestore() {
+    // La X del modal llama este hook desde app-07.js. Invalidar cualquier
+    // restauración que ya haya leído el contexto y guardar inmediatamente el
+    // overlay cerrado evita que una tarea pendiente vuelva a abrirlo.
+    restoreGeneration++;
+    restoring = false;
+    const saved = readSaved();
+    if (saved?.overlay === 'settings') writeSaved({ ...saved, overlay: '' });
+    revealRestoredPage();
+  }
+  window.__spemCancelPendingSettingsRestore = cancelPendingSettingsRestore;
 
   function schedulePersist() {
     if (restoring) return;
@@ -131,10 +144,12 @@
       revealRestoredPage();
       return false;
     }
+    const generationAtStart = restoreGeneration;
     restoreStarted = true;
     restoring = true;
     try {
       await openBaseView(context, instance);
+      if (generationAtStart !== restoreGeneration) return false;
       if (context.overlay === 'settings') {
         instance.openSettingsModal?.();
         instance.showSettingsCategory?.(context.settingsCategory || 'account');

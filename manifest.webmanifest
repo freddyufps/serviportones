@@ -3,7 +3,7 @@
   "short_name": "ServiPortones",
   "id": "./",
   "description": "Gestión operativa de ServiPortones Eléctricos Martínez.",
-  "start_url": "./",
+  "start_url": "./?spInstalledVersion=20261215-settings-close-and-photo-fix-1",
   "scope": "./",
   "display": "standalone",
   "background_color": "#111827",
