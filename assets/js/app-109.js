@@ -30,7 +30,8 @@
     const name = normalize(record.fullName) || '?';
     const parts = name.split(' ').filter(Boolean);
     const initials = (parts.length > 1 ? parts[0][0] + parts[parts.length - 1][0] : name.slice(0, 2)).toLocaleUpperCase('es');
-    return `<span class="noaccess-avatar" role="img" aria-label="Foto de ${esc(name)}">${record.photo ? `<img src="${esc(record.photo)}" alt="" loading="lazy">` : esc(initials)}</span>`;
+    // Esta sección mantiene el avatar, pero no muestra fotos ni abre el visor.
+    return `<span class="noaccess-avatar" role="img" aria-label="${esc(name)}">${esc(initials)}</span>`;
   }
   function disableEmployeePhotoZoom() {
     const avatars = document.querySelectorAll('#settings-admin-users-section #table-users-body tr > td:first-child > div > div[onclick*="zoomWorkerPhoto"]');
@@ -38,7 +39,14 @@
       avatar.removeAttribute('onclick');
       avatar.removeAttribute('title');
       avatar.classList.remove('cursor-pointer');
-      avatar.setAttribute('aria-label', 'Foto de trabajador');
+      const row = avatar.closest('tr');
+      const name = row?.querySelector('td:first-child > div > span')?.textContent?.trim() || 'Trabajador';
+      const parts = name.split(/\s+/).filter(Boolean);
+      const initials = (parts.length > 1 ? parts[0][0] + parts[parts.length - 1][0] : name.slice(0, 2)).toLocaleUpperCase('es');
+      avatar.querySelector('img')?.remove();
+      avatar.textContent = initials;
+      avatar.setAttribute('role', 'img');
+      avatar.setAttribute('aria-label', name);
     });
   }
   function toast(message, kind = 'info') {
