@@ -1,0 +1,4 @@
+/* Put the existing quote preview above an open order detail only. */
+body:has(#payment-order-preview:not(.hidden)) #quote-preview-shell:not(.hidden) {
+  z-index: 10061 !important;
+}

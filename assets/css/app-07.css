@@ -1,6 +1,7 @@
 
 
 #modal-settings>div{width:min(1080px,96vw)}
+.settings-admin-quick,.settings-employees-shortcut{display:none!important}
 .settings-workspace-body{min-height:0;overflow:hidden!important;padding:12px!important}
 .settings-workspace{display:grid;grid-template-rows:auto minmax(0,1fr);gap:12px;min-height:0;height:100%}
 .settings-admin-quick{padding:12px 14px;border:1px solid #dce5ed;border-radius:16px;background:linear-gradient(120deg,#f7fafc,#eef5e7);box-shadow:0 3px 12px #14213b0c}

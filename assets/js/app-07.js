@@ -7,6 +7,11 @@
 
   PortonProApp.prototype.ensureSettingsWorkspace = function () {
     if (document.getElementById('settings-workspace')) {
+      // El espacio puede reutilizarse tras haberse construido antes de que el
+      // módulo complementario se instalara. La inserción es idempotente.
+      window.__spemEnsureEmployeesWithoutAccessPanel?.(document.getElementById('settings-category-employees'));
+      const adminQuick = document.getElementById('settings-admin-quick');
+      if (adminQuick) adminQuick.hidden = true;
       this.installQuoteSettingsRoute?.();
       return;
     }
@@ -28,6 +33,9 @@
     const adminQuick = document.createElement('section');
     adminQuick.id = 'settings-admin-quick';
     adminQuick.className = 'settings-admin-quick';
+    // Oculta únicamente la tarjeta de acceso visual; conserva sin cambios las
+    // identidades y permisos administrativos almacenados en ella.
+    adminQuick.hidden = true;
     adminQuick.innerHTML = '<div class="settings-admin-quick-heading"><span class="settings-admin-icon">♙</span><div><h4>Administradores</h4><p>Cambio rápido de identidad. Ambas identidades comparten esta cuenta y sus permisos.</p></div><span class="settings-active-admin">ACTIVO</span></div>';
     if (nodes.administrators) adminQuick.appendChild(nodes.administrators);
 
@@ -120,6 +128,7 @@
       if (teamHeading) teamHeading.textContent = 'Administrar trabajadores';
       employeesPanel.appendChild(nodes.team);
     }
+    window.__spemEnsureEmployeesWithoutAccessPanel?.(employeesPanel);
     const chatPanel = content.querySelector('#settings-category-chat');
     const chatPreferenceControls = document.createElement('div');
     chatPreferenceControls.className = 'settings-chat-preferences';
@@ -237,6 +246,9 @@
     try{for(let i=0;i<writes.length;i+=400){const batch=db.batch();writes.slice(i,i+400).forEach(w=>batch.set(w.ref,w.data,{merge:true}));await batch.commit();}this.showToast('Restauración combinada: '+writes.length+' documentos.','success');}catch(e){console.error('[BACKUP] Error restaurando',e);this.showToast('Restauración detenida por permisos o conexión.','error');}
   };
   PortonProApp.prototype.showSettingsCategory = function (category) {
+    if (category === 'employees') {
+      window.__spemEnsureEmployeesWithoutAccessPanel?.(document.getElementById('settings-category-employees'));
+    }
     const isAdmin = this.currentUser?.role === 'admin';
     if (['chat','application'].includes(category)) category = 'account';
     const button = document.querySelector('[data-settings-category="' + category + '"]');
@@ -264,6 +276,7 @@
       document.documentElement.style.overflow = 'hidden';
     }
     originalOpen.call(this);
+    window.__spemReopenSettingsModal?.();
     const isAdmin = this.currentUser?.role === 'admin';
     document.getElementById('settings-admin-quick')?.classList.toggle('hidden', !isAdmin);
     document.querySelectorAll('#settings-workspace [data-admin-only="true"]').forEach(button => button.classList.toggle('hidden', !isAdmin));
@@ -275,6 +288,9 @@
   };
 
   PortonProApp.prototype.closeSettingsModal = function () {
+    // Un cierre explícito debe invalidar cualquier restauración de contexto
+    // que todavía esté esperando a terminar la carga inicial de la vista.
+    window.__spemCancelPendingSettingsRestore?.();
     originalClose.call(this);
     if (!this.settingsScrollLockState) return;
     document.body.style.overflow = this.settingsScrollLockState.bodyOverflow;
@@ -305,6 +321,23 @@
         document.body.classList.remove('settings-modal-open');
         document.documentElement.classList.remove('settings-modal-open');
       }
+    }, true);
+  }
+
+  if (!document.documentElement.dataset.settingsMainNavigationCloseRouter07) {
+    document.documentElement.dataset.settingsMainNavigationCloseRouter07 = 'true';
+    document.addEventListener('click', event => {
+      const destination = event.target instanceof Element
+        ? event.target.closest(
+          '#orders-view-navigation [data-order-view], #orders-view-navigation #btn-archived-quotes, ' +
+          '#admin-finance-entry #btn-nav-credits, #admin-finance-entry #btn-nav-advances'
+        )
+        : null;
+      const modal = document.getElementById('modal-settings');
+      if (!destination || !modal || modal.classList.contains('hidden')) return;
+      // Navigation away closes only the main Settings window. Secondary forms
+      // and internal section changes do not match these primary-module controls.
+      window.app?.closeSettingsModal?.();
     }, true);
   }
 
