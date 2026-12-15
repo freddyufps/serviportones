@@ -15,6 +15,34 @@
     const initials = (parts.length > 1 ? parts[0][0] + parts[parts.length - 1][0] : name.slice(0, 2)).toLocaleUpperCase('es');
     return `<button type="button" class="noaccess-avatar" data-noaccess-photo="${esc(record.id)}" aria-label="Ampliar foto de ${esc(name)}" title="Ampliar foto">${record.photo ? `<img src="${esc(record.photo)}" alt="" loading="lazy">` : esc(initials)}</button>`;
   }
+  function openEmployeePhoto(photoUrl, name, event) {
+    event?.preventDefault();
+    event?.stopImmediatePropagation();
+    const viewer = document.getElementById("modal-photo-zoom");
+    if (viewer) viewer.style.setProperty("z-index", "100010", "important");
+    window.app?.zoomWorkerPhoto?.(photoUrl || "", name || "Empleado");
+  }
+  function installEmployeePhotoClicks() {
+    const settings = document.getElementById("modal-settings");
+    if (!settings || settings.dataset.employeePhotoClicksInstalled) return;
+    settings.dataset.employeePhotoClicksInstalled = "true";
+    settings.addEventListener("click", event => {
+      const target = event.target instanceof Element ? event.target : null;
+      if (!target) return;
+      const noAccessAvatar = target.closest("#settings-noaccess-list [data-noaccess-photo]");
+      if (noAccessAvatar) {
+        const record = employees.find(item => item.id === noAccessAvatar.dataset.noaccessPhoto);
+        if (record) openEmployeePhoto(record.photo, record.fullName, event);
+        return;
+      }
+      const workerAvatar = target.closest("#settings-admin-users-section #table-users-body tr > td:first-child > div > div[onclick*=\"zoomWorkerPhoto\"]");
+      if (!workerAvatar) return;
+      const row = workerAvatar.closest("tr");
+      const name = row?.querySelector("td:first-child > div > span")?.textContent?.trim() || "Trabajador";
+      const image = workerAvatar.querySelector("img");
+      openEmployeePhoto(image?.currentSrc || image?.src || "", name, event);
+    }, true);
+  }
   function toast(message, kind = 'info') {
     if (typeof window.app?.showToast === 'function') window.app.showToast(message, kind);
     else window.alert(message);
@@ -49,12 +77,7 @@
     modal.hidden = true;
     modal.innerHTML = '<div class="noaccess-backdrop" data-noaccess-close></div><section class="noaccess-dialog" role="dialog" aria-modal="true" aria-labelledby="noaccess-form-title"><header><span class="noaccess-modal-icon"><i data-lucide="user-round-plus" aria-hidden="true"></i></span><div><h3 id="noaccess-form-title">Agregar empleado</h3><p>Sin usuario, contraseña ni acceso a la aplicación.</p></div><button type="button" class="noaccess-modal-close" data-noaccess-close aria-label="Cerrar">×</button></header><form id="noaccess-employee-form"><label>Nombre del empleado<input name="fullName" maxlength="100" autocomplete="name" required placeholder="Nombre completo"></label><div class="noaccess-form-grid"><label>Documento (opcional)<input name="nationalId" maxlength="40" placeholder="Número de documento"></label><label>Teléfono (opcional)<input name="phone" maxlength="30" autocomplete="tel" placeholder="Número de contacto"></label></div><label>Fotografía (opcional)<input name="photoFile" type="file" accept="image/*"><small>Si no agregas foto, se mostrará un avatar con sus iniciales.</small></label><img class="noaccess-photo-preview" alt="Vista previa" hidden><footer><button type="button" class="noaccess-cancel" data-noaccess-close>Cancelar</button><button type="submit" class="noaccess-save"><i data-lucide="check" aria-hidden="true"></i> Guardar empleado</button></footer></form></section>';
     document.body.appendChild(modal);
-    section.addEventListener('click', event => {      const photo = event.target.closest('[data-noaccess-photo]');
-      if (photo) {
-        const record = employees.find(item => item.id === photo.dataset.noaccessPhoto);
-        if (record) window.app?.zoomWorkerPhoto?.(record.photo || '', record.fullName || 'Empleado');
-        return;
-      }
+    section.addEventListener('click', event => {
       const add = event.target.closest('[data-noaccess-add]');
       if (add) { openForm(); return; }
       const edit = event.target.closest('[data-noaccess-edit]');
@@ -156,6 +179,7 @@
   function install() {
     if (typeof PortonProApp === 'undefined' || !PortonProApp.prototype || PortonProApp.prototype.__noAccessEmployeesInstalled) return;
     PortonProApp.prototype.__noAccessEmployeesInstalled = true;
+    installEmployeePhotoClicks();
     const original = PortonProApp.prototype.startCoreFirestoreListeners;
     if (typeof original === 'function') PortonProApp.prototype.startCoreFirestoreListeners = function (...args) { const result = original.apply(this, args); startListener(this); return result; };
     const originalLogout = PortonProApp.prototype.logout;
