@@ -62,6 +62,25 @@
       openEmployeePhoto(photo, name, event);
     }, true);
   }
+  function installPhotoViewerClose() {
+    const root = document.documentElement;
+    if (root.dataset.employeePhotoViewerCloseInstalled) return;
+    root.dataset.employeePhotoViewerCloseInstalled = 'true';
+    // El visor es una ventana secundaria fuera de Configuración. Resolver
+    // sus cierres en captura evita que la X o el fondo propaguen el mismo
+    // clic a ventanas que están detrás y garantiza que el visor se oculte.
+    document.addEventListener('click', event => {
+      const target = event.target instanceof Element ? event.target : null;
+      const viewer = target?.closest('#modal-photo-zoom');
+      if (!viewer || viewer.classList.contains('hidden')) return;
+      const closeButton = target.closest('#modal-photo-zoom > div > button');
+      if (!closeButton && target !== viewer) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      window.app?.closePhotoZoom?.();
+      viewer.classList.add('hidden');
+    }, true);
+  }
   function toast(message, kind = 'info') {
     if (typeof window.app?.showToast === 'function') window.app.showToast(message, kind);
     else window.alert(message);
@@ -220,6 +239,7 @@
     if (typeof PortonProApp === 'undefined' || !PortonProApp.prototype || PortonProApp.prototype.__noAccessEmployeesInstalled) return;
     PortonProApp.prototype.__noAccessEmployeesInstalled = true;
     installEmployeePhotoClicks();
+    installPhotoViewerClose();
     const original = PortonProApp.prototype.startCoreFirestoreListeners;
     if (typeof original === 'function') PortonProApp.prototype.startCoreFirestoreListeners = function (...args) { const result = original.apply(this, args); startListener(this); return result; };
     const originalLogout = PortonProApp.prototype.logout;
