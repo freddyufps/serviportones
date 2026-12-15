@@ -14,6 +14,8 @@
   const excludedSelector = '#payment-order-preview, .maintenance-reminder-action, .maintenance-reminder-modal';
   const states = new WeakMap();
   const visibleDisplays = new WeakMap();
+  const initialModes = new WeakMap();
+  const initialInlineDisplays = new WeakMap();
   const openers = new WeakMap();
   const timers = new WeakMap();
   let pendingAnchor = null;
@@ -24,6 +26,36 @@
   const isExcluded = root => root.matches(excludedSelector) || !!root.closest(excludedSelector) ||
     (root.matches('.spem-dialog-backdrop') && Date.now() - maintenanceActionAt < 5000);
   const isVisible = root => root.isConnected && !root.hidden && !root.classList.contains('hidden') && getComputedStyle(root).display !== 'none';
+  const hasActiveSession = () => {
+    const dashboard = document.getElementById('view-dashboard');
+    return Boolean(window.app?.currentUser && dashboard && !dashboard.classList.contains('hidden'));
+  };
+
+  function closeRootWithoutMotion(root) {
+    clearTimeout(timers.get(root));
+    const mode = initialModes.get(root) || { hiddenAttr: false, hiddenClass: true };
+    // Do not write the same observed attribute repeatedly. The observer below
+    // watches `hidden`; rewriting its existing value would enqueue itself over
+    // and over while login is visible, freezing the page.
+    if (root.classList.contains('spem-motion-managed')) root.classList.remove('spem-motion-managed');
+    if (root.classList.contains('spem-motion-opening')) root.classList.remove('spem-motion-opening');
+    if (root.classList.contains('spem-motion-closing')) root.classList.remove('spem-motion-closing');
+    if (mode.hiddenAttr) {
+      if (!root.hasAttribute('hidden')) root.setAttribute('hidden', '');
+    } else if (!root.classList.contains('hidden')) {
+      root.classList.add('hidden');
+    }
+    const display = initialInlineDisplays.get(root);
+    if (display?.value) {
+      if (root.style.getPropertyValue('display') !== display.value || root.style.getPropertyPriority('display') !== display.priority) {
+        root.style.setProperty('display', display.value, display.priority);
+      }
+    } else if (root.style.getPropertyValue('display')) {
+      root.style.removeProperty('display');
+    }
+    states.set(root, false);
+    openers.delete(root);
+  }
 
   function releaseStaleScrollLocks() {
     const settings = document.getElementById('modal-settings');
@@ -117,6 +149,20 @@
 
   function syncRoot(root, initial = false) {
     if (!root?.matches?.(rootsSelector) || isExcluded(root)) return;
+    if (!initialModes.has(root)) {
+      initialModes.set(root, { hiddenAttr: root.hasAttribute('hidden'), hiddenClass: root.classList.contains('hidden') });
+      initialInlineDisplays.set(root, {
+        value: root.style.getPropertyValue('display'),
+        priority: root.style.getPropertyPriority('display')
+      });
+    }
+    // Ningún modal debe conservar su estado visual cuando se pierde la sesión
+    // o mientras la pantalla de acceso está activa.
+    if (!hasActiveSession()) {
+      closeRootWithoutMotion(root);
+      releaseStaleScrollLocks();
+      return;
+    }
     if (root.matches('.spem-dialog-backdrop') && root.classList.contains('is-closing')) {
       // The dialog manager already marked this root as closing. Keep this
       // observer branch idempotent: writing the same class attribute again
