@@ -9,6 +9,23 @@
   let employees = [];
   let employeesPanel = null;
 
+  function mergeEmployeeLists(primary = [], fallback = []) {
+    const unique = new Map();
+    for (const item of [...fallback, ...primary]) {
+      if (!item) continue;
+      const id = String(item.id || '').trim();
+      if (!id) continue;
+      const previous = unique.get(id) || {};
+      unique.set(id, {...previous, ...item, id, type: 'employee_no_access'});
+    }
+    return [...unique.values()];
+  }
+
+  function syncEmployeesFromLoanSource() {
+    const shared = Array.isArray(window.app?.loanOnlyWorkers) ? window.app.loanOnlyWorkers : [];
+    employees = mergeEmployeeLists(employees, shared);
+  }
+
   function avatar(record) {
     const name = normalize(record.fullName) || '?';
     const parts = name.split(' ').filter(Boolean);
@@ -18,29 +35,31 @@
   function openEmployeePhoto(photoUrl, name, event) {
     event?.preventDefault();
     event?.stopImmediatePropagation();
-    const viewer = document.getElementById("modal-photo-zoom");
-    if (viewer) viewer.style.setProperty("z-index", "100010", "important");
-    window.app?.zoomWorkerPhoto?.(photoUrl || "", name || "Empleado");
+    const viewer = document.getElementById('modal-photo-zoom');
+    if (viewer) viewer.style.setProperty('z-index', '100010', 'important');
+    window.app?.zoomWorkerPhoto?.(photoUrl || '', name || 'Empleado');
   }
   function installEmployeePhotoClicks() {
-    const settings = document.getElementById("modal-settings");
+    const settings = document.getElementById('modal-settings');
     if (!settings || settings.dataset.employeePhotoClicksInstalled) return;
-    settings.dataset.employeePhotoClicksInstalled = "true";
-    settings.addEventListener("click", event => {
+    settings.dataset.employeePhotoClicksInstalled = 'true';
+    settings.addEventListener('click', event => {
       const target = event.target instanceof Element ? event.target : null;
       if (!target) return;
-      const noAccessAvatar = target.closest("#settings-noaccess-list [data-noaccess-photo]");
+
+      const noAccessAvatar = target.closest('#settings-noaccess-list [data-noaccess-photo]');
       if (noAccessAvatar) {
         const record = employees.find(item => item.id === noAccessAvatar.dataset.noaccessPhoto);
         if (record) openEmployeePhoto(record.photo, record.fullName, event);
         return;
       }
-      const workerAvatar = target.closest("#settings-admin-users-section #table-users-body tr > td:first-child > div > div[onclick*=\"zoomWorkerPhoto\"]");
+
+      const workerAvatar = target.closest('#settings-admin-users-section #table-users-body tr > td:first-child > div > div[onclick*="zoomWorkerPhoto"]');
       if (!workerAvatar) return;
-      const row = workerAvatar.closest("tr");
-      const name = row?.querySelector("td:first-child > div > span")?.textContent?.trim() || "Trabajador";
-      const image = workerAvatar.querySelector("img");
-      openEmployeePhoto(image?.currentSrc || image?.src || "", name, event);
+      const row = workerAvatar.closest('tr');
+      const name = row?.querySelector('td:first-child > div > span')?.textContent?.trim() || 'Trabajador';
+      const photo = workerAvatar.querySelector('img')?.currentSrc || workerAvatar.querySelector('img')?.src || '';
+      openEmployeePhoto(photo, name, event);
     }, true);
   }
   function toast(message, kind = 'info') {
@@ -48,23 +67,35 @@
     else window.alert(message);
   }
   function render() {
+    // Préstamos y esta sección deben dibujar la misma lista recibida del
+    // listener. Fusionar por ID cubre snapshots que llegan en distinto orden
+    // sin crear duplicados ni cambiar las referencias financieras.
+    syncEmployeesFromLoanSource();
     const host = document.getElementById('settings-noaccess-list');
     const count = document.getElementById('settings-noaccess-count');
     if (!host || !count) return;
-    const active = employees.filter(item => item.active !== false && item.deleted !== true && !item.deletedAt);
-    count.textContent = `${employees.length} ${employees.length === 1 ? 'registrado' : 'registrados'}`;
-    if (!employees.length) {
+    const visibleEmployees = isAdmin(window.app) ? employees : [];
+    const active = visibleEmployees.filter(item => item.active !== false && item.deleted !== true && !item.deletedAt);
+    count.textContent = `${active.length} ${active.length === 1 ? 'empleado' : 'empleados'}`;
+    if (!visibleEmployees.length) {
       host.innerHTML = '<div class="noaccess-empty">Aún no hay empleados en esta categoría.</div>';
       return;
     }
-    host.innerHTML = employees.slice().sort((a,b) => Number(a.active === false) - Number(b.active === false) || String(a.fullName || '').localeCompare(String(b.fullName || ''), 'es')).map(item => {
+    host.innerHTML = visibleEmployees.slice().sort((a,b) => Number(a.active === false || a.deleted === true || !!a.deletedAt) - Number(b.active === false || b.deleted === true || !!b.deletedAt) || String(a.fullName || '').localeCompare(String(b.fullName || ''), 'es')).map(item => {
       const enabled = item.active !== false && item.deleted !== true && !item.deletedAt;
       return `<article class="noaccess-row ${enabled ? '' : 'is-inactive'}" data-noaccess-row="${esc(item.id)}">${avatar(item)}<div class="noaccess-copy"><b>${esc(item.fullName || 'Sin nombre')}</b><small>${[item.nationalId, item.phone].filter(Boolean).map(esc).join(' · ') || (enabled ? 'Sin datos adicionales' : 'Desactivado · historial conservado')}</small></div><span class="noaccess-status ${enabled ? '' : 'is-inactive'}">${enabled ? 'Activo' : 'Inactivo'}</span><div class="noaccess-actions"><button type="button" data-noaccess-edit="${esc(item.id)}" aria-label="Editar ${esc(item.fullName)}" title="Editar"><i data-lucide="pencil" aria-hidden="true"></i></button><button type="button" data-noaccess-toggle="${esc(item.id)}" aria-label="${enabled ? 'Desactivar' : 'Reactivar'} ${esc(item.fullName)}" title="${enabled ? 'Desactivar' : 'Reactivar'}"><i data-lucide="${enabled ? 'user-round-x' : 'user-round-check'}" aria-hidden="true"></i></button></div></article>`;
     }).join('');
     if (window.lucide) lucide.createIcons({root: host});
   }
   function ensurePanel(panel) {
-    if (!panel || document.getElementById('settings-noaccess-employees')) return;
+    if (!panel) return;
+    const existing = document.getElementById('settings-noaccess-employees');
+    if (existing) {
+      employeesPanel = panel;
+      syncEmployeesFromLoanSource();
+      render();
+      return;
+    }
     employeesPanel = panel;
     const section = document.createElement('section');
     section.id = 'settings-noaccess-employees';
@@ -162,11 +193,20 @@
     const session = String(app.currentUser.authSessionId || app.currentUser.id || app.currentUser.username || 'admin');
     if (stopSnapshot && activeSession === session) return;
     stopSnapshot?.(); stopSnapshot = null; activeSession = session;
+    // Préstamos puede haber cargado primero el perfil que ya tenía asociado.
+    // No reemplazarlo por el arreglo local vacío antes de conciliarlo.
+    employees = mergeEmployeeLists(employees, app.loanOnlyWorkers);
     app.loanOnlyWorkers = employees;
+    syncEmployeesFromLoanSource();
+    render();
     try {
       stopSnapshot = window.db.collection(COLLECTION).onSnapshot(snapshot => {
         if (window.app !== app || !isAdmin(app) || activeSession !== session) return;
-        employees = snapshot.docs.map(doc => ({id:doc.id, ...doc.data(), type:'employee_no_access'}));
+        const loadedEmployees = snapshot.docs.map(doc => ({id:doc.id, ...doc.data(), type:'employee_no_access'}));
+        // Mantener por ID los perfiles que Préstamos ya conoce si la consulta
+        // de esta sección llega vacía. Los documentos de Firestore prevalecen
+        // cuando existen; esta conciliación es solo de lectura y no los crea.
+        employees = mergeEmployeeLists(loadedEmployees, app.loanOnlyWorkers);
         app.loanOnlyWorkers = employees;
         render();
         window.__spemRefreshLoanWorkerOptions?.();
