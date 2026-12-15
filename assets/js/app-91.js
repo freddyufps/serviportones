@@ -134,7 +134,22 @@
     return true;
   }
   if (!installLoginWindowCleanup()) {
-    document.addEventListener('DOMContentLoaded', installLoginWindowCleanup, { once: true });
+    // app-05.js crea window.app en DOMContentLoaded sobre window. Este script
+    // se evalúa antes del evento: registrar aquí en window conserva el orden de
+    // registro y ejecuta el instalador después de crear la instancia. Un
+    // listener en document se dispara antes (fase de burbujeo), falla y al ser
+    // once ya no vuelve a intentarlo.
+    window.addEventListener('DOMContentLoaded', () => {
+      if (installLoginWindowCleanup()) return;
+      // Respaldo para inicializaciones que terminen en el siguiente turno,
+      // sin listeners repetidos ni consultas adicionales a Firestore.
+      let attempts = 0;
+      const retryUntilReady = () => {
+        if (installLoginWindowCleanup() || ++attempts >= 30) return;
+        window.setTimeout(retryUntilReady, 50);
+      };
+      retryUntilReady();
+    }, { once: true });
   }
 
   function schedulePersist() {
