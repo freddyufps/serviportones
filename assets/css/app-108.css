@@ -23,6 +23,43 @@ body.theme-dark .adv-window{border-color:#34465b;background:#111c2a;color:#dce6f
 @media(max-width:760px){#admin-finance-entry:has(.advances-nav-button){flex-direction:row!important;align-items:center!important}.advances-preview-root{padding:0}.adv-window{width:100%;height:100dvh;max-height:100dvh;border:0;border-radius:0}.adv-header{padding:12px 14px}.adv-content{padding:13px 12px 22px}.adv-toolbar{align-items:flex-start;flex-direction:column}.adv-toolbar h2{font-size:15px}.adv-toolbar-actions{align-self:stretch}.adv-toolbar-actions .adv-primary-button{margin-left:auto}.adv-agenda{grid-template-columns:repeat(7,minmax(190px,76vw));scroll-snap-type:x proximity}.adv-day{scroll-snap-align:start;min-height:172px}.adv-balance-grid{grid-template-columns:1fr}.adv-balance-card{padding:10px}.adv-subsection-heading{align-items:flex-start}.adv-history{padding:10px}.adv-demo-label{font-size:6px}.adv-link-button{font-size:8px}.advances-nav-button{grid-template-columns:19px auto auto;width:auto;min-height:34px;padding:0 8px;gap:0 10px;font-size:9px}.advances-nav-button>span{display:block!important;overflow:visible;text-overflow:clip;white-space:nowrap}.advances-nav-button>b{min-width:16px;height:16px;font-size:8px}}
 @media(prefers-reduced-motion:reduce){.advances-nav-button{animation:none!important;transition:none!important}}
 
+/* iPhone: deja los controles por debajo del notch/Dynamic Island.
+   Esta regla no se activa en Android ni en escritorio. */
+@supports (-webkit-touch-callout: none) {
+  @media (max-width: 760px) and (pointer: coarse) {
+    :is(#modal-settings, #modal-task-form, #modal-service-manager, #modal-managed-item, #modal-report, #modal-view-order, #modal-photo-zoom, #modal-voice-call) {
+      top: max(6px, env(safe-area-inset-top, 0px)) !important;
+    }
+
+    #view-dashboard > header {
+      padding-top: env(safe-area-inset-top, 0px) !important;
+    }
+
+    #dashboard-header-inner {
+      height: calc(3.5rem + env(safe-area-inset-top, 0px)) !important;
+    }
+
+    :is(#quotes-shell, #quote-preview-shell, #client-editor, #technical-report-form-modal, #technical-report-preview-modal, #payment-order-preview, .technical-report-modal, .spem-dialog-backdrop, .maintenance-reminder-modal) {
+      top: max(6px, env(safe-area-inset-top, 0px)) !important;
+    }
+
+    #credits-module-root .credits-module-header,
+    .advances-preview-root .adv-header {
+      padding-top: calc(12px + env(safe-area-inset-top, 0px)) !important;
+    }
+
+    #credits-module-root .credits-child-modal,
+    .advances-preview-root .adv-child-modal {
+      padding-top: calc(16px + env(safe-area-inset-top, 0px)) !important;
+    }
+
+    #employee-create-card,
+    #employee-edit-bubble {
+      top: max(6px, env(safe-area-inset-top, 0px)) !important;
+    }
+  }
+}
+
 /* Local proposal revision: six-day agenda and discount workflow. */
 .advances-nav-button.has-pending{animation:advances-nav-pulse 2.8s ease-in-out infinite;border-color:#f1dddd;background:linear-gradient(100deg,#fffafa,#fff)}
 .advances-nav-button>b[hidden]{display:none!important}
