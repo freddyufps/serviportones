@@ -1,5 +1,5 @@
 /* Cambiar RELEASE en cada publicación que requiera actualizar la aplicación instalada. */
-const RELEASE = '20261229-stable-1';
+const RELEASE = '20261229-mobile-safe-1';
 const SCOPE = self.registration.scope;
 const PREFIX = 'serviportones-shell:' + new URL(SCOPE).pathname + ':';
 const CACHE = PREFIX + RELEASE;
