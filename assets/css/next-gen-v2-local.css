@@ -538,3 +538,25 @@ body.theme-dark #quotes-shell .quote-form-actions .quote-save-button{border-colo
     padding-top: calc(16px + env(safe-area-inset-top, 0px)) !important;
   }
 }
+
+/* Alerts stay at their initial viewport position, with space retained in the page. */
+.ng-content > .ng-top-alerts {
+  position: fixed !important;
+  top: calc(var(--ng-header-height, 78px) + 18px) !important;
+  left: var(--ng-alert-left, 0px) !important;
+  width: var(--ng-alert-width, 100%) !important;
+  margin: 0 !important;
+  z-index: 25 !important;
+}
+.ng-content::before {
+  content: "";
+  display: block;
+  height: var(--ng-alert-space, 0px);
+  pointer-events: none;
+}
+.ng-content > .ng-top-alerts:empty { display: none !important; }
+@media (max-width: 760px) {
+  .ng-content > .ng-top-alerts {
+    top: calc(58px + env(safe-area-inset-top, 0px) + var(--ng-mobile-nav-height, 0px) + 16px) !important;
+  }
+}

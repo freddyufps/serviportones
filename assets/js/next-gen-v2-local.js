@@ -78,6 +78,36 @@
     return workspace;
   }
 
+  // Size the fixed alert area to the content column and reserve its original space.
+  function ensureAlertNavigationOffset(workspace) {
+    if (workspace.__alertNavigationOffset) return;
+    const sidebar = workspace.querySelector('.ng-sidebar');
+    const content = workspace.querySelector('.ng-content');
+    const alerts = workspace.querySelector('.ng-top-alerts');
+    if (!sidebar || !content || !alerts) return;
+    const update = () => {
+      const rect = content.getBoundingClientRect();
+      const height = alerts.getBoundingClientRect().height;
+      const values = {
+        '--ng-mobile-nav-height': Math.ceil(sidebar.getBoundingClientRect().height) + 'px',
+        '--ng-alert-left': rect.left + 'px',
+        '--ng-alert-width': rect.width + 'px',
+        '--ng-alert-space': (height > 0 ? height + 10 : 0) + 'px'
+      };
+      Object.entries(values).forEach(([name, value]) => {
+        if (workspace.style.getPropertyValue(name) !== value) workspace.style.setProperty(name, value);
+      });
+    };
+    update();
+    if (typeof ResizeObserver === 'function') {
+      const observer = new ResizeObserver(update);
+      [sidebar, content, alerts].forEach(element => observer.observe(element));
+      workspace.__alertNavigationOffset = observer;
+    } else {
+      window.addEventListener('resize', update);
+      workspace.__alertNavigationOffset = true;
+    }
+  }
   function ensureProfileMenu() {
     const profile = document.getElementById('header-presence-profile');
     const name = document.getElementById('header-user-name');
@@ -566,6 +596,7 @@
     const main = dashboard?.querySelector('main');
     if (!main || dashboard.classList.contains('hidden')) return;
     const workspace = createWorkspace(main);
+    ensureAlertNavigationOffset(workspace);
     ensureQuickActionObserver(workspace);
     const app = window.app;
     ensureCreationModalCoordination(app);
