@@ -556,7 +556,66 @@ body.theme-dark #quotes-shell .quote-form-actions .quote-save-button{border-colo
 }
 .ng-content > .ng-top-alerts:empty { display: none !important; }
 @media (max-width: 760px) {
+  /* The navigation and alert share a fixed edge, including the safe area. */
+  .ng-sidebar {
+    top: calc(var(--ng-header-height, 62px) + 8px) !important;
+  }
   .ng-content > .ng-top-alerts {
-    top: calc(58px + env(safe-area-inset-top, 0px) + var(--ng-mobile-nav-height, 0px) + 16px) !important;
+    top: calc(var(--ng-header-height, 62px) + var(--ng-mobile-nav-height, 0px) + 8px) !important;
+  }
+  /* Keep the existing Consolidado actions together on small screens. */
+  .payment-mobile-card .payment-order-actions-mobile {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 5px !important;
+    width: 100% !important;
+  }
+  .payment-mobile-card .payment-order-actions-mobile > button,
+  .payment-mobile-card .payment-order-actions-mobile .maintenance-reminder-action {
+    box-sizing: border-box !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 5px !important;
+    width: 42px !important;
+    min-width: 42px !important;
+    height: 42px !important;
+    min-height: 42px !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    flex: 0 0 42px !important;
+  }
+  .payment-mobile-card .payment-order-actions-mobile .payment-view-order-mobile {
+    flex: 1 1 110px !important;
+    width: auto !important;
+    padding: 0 6px !important;
+    white-space: nowrap !important;
+  }
+  .payment-mobile-card .payment-order-actions-mobile .payment-edit-order-mobile span,
+  .payment-mobile-card .payment-order-actions-mobile .payment-internal-note-action span {
+    display: none !important;
+  }
+  .payment-mobile-card .payment-order-actions-mobile .maintenance-reminder-action-wrap {
+    display: inline-flex !important;
+    width: 42px !important;
+    flex: 0 0 42px !important;
+    margin: 0 !important;
+  }
+  .payment-mobile-card .payment-order-actions-mobile svg {
+    width: 17px !important;
+    height: 17px !important;
+    flex: none !important;
+  }
+}
+@media (max-width: 360px) {
+  .payment-mobile-card .payment-order-actions-mobile .payment-view-order-mobile {
+    flex: 0 0 42px !important;
+    width: 42px !important;
+    padding: 0 !important;
+  }
+  .payment-mobile-card .payment-order-actions-mobile .payment-view-order-mobile span {
+    display: none !important;
   }
 }
