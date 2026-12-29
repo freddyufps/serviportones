@@ -1,0 +1,86 @@
+/* Immediate display for modal/bubble windows only. Keep their existing surfaces and shadows. */
+#modal-voice-call,
+#modal-photo-zoom,
+#chat-window-modal,
+#modal-settings,
+#modal-task-form,
+#modal-service-manager,
+#modal-managed-item,
+#modal-report,
+#modal-view-order,
+#client-editor,
+#technical-report-form-modal,
+.technical-report-modal,
+#technical-report-preview-modal,
+#quotes-shell,
+#quote-preview-shell,
+.payment-internal-note-dialog,
+.payment-invoice-dialog,
+#payment-value-dialog,
+#payment-deposit-dialog,
+#payment-order-preview,
+#credits-module-root,
+.credits-child-modal,
+#employee-create-card,
+#employee-edit-bubble,
+.spem-dialog-backdrop,
+.active-order-warning-backdrop,
+#advances-preview-root,
+.spem-pdf-preview.is-open,
+#chat-attachment-preview-overlay,
+#chat-image-viewer {
+  animation: none !important;
+  transition: none !important;
+}
+
+/* Stop scale/slide effects on the dialog surfaces without changing their layout. */
+#modal-photo-zoom .zoom-photo-enter,
+#quotes-shell .quotes-window,
+#quote-preview-shell .quote-preview-window,
+#client-editor .client-editor-dialog,
+#technical-report-form-modal .technical-report-form-card,
+#technical-report-preview-modal [role="dialog"],
+.payment-internal-note-dialog .payment-internal-note-card,
+.payment-invoice-dialog .payment-invoice-dialog-card,
+#credits-module-root .credits-module-window,
+#credits-module-root .credits-child-card,
+.credits-child-modal .credits-child-card,
+#employee-create-card .employee-edit-bubble-card,
+#employee-edit-bubble .employee-edit-bubble-card,
+.spem-dialog-backdrop .spem-dialog,
+.active-order-warning-backdrop .active-order-warning,
+#payment-order-preview .payment-order-preview-card,
+#settings-admin-users-section #manage-user-form,
+#chat-window-modal,
+.messenger-chat-window {
+  animation: none !important;
+  transition: none !important;
+}
+
+/* These are modal entrance effects. Keep adjacent chat unread/status pulses intact. */
+.payment-order-preview-card,
+#chat-window-modal,
+.messenger-chat-window,
+#settings-admin-users-section #manage-user-form {
+  animation: none !important;
+}
+
+.spem-dialog-backdrop,
+.spem-dialog-backdrop.is-visible,
+.spem-dialog-backdrop.is-closing,
+.active-order-warning-backdrop,
+.active-order-warning-backdrop.is-visible,
+.active-order-warning-backdrop.is-closing {
+  opacity: 1 !important;
+  transition: none !important;
+}
+
+.spem-dialog-backdrop.is-closing,
+.active-order-warning-backdrop.is-closing {
+  pointer-events: none !important;
+}
+
+.spem-dialog-backdrop .spem-dialog,
+.spem-dialog-backdrop.is-visible .spem-dialog {
+  transform: none !important;
+}

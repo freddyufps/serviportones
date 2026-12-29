@@ -30,28 +30,37 @@
     const name = normalize(record.fullName) || '?';
     const parts = name.split(' ').filter(Boolean);
     const initials = (parts.length > 1 ? parts[0][0] + parts[parts.length - 1][0] : name.slice(0, 2)).toLocaleUpperCase('es');
-    // Mantener las fotos visibles en Empleados; el visor continúa desactivado.
-    return `<span class="noaccess-avatar" role="img" aria-label="${esc(name)}">${record.photo ? `<img src="${esc(record.photo)}" alt="Foto de ${esc(name)}">` : esc(initials)}</span>`;
+    return `<button type="button" class="noaccess-avatar" data-noaccess-photo="${esc(record.id)}" aria-label="Ampliar foto de ${esc(name)}" title="Ampliar foto">${record.photo ? `<img src="${esc(record.photo)}" alt="" loading="lazy">` : esc(initials)}</button>`;
   }
-  function disableEmployeePhotoZoom() {
-    const avatars = document.querySelectorAll('#settings-admin-users-section #table-users-body tr > td:first-child > div > div[onclick*="zoomWorkerPhoto"]');
-    avatars.forEach(avatar => {
-      avatar.removeAttribute('onclick');
-      avatar.removeAttribute('title');
-      avatar.classList.remove('cursor-pointer');
-      const row = avatar.closest('tr');
-      const name = row?.querySelector('td:first-child > div > span')?.textContent?.trim() || 'Trabajador';
-      const image = avatar.querySelector('img');
-      if (!image) {
-        const parts = name.split(/\s+/).filter(Boolean);
-        const initials = (parts.length > 1 ? parts[0][0] + parts[parts.length - 1][0] : name.slice(0, 2)).toLocaleUpperCase('es');
-        avatar.textContent = initials;
-      } else {
-        image.alt = `Foto de ${name}`;
+  function openEmployeePhoto(photoUrl, name, event) {
+    event?.preventDefault();
+    event?.stopImmediatePropagation();
+    const viewer = document.getElementById('modal-photo-zoom');
+    if (viewer) viewer.style.setProperty('z-index', '100010', 'important');
+    window.app?.zoomWorkerPhoto?.(photoUrl || '', name || 'Empleado');
+  }
+  function installEmployeePhotoClicks() {
+    const settings = document.getElementById('modal-settings');
+    if (!settings || settings.dataset.employeePhotoClicksInstalled) return;
+    settings.dataset.employeePhotoClicksInstalled = 'true';
+    settings.addEventListener('click', event => {
+      const target = event.target instanceof Element ? event.target : null;
+      if (!target) return;
+
+      const noAccessAvatar = target.closest('#settings-noaccess-list [data-noaccess-photo]');
+      if (noAccessAvatar) {
+        const record = employees.find(item => item.id === noAccessAvatar.dataset.noaccessPhoto);
+        if (record) openEmployeePhoto(record.photo, record.fullName, event);
+        return;
       }
-      avatar.setAttribute('role', 'img');
-      avatar.setAttribute('aria-label', name);
-    });
+
+      const workerAvatar = target.closest('#settings-admin-users-section #table-users-body tr > td:first-child > div > div[onclick*="zoomWorkerPhoto"]');
+      if (!workerAvatar) return;
+      const row = workerAvatar.closest('tr');
+      const name = row?.querySelector('td:first-child > div > span')?.textContent?.trim() || 'Trabajador';
+      const photo = workerAvatar.querySelector('img')?.currentSrc || workerAvatar.querySelector('img')?.src || '';
+      openEmployeePhoto(photo, name, event);
+    }, true);
   }
   function toast(message, kind = 'info') {
     if (typeof window.app?.showToast === 'function') window.app.showToast(message, kind);
@@ -210,15 +219,7 @@
   function install() {
     if (typeof PortonProApp === 'undefined' || !PortonProApp.prototype || PortonProApp.prototype.__noAccessEmployeesInstalled) return;
     PortonProApp.prototype.__noAccessEmployeesInstalled = true;
-    const originalRenderUsersTable = PortonProApp.prototype.renderUsersTable;
-    if (typeof originalRenderUsersTable === 'function') {
-      PortonProApp.prototype.renderUsersTable = function (...args) {
-        const result = originalRenderUsersTable.apply(this, args);
-        disableEmployeePhotoZoom();
-        return result;
-      };
-      disableEmployeePhotoZoom();
-    }
+    installEmployeePhotoClicks();
     const original = PortonProApp.prototype.startCoreFirestoreListeners;
     if (typeof original === 'function') PortonProApp.prototype.startCoreFirestoreListeners = function (...args) { const result = original.apply(this, args); startListener(this); return result; };
     const originalLogout = PortonProApp.prototype.logout;

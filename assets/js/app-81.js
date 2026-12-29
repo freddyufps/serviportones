@@ -16,7 +16,6 @@
   let dataLoadedForSession = '';
   let loadPromise = null;
   let lastReadAt = 0;
-  let previousBodyOverflow = '';
   let isOpen = false;
   let reminderRefreshTimer = 0;
 
@@ -286,8 +285,7 @@
     if (!currentUserCanManage()) return;
     const root = document.getElementById('credits-module-root');
     if (!root) return;
-    previousBodyOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
+    window.__spemLockFinancePage?.();
     root.hidden = false;
     isOpen = true;
     activeTab = 'credits';
@@ -301,7 +299,6 @@
     if (!root) return;
     root.hidden = true;
     isOpen = false;
-    document.body.style.overflow = previousBodyOverflow;
     closeEditor();
     closePaymentModal();
   }

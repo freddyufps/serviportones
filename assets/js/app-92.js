@@ -28,11 +28,8 @@
     const insideEmployeeBubble = target.closest('#employee-create-card .employee-edit-bubble-card, #employee-edit-bubble .employee-edit-bubble-card');
     if (employeeBubble && !insideEmployeeBubble) window.app?.closeCreateWorkerCard?.();
     if (employeeEditBubble && !insideEmployeeBubble) window.app?.closeEmployeeEditBubble?.();
-    const settings = document.getElementById('modal-settings');
-    if (settings && !settings.classList.contains('hidden') && !target.closest('#modal-settings, #employee-create-card .employee-edit-bubble-card, #employee-edit-bubble .employee-edit-bubble-card')) {
-      window.app?.closeSettingsModal?.();
-      settings.classList.add('hidden');
-    }
+    // Configuración solo se cierra desde su propio control; las burbujas
+    // secundarias pueden vivir fuera de #modal-settings en el DOM.
     const credits = document.getElementById('credits-module-root');
     if (credits && !credits.hidden && !target.closest('#credits-module-root')) {
       credits.querySelector('.credits-close-button')?.click();

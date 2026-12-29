@@ -99,12 +99,15 @@
     return dialog;
   };
 
-  proto.openPaymentInternalNote = async function (id) {
+  proto.openPaymentInternalNote = async function (id, trigger = null) {
     if (this.currentUser?.role !== 'admin') return this.showToast?.('Las notas internas están disponibles solo para el administrador.', 'error');
     const task = (this.tasks || []).find(item => String(item.id) === String(id));
     if (!task) return this.showToast?.('No se encontró la orden del seguimiento.', 'error');
     this.subscribePaymentInternalNotes();
     const key = String(id);
+    clearPaymentNoteTrigger();
+    activePaymentNoteTrigger = trigger instanceof Element ? trigger : null;
+    activePaymentNoteTrigger?.classList.add('is-open');
     const dialog = this.ensurePaymentInternalNoteDialog();
     dialog.dataset.taskId = key;
     dialog.dataset.draftTouched = 'false';
@@ -291,16 +294,5 @@
     wrappedLogout.__paymentNotes73 = true;
     proto.logout = wrappedLogout;
   }
-
-  document.addEventListener('click', event => {
-    const trigger = event.target instanceof Element ? event.target.closest('[data-payment-note-edit], [data-payment-note-open]') : null;
-    if (!trigger) return;
-    event.preventDefault();
-    event.stopImmediatePropagation();
-    clearPaymentNoteTrigger();
-    activePaymentNoteTrigger = trigger;
-    activePaymentNoteTrigger.classList.add('is-open');
-    window.app?.openPaymentInternalNote?.(trigger.dataset.paymentNoteEdit || trigger.dataset.paymentNoteOpen);
-  }, true);
 
 })();

@@ -7,8 +7,7 @@
   let restoring = false;
   let restoreStarted = false;
   let restoreMonitor = null;
-  let restoreTimer = null;
-  let restoreGeneration = 0;
+  let settingsRestoreGeneration = 0;
   const revealRestoredPage = () => document.documentElement.classList.remove('context-restore-pending');
 
   const visible = element => Boolean(element && !element.hidden && !element.classList.contains('hidden') && getComputedStyle(element).display !== 'none');
@@ -21,6 +20,12 @@
   const writeSaved = value => {
     try { sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ ...value, version: 1, savedAt: Date.now() })); }
     catch (_) { /* El contexto es una mejora opcional; no debe interrumpir la app. */ }
+  };
+
+  window.__spemCancelPendingSettingsRestore = () => {
+    settingsRestoreGeneration++;
+    const saved = readSaved();
+    if (saved?.overlay === 'settings') writeSaved({ ...saved, overlay: '' });
   };
 
   function currentView(instance) {
@@ -67,89 +72,6 @@
     if (restoring) return;
     const context = readContext();
     if (context) writeSaved(context);
-  }
-
-  function cancelPendingSettingsRestore() {
-    // La X del modal llama este hook desde app-07.js. Invalidar cualquier
-    // restauración que ya haya leído el contexto y guardar inmediatamente el
-    // overlay cerrado evita que una tarea pendiente vuelva a abrirlo.
-    restoreGeneration++;
-    if (restoreTimer) clearTimeout(restoreTimer);
-    restoreTimer = null;
-    if (restoreMonitor) clearInterval(restoreMonitor);
-    restoreMonitor = null;
-    restoreStarted = true;
-    restoring = false;
-    const saved = readSaved();
-    if (saved?.overlay === 'settings') writeSaved({ ...saved, overlay: '' });
-    revealRestoredPage();
-  }
-  window.__spemCancelPendingSettingsRestore = cancelPendingSettingsRestore;
-
-  function clearAdministrativeWindows(instance) {
-    const closeMethods = [
-      'closeSettingsModal', 'closeCreateWorkerCard', 'closeEmployeeEditBubble',
-      'closeTaskModal', 'closeReportModal', 'closeViewModal', 'closeServiceManager',
-      'closeManagedItemModal', 'closePhotoZoom', 'closeClientEditor',
-      'closeQuotes', 'closeQuotePreview'
-    ];
-    closeMethods.forEach(name => {
-      try { instance?.[name]?.(); } catch (error) { console.warn('[VENTANAS] No se pudo cerrar al salir:', name, error); }
-    });
-    // Estos dos módulos montan sus ventanas fuera del contenedor principal.
-    // Sus botones de cierre ejecutan también la limpieza interna de cada módulo.
-    document.querySelector('#credits-module-root .credits-close-button')?.click();
-    document.querySelector('#advances-preview-root [data-adv-close]')?.click();
-    document.getElementById('noaccess-employee-modal')?.setAttribute('hidden', '');
-    document.querySelectorAll(
-      '#credits-module-root .credits-child-modal, #advances-preview-root .adv-child-modal, ' +
-      '#technical-report-form-modal, #technical-signature-modal, .technical-report-modal, ' +
-      '.payment-internal-note-dialog, .payment-invoice-dialog, #payment-value-dialog, ' +
-      '#payment-deposit-dialog, #payment-order-preview'
-    ).forEach(node => node.classList.add('hidden'));
-    document.querySelectorAll('#credits-module-root .credits-child-modal, #advances-preview-root .adv-child-modal')
-      .forEach(node => { node.hidden = true; });
-    document.body.classList.remove('settings-modal-open', 'quotes-open');
-    document.documentElement.classList.remove('settings-modal-open');
-    document.body.style.removeProperty('overflow');
-    document.documentElement.style.removeProperty('overflow');
-  }
-
-  function installLoginWindowCleanup() {
-    // PortonProApp vive dentro del cierre de app-05.js y no está expuesto como
-    // window.PortonProApp. Obtener el prototipo desde el singleton real evita
-    // dejar sin instalar esta limpieza en la aplicación descargada.
-    const appPrototype = window.app?.constructor?.prototype;
-    if (!appPrototype || typeof appPrototype.showLoginView !== 'function' || appPrototype.showLoginView.__spemWindowCleanup91) return false;
-    const originalShowLoginView = appPrototype.showLoginView;
-    const showLoginViewWithWindowCleanup = function (...args) {
-      cancelPendingSettingsRestore();
-      try { sessionStorage.removeItem(STORAGE_KEY); } catch (_) { /* ignore */ }
-      const result = originalShowLoginView.apply(this, args);
-      clearAdministrativeWindows(this);
-      return result;
-    };
-    showLoginViewWithWindowCleanup.__spemWindowCleanup91 = true;
-    appPrototype.showLoginView = showLoginViewWithWindowCleanup;
-    return true;
-  }
-  if (!installLoginWindowCleanup()) {
-    // app-05.js crea window.app en DOMContentLoaded sobre window. Este script
-    // se evalúa antes del evento: registrar aquí en window conserva el orden de
-    // registro y ejecuta el instalador después de crear la instancia. Un
-    // listener en document se dispara antes (fase de burbujeo), falla y al ser
-    // once ya no vuelve a intentarlo.
-    window.addEventListener('DOMContentLoaded', () => {
-      if (installLoginWindowCleanup()) return;
-      // Respaldo para inicializaciones que terminen en el siguiente turno,
-      // sin listeners repetidos ni consultas adicionales a Firestore.
-      let attempts = 0;
-      const retryUntilReady = () => {
-        if (installLoginWindowCleanup() || ++attempts >= 30) return;
-        window.setTimeout(retryUntilReady, 50);
-      };
-      retryUntilReady();
-    }, { once: true });
   }
 
   function schedulePersist() {
@@ -216,15 +138,18 @@
       revealRestoredPage();
       return false;
     }
-    const generationAtStart = restoreGeneration;
     restoreStarted = true;
     restoring = true;
+    const settingsGenerationAtStart = settingsRestoreGeneration;
     try {
       await openBaseView(context, instance);
-      if (generationAtStart !== restoreGeneration) return false;
       if (context.overlay === 'settings') {
-        instance.openSettingsModal?.();
-        instance.showSettingsCategory?.(context.settingsCategory || 'account');
+        const restoreWasCancelled = settingsGenerationAtStart !== settingsRestoreGeneration || readSaved()?.overlay !== 'settings';
+        if (restoreWasCancelled) context.overlay = '';
+        else {
+          instance.openSettingsModal?.();
+          instance.showSettingsCategory?.(context.settingsCategory || 'account');
+        }
       } else if (context.overlay === 'credits') {
         document.getElementById('btn-nav-credits')?.click();
         const tab = document.querySelector(`#credits-module-root [data-credits-tab="${context.creditsTab === 'history' ? 'history' : 'credits'}"]`);
@@ -257,10 +182,7 @@
       if (app()?.currentUser && visible(dashboard())) {
         clearInterval(restoreMonitor);
         restoreMonitor = null;
-        restoreTimer = setTimeout(() => {
-          restoreTimer = null;
-          restoreContext();
-        }, 350);
+        setTimeout(() => { restoreContext(); }, 350);
       }
     }, 250);
   }
@@ -268,15 +190,8 @@
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
   window.addEventListener('click', event => {
     if (event.target?.closest?.('#btn-logout')) {
-      cancelPendingSettingsRestore();
       try { sessionStorage.removeItem(STORAGE_KEY); } catch (_) { /* ignore */ }
       return;
-    }
-    // Una interacción del usuario durante la restauración toma prioridad
-    // sobre el contexto guardado. Así una ventana antigua no aparece después
-    // de que ya se eligió Créditos, Préstamos u otro módulo.
-    if (event.isTrusted && app()?.currentUser && visible(dashboard()) && (restoring || restoreTimer || restoreMonitor)) {
-      cancelPendingSettingsRestore();
     }
     schedulePersist();
   }, true);

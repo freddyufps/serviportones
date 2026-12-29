@@ -134,7 +134,10 @@
     button.classList.remove('is-dismissed');
     button.classList.add('is-selected');
     const selector = dialogFor(button);
-    if (selector) watchDialog(button, selector);
+    if (selector) {
+      activeButton = button;
+      watchDialog(button, selector);
+    }
   }, true);
 
   window.addEventListener('keydown', event => {

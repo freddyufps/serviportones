@@ -6,5 +6,8 @@
 .settings-chat-preferences input{flex:0 0 auto}
 @media(max-width:700px){#modal-settings{padding:8px!important;align-items:center!important}#modal-settings>div{width:min(560px,calc(100vw - 20px))!important;height:min(84dvh,740px)!important;max-height:84dvh!important;min-height:0!important;border-radius:18px!important}.settings-workspace{gap:7px}.settings-admin-quick{padding:8px 9px}.settings-admin-quick-heading{gap:7px;margin-bottom:6px}.settings-admin-quick-heading h4{font-size:12px}.settings-admin-quick-heading p{font-size:10px}.settings-workspace-layout{gap:7px}.settings-category-panel{padding:9px!important}.settings-chat-preferences{padding:9px;margin-bottom:7px}.settings-chat-preferences-grid{grid-template-columns:1fr;gap:6px}.settings-chat-preferences label{min-height:42px;padding:9px!important}}
 
+/* El botón conserva el objetivo del puntero aunque Lucide reconstruya su icono. */
+#archived-documents-panel #payment-table-area button * { pointer-events: none !important; }
+
 /* Cierre de Editar Orden desde Consolidado: el icono no recibe el puntero. */
 body:has(#archived-documents-panel:not(.hidden)) #modal-task-form .task-modal-header button[onclick*="closeTaskModal"] * { pointer-events: none !important; }

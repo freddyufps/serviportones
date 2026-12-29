@@ -228,16 +228,6 @@
     if (!app || app.__ngCreationModalCoordination) return;
     app.__ngCreationModalCoordination = true;
     ensureWorkerReportScrollLock(app);
-    document.addEventListener('click', event => {
-      const closeButton = event.target instanceof Element
-        ? event.target.closest('#modal-task-form .task-modal-header > button')
-        : null;
-      if (!closeButton) return;
-      event.preventDefault();
-      event.stopImmediatePropagation();
-      app.closeTaskModal?.();
-      document.getElementById('modal-task-form')?.classList.add('hidden');
-    }, true);
     const closeReport = () => {
       document.getElementById('technical-report-form-modal')?.classList.add('hidden');
       document.getElementById('technical-signature-modal')?.classList.add('hidden');
@@ -595,7 +585,8 @@
     makeKanban(workspace);
     renderAgenda(workspace);
     ensureProfileMenu(); syncProfileMenu();
-    dashboard.classList.add('ng-nextgen-ready');
+    // Avoid notifying the dashboard observer when the class is already present.
+    if (!dashboard.classList.contains('ng-nextgen-ready')) dashboard.classList.add('ng-nextgen-ready');
   }
 
   function install() {

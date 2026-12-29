@@ -20,7 +20,7 @@
     const isAlert = item.kind === 'alert';
     const variantClass = opts.variant === 'success' ? 'is-success' : opts.variant === 'danger' ? 'is-danger' : opts.variant === 'info' ? 'is-info' : '';
     const overlay = document.createElement('div');
-    overlay.className = 'spem-dialog-backdrop';
+    overlay.className = 'spem-dialog-backdrop is-visible';
     overlay.innerHTML = `<section class="spem-dialog ${opts.icon === 'trash' ? 'is-danger' : ''} ${variantClass}" role="alertdialog" aria-modal="true" aria-labelledby="spem-dialog-title" aria-describedby="spem-dialog-message">
       <div class="spem-dialog-icon ${opts.icon === 'trash' ? 'is-danger' : ''} ${variantClass}">${iconSvg(opts.icon)}</div>
       <div class="spem-dialog-copy"><h2 id="spem-dialog-title"></h2><p id="spem-dialog-message"></p>${isPrompt ? '<input class="spem-dialog-input" type="text">' : ''}</div>
@@ -44,21 +44,17 @@
       if (closed) return;
       closed = true;
       document.removeEventListener('keydown', onKeyDown, true);
-      // The fade-out backdrop must stop intercepting clicks immediately.
-      // Keep its visual transition, but let the next underlying action through.
+      // Remove the bubble synchronously so it cannot intercept the next click.
       overlay.inert = true;
       overlay.style.pointerEvents = 'none';
-      overlay.classList.add('is-closing');
-      window.setTimeout(() => {
-        const focusRemainsInDialog = overlay.contains(document.activeElement);
-        overlay.remove();
-        if (focusRemainsInDialog && previousFocus?.isConnected && typeof previousFocus.focus === 'function') {
-          previousFocus.focus({preventScroll:true});
-        }
-        item.resolve(value);
-        showing = false;
-        presentNext();
-      }, overlay.classList.contains('spem-motion-managed') ? 195 : 130);
+      const focusRemainsInDialog = overlay.contains(document.activeElement);
+      overlay.remove();
+      if (focusRemainsInDialog && previousFocus?.isConnected && typeof previousFocus.focus === 'function') {
+        previousFocus.focus({preventScroll:true});
+      }
+      item.resolve(value);
+      showing = false;
+      presentNext();
     };
     const accept = () => finish(isPrompt ? input.value : isAlert ? undefined : true);
     const cancel = () => finish(isPrompt ? null : false);
@@ -79,7 +75,6 @@
     overlay.addEventListener('click', event => { if (event.target === overlay && !isAlert) cancel(); });
     document.addEventListener('keydown', onKeyDown, true);
     (input || confirmButton).focus({preventScroll:true});
-    requestAnimationFrame(() => overlay.classList.add('is-visible'));
   }
 
   function enqueue(kind, message, options){

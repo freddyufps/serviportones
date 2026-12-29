@@ -11,9 +11,11 @@
 .noaccess-row{display:grid;grid-template-columns:42px minmax(0,1fr) auto auto;align-items:center;gap:10px;padding:9px 11px;border:1px solid #e0e8ef;border-radius:12px;background:#fff;}
 .noaccess-row.is-inactive{background:#f7f8fa;opacity:.78;}
 .noaccess-avatar{width:40px;height:40px;display:grid;place-items:center;overflow:hidden;border:1px solid #78ad3a;border-radius:50%;background:#eef6e7;color:#426b27;font-size:13px;font-weight:850;}
-.noaccess-avatar{padding:0;font-family:inherit;cursor:default;}
-#modal-photo-zoom{z-index:100010!important;}
+.noaccess-avatar{padding:0;font-family:inherit;cursor:pointer;}
 .noaccess-avatar img{width:100%;height:100%;object-fit:cover;}
+#modal-photo-zoom{z-index:100010!important;}
+.noaccess-avatar{box-sizing:border-box;flex:0 0 40px;aspect-ratio:1/1;line-height:1;appearance:none;-webkit-appearance:none;border-radius:50%!important;padding:0!important;}
+.noaccess-avatar img{display:block;border-radius:50%;object-fit:cover;}
 .noaccess-copy{display:grid;gap:3px;min-width:0;}
 .noaccess-copy b{overflow:hidden;color:#20364b;font-size:13px;text-overflow:ellipsis;white-space:nowrap;}
 .noaccess-copy small{overflow:hidden;color:#8090a2;font-size:10px;text-overflow:ellipsis;white-space:nowrap;}
@@ -48,7 +50,7 @@
 .noaccess-cancel{padding:9px 13px;border:1px solid #d7e1eb;border-radius:10px;background:#fff;color:#536c83;font-size:12px;font-weight:800;cursor:pointer;}
 .noaccess-save{background:#69a832;}
 .noaccess-save:disabled{opacity:.6;cursor:wait;}
-@media(max-width:700px){.noaccess-section{padding:11px}.noaccess-heading{align-items:flex-start;flex-direction:column}.noaccess-heading-actions{width:100%;justify-content:space-between}.noaccess-row{grid-template-columns:38px minmax(0,1fr) auto;gap:8px;padding:8px}.noaccess-status{display:none}.noaccess-avatar{width:36px;height:36px}.noaccess-actions button{width:31px;height:31px}.noaccess-form-grid{grid-template-columns:1fr}.noaccess-dialog{padding:17px;border-radius:17px}.noaccess-dialog form footer{position:sticky;bottom:-17px;margin:0 -17px -17px;padding:12px 17px;background:#fff;}}
+@media(max-width:700px){.noaccess-section{padding:11px}.noaccess-heading{align-items:flex-start;flex-direction:column}.noaccess-heading-actions{width:100%;justify-content:space-between}.noaccess-row{grid-template-columns:38px minmax(0,1fr) auto;gap:8px;padding:8px}.noaccess-status{display:none}.noaccess-avatar{width:36px;height:36px;flex-basis:36px}.noaccess-actions button{width:31px;height:31px}.noaccess-form-grid{grid-template-columns:1fr}.noaccess-dialog{padding:17px;border-radius:17px}.noaccess-dialog form footer{position:sticky;bottom:-17px;margin:0 -17px -17px;padding:12px 17px;background:#fff;}}
 
 /* La burbuja de personal sin acceso comparte la misma estructura visual que Crear trabajador. */
 .noaccess-dialog{padding:0;border-radius:18px;box-shadow:0 20px 60px rgba(16,24,40,.28);}
@@ -70,8 +72,8 @@ body.theme-dark .noaccess-dialog header p{color:#9aabba;}
 body.theme-dark .noaccess-dialog form{border-color:#40536b;background:linear-gradient(145deg,#1d2b40,#172235);}
 body.theme-dark .noaccess-dialog label{color:#c1ceda;}
 body.theme-dark .noaccess-dialog input:not([type=file]),body.theme-dark .noaccess-dialog input[type=file]{border-color:#40536b;background:#111b2a;color:#e6edf6;}
-@media(max-width:700px){.noaccess-dialog{border-radius:16px}.noaccess-dialog form{margin:10px;padding:10px;border-radius:13px}.noaccess-dialog>header{padding:12px 14px}.noaccess-dialog form footer{position:static;margin:0;padding:4px 0 0;background:transparent}}
-/* Jhonny: avatar con marco fijo y recorte circular. */
+/* Fuerza el avatar de personal sin acceso a un marco cuadrado recortado en círculo. */
 #settings-noaccess-list .noaccess-avatar{box-sizing:border-box!important;display:grid!important;place-items:center;width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important;max-width:40px!important;max-height:40px!important;flex:0 0 40px!important;aspect-ratio:1/1!important;padding:0!important;overflow:hidden!important;border-radius:50%!important;}
 #settings-noaccess-list .noaccess-avatar>img{display:block!important;width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important;object-fit:cover!important;object-position:center!important;border-radius:50%!important;clip-path:circle(50% at 50% 50%);}
 @media(max-width:700px){#settings-noaccess-list .noaccess-avatar{width:36px!important;height:36px!important;min-width:36px!important;min-height:36px!important;max-width:36px!important;max-height:36px!important;flex-basis:36px!important;}}
+@media(max-width:700px){.noaccess-dialog{border-radius:16px}.noaccess-dialog form{margin:10px;padding:10px;border-radius:13px}.noaccess-dialog>header{padding:12px 14px}.noaccess-dialog form footer{position:static;margin:0;padding:4px 0 0;background:transparent}}

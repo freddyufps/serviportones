@@ -2,31 +2,84 @@
   if (typeof PortonProApp === 'undefined' || PortonProApp.prototype.__documentControlInstalled) return;
   PortonProApp.prototype.__documentControlInstalled = true;
 
-  const paymentTableInteraction = { pointerDown: false, pendingRender: false, releaseTimer: null, instance: null };
-  const finishPaymentTablePointerInteraction = () => {
-    clearTimeout(paymentTableInteraction.releaseTimer);
-    // Let the browser deliver the click synthesized after pointerup before a
-    // Firestore refresh replaces the row that received pointerdown.
-    paymentTableInteraction.releaseTimer = setTimeout(() => {
-      paymentTableInteraction.pointerDown = false;
-      if (!paymentTableInteraction.pendingRender) return;
-      paymentTableInteraction.pendingRender = false;
-      const instance = paymentTableInteraction.instance || window.app;
-      paymentTableInteraction.instance = null;
-      instance?.renderDocumentControlRecords?.();
-    }, 80);
+  const paymentTableInteraction = { pointerDown: false, pointerIds: new Set(), pendingRender: false, instance: null };
+  const presses = new Map();
+  const diagnosticLocal = (location.protocol === 'file:' || ['localhost', '127.0.0.1'].includes(location.hostname))
+    && new URLSearchParams(location.search).get('spConsolidadoDiag') === '1';
+  if (diagnosticLocal) {
+    Object.defineProperty(window, '__spPaymentTableInteractionState', {
+      configurable: true,
+      value: () => ({
+        pointerDown: paymentTableInteraction.pointerDown,
+        pointerIds: [...paymentTableInteraction.pointerIds],
+        pendingRender: paymentTableInteraction.pendingRender,
+        releaseTimerPending: false,
+        watchdogPending: false,
+        awaitingClick: [...presses.values()].filter(press => press.released).length
+      })
+    });
+  }
+  const flushPendingPaymentTableRender = () => {
+    if (paymentTableInteraction.pointerDown || !paymentTableInteraction.pendingRender) return;
+    paymentTableInteraction.pendingRender = false;
+    const instance = paymentTableInteraction.instance || window.app;
+    paymentTableInteraction.instance = null;
+    instance?.renderDocumentControlRecords?.();
+  };
+  const releasePress = id => {
+    presses.delete(id);
+    paymentTableInteraction.pointerIds.delete(id);
+    paymentTableInteraction.pointerDown = presses.size > 0;
+  };
+  const cancelPaymentTablePointerInteraction = () => {
+    presses.clear();
+    paymentTableInteraction.pointerIds.clear();
+    paymentTableInteraction.pointerDown = false;
+    flushPendingPaymentTableRender();
   };
   document.addEventListener('pointerdown', event => {
-    if (!event.target?.closest?.('#archived-documents-panel #payment-table-area button')) return;
-    clearTimeout(paymentTableInteraction.releaseTimer);
+    if (event.button !== 0) return;
+    const button = event.target?.closest?.('#archived-documents-panel #payment-table-area button');
+    // A previous release without a click is abandoned when a new press starts.
+    for (const [id, press] of presses) if (press.released || id === event.pointerId) releasePress(id);
+    if (!button) { flushPendingPaymentTableRender(); return; }
+    presses.set(event.pointerId, { button, released: false });
+    paymentTableInteraction.pointerIds.add(event.pointerId);
     paymentTableInteraction.pointerDown = true;
   }, true);
-  document.addEventListener('pointerup', () => {
-    if (paymentTableInteraction.pointerDown) finishPaymentTablePointerInteraction();
+  document.addEventListener('pointerup', event => {
+    const press = presses.get(event.pointerId);
+    if (!press) return;
+    if (event.target?.closest?.('button') === press.button) {
+      // The native click follows pointerup. Keep the row alive until it is handled.
+      press.released = true;
+    } else {
+      releasePress(event.pointerId);
+      flushPendingPaymentTableRender();
+    }
   }, true);
-  document.addEventListener('pointercancel', () => {
-    if (paymentTableInteraction.pointerDown) finishPaymentTablePointerInteraction();
+  document.addEventListener('pointercancel', event => {
+    if (!presses.has(event.pointerId)) return;
+    releasePress(event.pointerId);
+    flushPendingPaymentTableRender();
   }, true);
+  document.addEventListener('lostpointercapture', event => {
+    const press = presses.get(event.pointerId);
+    // Touch browsers can release capture after pointerup and before click.
+    if (!press || press.released) return;
+    releasePress(event.pointerId);
+    flushPendingPaymentTableRender();
+  }, true);
+  // Element focus changes must not release the row while a press is in progress.
+  window.addEventListener('blur', cancelPaymentTablePointerInteraction);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') cancelPaymentTablePointerInteraction();
+  }, true);
+  const completePaymentTableClick = trigger => {
+    for (const [id, press] of presses) {
+      if (press.button === trigger) releasePress(id);
+    }
+  };
 
   const DAY = 86400000;
   const safe = value => String(value ?? '').replace(/[&<>"']/g, ch => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[ch]);
@@ -114,13 +167,14 @@
     paymentClickDelegationInstalled = true;
     document.addEventListener('click', async event => {
       const trigger = event.target instanceof Element
-        ? event.target.closest('#archived-documents-panel [data-payment-tab], #archived-documents-panel [data-payment-edit], #archived-documents-panel [data-payment-value-edit], #archived-documents-panel [data-payment-deposit-edit], #archived-documents-panel [data-payment-view], #archived-documents-panel [data-payment-order-edit], #archived-documents-panel [data-maintenance-reminder-toggle], #archived-documents-panel [data-payment-status-toggle], #archived-documents-panel [data-payment-back], #archived-documents-panel [data-payment-order]')
+        ? event.target.closest('#archived-documents-panel [data-payment-tab], #archived-documents-panel [data-payment-edit], #archived-documents-panel [data-payment-value-edit], #archived-documents-panel [data-payment-deposit-edit], #archived-documents-panel [data-payment-view], #archived-documents-panel [data-payment-order-edit], #archived-documents-panel [data-payment-note-edit], #archived-documents-panel [data-payment-note-open], #archived-documents-panel [data-maintenance-reminder-toggle], #archived-documents-panel [data-payment-status-toggle], #archived-documents-panel [data-payment-back], #archived-documents-panel [data-payment-order]')
         : null;
       if (!trigger) return;
       const app = window.app;
       if (!app) return;
       event.preventDefault();
       event.stopImmediatePropagation();
+      completePaymentTableClick(trigger);
       const panel = document.getElementById('archived-documents-panel');
       try {
         if (trigger.matches('[data-payment-tab]')) {
@@ -130,6 +184,10 @@
           if (dueFilter) { dueFilter.disabled = nextTab === 'PAGADA' || nextTab === 'GARANTIA'; if (dueFilter.disabled) dueFilter.value = 'TODAS'; }
           app.renderDocumentControlRecords();
           return;
+        }
+        if (trigger.matches('[data-payment-note-edit], [data-payment-note-open]')) {
+          const taskId = trigger.dataset.paymentNoteEdit || trigger.dataset.paymentNoteOpen;
+          return app.openPaymentInternalNote?.(taskId, trigger);
         }
         if (trigger.matches('[data-payment-edit]')) return app.openOrderInvoiceNumber(trigger.dataset.paymentEdit);
         if (trigger.matches('[data-payment-value-edit]')) return app.openOrderPaymentValue(trigger.dataset.paymentValueEdit);
@@ -195,6 +253,8 @@
       } catch (error) {
         console.error('[CONSOLIDADO] No se pudo completar la acción', error);
         app.showToast?.('No se pudo completar la acción. Inténtalo nuevamente.', 'error');
+      } finally {
+        flushPendingPaymentTableRender();
       }
     }, true);
   };
@@ -244,84 +304,8 @@
           <div id="payment-table-area"></div>
         </div>
       </section>`;
-    panel.addEventListener('click', async event => {
-      const paymentTab = event.target.closest('[data-payment-tab]');
-      if (paymentTab) {
-        const nextTab = ['TODO', 'PAGADA', 'GARANTIA'].includes(paymentTab.dataset.paymentTab) ? paymentTab.dataset.paymentTab : 'PENDIENTE';
-        if (this.paymentActiveTab !== nextTab) {
-          this.paymentActiveTab = nextTab;
-          const overdueFilter = panel.querySelector('#payment-status-filter');
-          if (overdueFilter) {
-            overdueFilter.disabled = nextTab === 'PAGADA' || nextTab === 'GARANTIA';
-            if (overdueFilter.disabled) overdueFilter.value = 'TODAS';
-          }
-          this.renderDocumentControlRecords();
-        }
-        return;
-      }
-      const editInvoice = event.target.closest('[data-payment-edit]');
-      if (editInvoice) { this.openOrderInvoiceNumber(editInvoice.dataset.paymentEdit); return; }
-      const editValue = event.target.closest('[data-payment-value-edit]');
-      if (editValue) { this.openOrderPaymentValue(editValue.dataset.paymentValueEdit); return; }
-      const editDeposit = event.target.closest('[data-payment-deposit-edit]');
-      if (editDeposit) { this.openOrderDeposit(editDeposit.dataset.paymentDepositEdit); return; }
-      const viewOrder = event.target.closest('[data-payment-view]');
-      if (viewOrder) { this.openPaymentOrderPreview(viewOrder.dataset.paymentView); return; }
-      const editOrder = event.target.closest('[data-payment-order-edit]');
-      if (editOrder) { this.openEditTaskModal(editOrder.dataset.paymentOrderEdit); return; }
-      const maintenanceToggle = event.target.closest('[data-maintenance-reminder-toggle]');
-      if (maintenanceToggle) { this.toggleMaintenanceReminder?.(this, maintenanceToggle); return; }
-      const toggleStatus = event.target.closest('[data-payment-status-toggle]');
-      if (toggleStatus) {
-        if (toggleStatus.disabled) return;
-        toggleStatus.disabled = true;
-        let saved = false;
-        try {
-          const taskId = toggleStatus.closest('.payment-status-editor')?.dataset.taskId;
-          const nextStatus = toggleStatus.dataset.nextStatus;
-          const task = (this.tasks || []).find(item => String(item.id) === String(taskId));
-          const currentStatus = task ? statusOf(task) : null;
-          const markingAsPaid = currentStatus === 'PENDIENTE' && nextStatus === 'PAGADA';
-          const reopeningPaidAccount = currentStatus === 'PAGADA' && nextStatus === 'PENDIENTE';
-          if (markingAsPaid || reopeningPaidAccount) {
-            if (typeof this.showSystemConfirm !== 'function') {
-              this.showToast('No se pudo abrir la confirmación. Inténtalo nuevamente.', 'error');
-              return;
-            }
-            const confirmed = await this.showSystemConfirm(
-              markingAsPaid
-                ? 'Está a punto de marcar esta cuenta como PAGADA. El saldo pendiente pasará automáticamente a $0. ¿Desea continuar?'
-                : 'Esta cuenta se encuentra marcada como PAGADA. Está a punto de reactivar una deuda pendiente. ¿Está seguro de continuar?',
-              markingAsPaid
-                ? { title: 'Confirmar pago', confirmText: 'Confirmar pago', cancelText: 'Cancelar', icon: 'success', variant: 'success' }
-                : { title: 'Confirmar reapertura', confirmText: 'Volver a Pendiente', cancelText: 'Cancelar', icon: 'warning', variant: 'danger' }
-            );
-            if (!confirmed) return;
-          }
-          saved = await this.saveOrderPaymentStatus(taskId, nextStatus);
-          if (saved) {
-            // Follow the order to the tab that now owns its payment status.
-            if (this.paymentActiveTab !== 'TODO') this.paymentActiveTab = nextStatus === 'PAGADA' ? 'PAGADA' : nextStatus === 'GARANTIA' ? 'GARANTIA' : 'PENDIENTE';
-            const dueFilter = panel.querySelector('#payment-status-filter');
-            if (dueFilter) { dueFilter.value = 'TODAS'; dueFilter.disabled = this.paymentActiveTab === 'PAGADA' || this.paymentActiveTab === 'GARANTIA'; }
-            this.renderDocumentControlRecords();
-          }
-        } catch (error) {
-          console.warn('[CONSOLIDADO] No se pudo cambiar el estado de pago', error);
-          this.showToast('No se pudo cambiar el estado de pago. Inténtalo nuevamente.', 'error');
-        } finally {
-          if (!saved && toggleStatus.isConnected) toggleStatus.disabled = false;
-        }
-        return;
-      }
-      if (event.target.closest('[data-payment-back]')) {
-        this.showDocumentControl = false;
-        this.renderTasks();
-        return;
-      }
-      const overdueOrder = event.target.closest('[data-payment-order]');
-      if (overdueOrder) this.openOrderInvoiceNumber(overdueOrder.dataset.paymentOrder);
-    });
+    // Todas las acciones del Consolidado se atienden en la delegación única
+    // instalada en document; no volver a enlazarlas al panel tras cada render.
     ['payment-search','payment-status-filter','payment-month-filter'].forEach(id => {
       const input = panel.querySelector('#' + id);
       input?.addEventListener(id === 'payment-search' ? 'input' : 'change', () => this.renderDocumentControlRecords());

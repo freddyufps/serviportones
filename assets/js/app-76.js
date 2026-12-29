@@ -95,7 +95,7 @@
 
   function showWarning(app, clientName, matches) {
     const overlay = document.createElement('div');
-    overlay.className = 'active-order-warning-backdrop';
+    overlay.className = 'active-order-warning-backdrop is-visible';
     overlay.setAttribute('role', 'presentation');
 
     const dialog = document.createElement('section');
@@ -202,11 +202,11 @@
         if (closed) return;
         closed = true;
         document.removeEventListener('keydown', onKeydown, true);
-        // Do not let the transparent fade-out backdrop swallow the next click.
+        // Remove the backdrop synchronously so it cannot swallow the next click.
         overlay.inert = true;
         overlay.style.pointerEvents = 'none';
-        overlay.classList.add('is-closing');
-        window.setTimeout(() => { overlay.remove(); resolve(result); }, 140);
+        overlay.remove();
+        resolve(result);
       };
       const onKeydown = event => {
         if (event.key === 'Escape') { event.preventDefault(); finish({ action: 'cancel' }); }
@@ -229,7 +229,7 @@
         else if (event.target === overlay) finish({ action: 'cancel' });
       });
       document.addEventListener('keydown', onKeydown, true);
-      requestAnimationFrame(() => viewButton.focus({ preventScroll: true }));
+      viewButton.focus({ preventScroll: true });
     });
   }
 
