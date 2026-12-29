@@ -1,5 +1,5 @@
 /* Cambiar RELEASE en cada publicación que requiera actualizar la aplicación instalada. */
-const RELEASE = '20261229-loan-history-4';
+const RELEASE = '20261229-performance-5';
 const SCOPE = self.registration.scope;
 const PREFIX = 'serviportones-shell:' + new URL(SCOPE).pathname + ':';
 const CACHE = PREFIX + RELEASE;

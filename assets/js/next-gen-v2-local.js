@@ -634,5 +634,19 @@
     refresh();
     return true;
   }
-  if (!install()) { const timer = setInterval(() => { if (install()) clearInterval(timer); },100); setTimeout(() => clearInterval(timer),10 * 60 * 1000); }
+  function waitForDashboard() {
+    if (install()) return;
+    const dashboard = document.getElementById('view-dashboard');
+    if (!dashboard || typeof MutationObserver !== 'function') return;
+    const observer = new MutationObserver(() => {
+      if (!dashboard.classList.contains('hidden') && install()) observer.disconnect();
+    });
+    observer.observe(dashboard, { attributes: true, attributeFilter: ['class'] });
+    if (!dashboard.classList.contains('hidden') && install()) observer.disconnect();
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', waitForDashboard, { once: true });
+  } else {
+    waitForDashboard();
+  }
 })();

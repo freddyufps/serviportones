@@ -4,7 +4,7 @@
   const iconNames={pencil:'Editar',edit:'Editar','edit-2':'Editar','file-edit':'Editar informe',trash:'Eliminar','trash-2':'Eliminar',map:'Ver mapa','map-pin':'GPS',navigation:'Navegar',printer:'Imprimir',eye:'Ver',archive:'Archivar','archive-restore':'Desarchivar',plus:'Agregar','plus-circle':'Nueva orden',settings:'Configuración','log-out':'Cerrar sesión',minus:'Minimizar',x:'Cerrar',save:'Guardar',check:'Confirmar','rotate-ccw':'Actualizar'};
   const labelFor=el=>{const label=String(el.getAttribute('title')||el.getAttribute('aria-label')||el.innerText||el.textContent||iconNames[el.querySelector('[data-lucide]')?.getAttribute('data-lucide')]||'').replace(/\s+/g,' ').trim();return el.matches('.payment-internal-note-indicator')?label:label.slice(0,70)};
   let tip;
-  const hide=()=>{if(tip){tip.hidden=true;tip.textContent=''}};
+  const hide=()=>{if(tip&&!tip.hidden){tip.hidden=true;tip.textContent=''}};
   const show=el=>{
     if(!tip||!el||el.closest(excluded)||!el.dataset.tooltipLabel)return hide();
     tip.textContent=el.dataset.tooltipLabel;tip.classList.toggle('professional-tooltip-full-note',el.matches('.payment-internal-note-indicator'));tip.hidden=false;
@@ -31,7 +31,7 @@
     document.addEventListener('pointerout',e=>{const el=e.target.closest?.('[data-professional-tooltip]');if(el&&!el.contains(e.relatedTarget))hide()},true);
     document.addEventListener('focusin',e=>{const el=e.target.closest?.('[data-professional-tooltip]');if(el)show(el)},true);
     document.addEventListener('focusout',e=>{if(e.target.closest?.('[data-professional-tooltip]'))hide()},true);
-    window.addEventListener('resize',hide,{passive:true});window.addEventListener('scroll',hide,true);
+    window.addEventListener('resize',hide,{passive:true});window.addEventListener('scroll',hide,{capture:true,passive:true});
     let queued=false;new MutationObserver(records=>{if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;for(const record of records)for(const node of record.addedNodes)if(node.nodeType===1)decorate(node)})}).observe(document.body,{childList:true,subtree:true});
   };
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
