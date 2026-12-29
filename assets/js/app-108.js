@@ -168,7 +168,7 @@
   function allHistoryMovements(){if(cachedHistoryRevision!==advanceRevision){cachedHistoryMovements=collectMovements();cachedHistoryRevision=advanceRevision;}return cachedHistoryMovements;}
   function historyWeekLabel(key){return weekLabel(weekStart(new Date(`${key}T12:00:00`)));}
   function renderHistory(root){
-    const currentKey=dateISO(weekStart(new Date())),history=historyMode==='archive',all=history?allHistoryMovements():[],keys=history?[...new Set(all.map(item=>item.weekKey).filter(key=>key&&key<currentKey))].sort((a,b)=>b.localeCompare(a)):[];
+    const currentKey=dateISO(weekStart(new Date())),history=historyMode==='archive',all=allHistoryMovements(),keys=[...new Set(all.map(item=>item.weekKey).filter(key=>key&&key<currentKey))].sort((a,b)=>b.localeCompare(a));
     if(history&&!keys.includes(historyWeekKey))historyWeekKey=keys[0]||'';
     const selectedKey=history?historyWeekKey:currentKey,movements=history?(selectedKey?all.filter(item=>item.weekKey===selectedKey):[]):collectMovements(currentKey);
     const pageCount=Math.max(1,Math.ceil(movements.length/historyPageSize));historyPage=Math.min(historyPage,pageCount-1);
